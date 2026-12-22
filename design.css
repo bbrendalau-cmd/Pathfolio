@@ -78,6 +78,21 @@
 .matchMark,#notes .explain .matchMark{background:var(--match);color:white;border-radius:50%;width:17px;height:17px;flex:none}
 .pi.matched .ico{filter:none;border-radius:50%}
 .pi.matched .ico,.pi.matched .bub,.pi.hot.matched .plus{box-shadow:var(--glow)}
+@media(prefers-reduced-motion:no-preference){
+ .pi.matched :is(.ico,.bub,.plus){
+  position:relative;
+  --glow:0 0 0 2px #fffaf5,0 0 0 4px #20b875,0 0 10px 4px #4cea9959;
+ }
+ .pi.matched :is(.ico,.bub,.plus)::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:0 0 16px 6px #4cea99ad,0 0 30px 12px #38db8359;
+  animation:matchBreathe 3.4s ease-in-out infinite;
+ }
+}
+@keyframes matchBreathe{
+ 0%,100%{opacity:.08;transform:scale(.96)}
+ 50%{opacity:1;transform:scale(1.09)}
+}
 .pi.matched .ico svg>circle:first-child{fill:#dcf8e8}
 .pi.matched .bub,.pi.matched .bub:after,.pi.hot.matched .plus{background:#eafff2;color:var(--match);border-color:transparent}
 .pi.matched>.matchMark{position:absolute;right:-6px;bottom:-5px;width:21px;height:21px;border:2px solid var(--bg);pointer-events:none}
