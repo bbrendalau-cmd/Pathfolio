@@ -272,6 +272,7 @@ pre.code{background:var(--ink);color:#F6EEE9;border-radius:14px;padding:14px;fon
 <script src="avatar-prompt.js"></script>
 <script src="persona-prompt.js"></script>
 <script src="persona.js"></script>
+<script src="skill-match.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -421,16 +422,33 @@ function cardHTML(p,behind,num){
  ${roles.length?`<span class="eb">Experience</span><ul class="lines">${roles.map(r=>`<li>${esc(r.role)}${r.org?`<small>${esc(r.org)}</small>`:''}</li>`).join('')}</ul>`:''}
  ${aw.length?`<span class="eb">Awards</span><ul class="lines aw">${aw.map(s=>`<li>${awardHTML(s)}</li>`).join('')}</ul>`:''}</section></article>`;
 }
+// A second tap or Escape dismisses the tip, even on touch devices with sticky hover.
+for(const event of ['pointerover','focusin'])document.addEventListener(event,e=>{
+ const pi=e.target.closest('.pi');
+ if(!pi||pi.contains(e.relatedTarget))return;
+ pi.classList.remove('dismissed');
+ $$('.pi.pinned').forEach(other=>{if(other!==pi)other.classList.remove('pinned')});
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||$('dialog[open]'))return;
+ $$('.pi:is(:hover,:focus-visible,.pinned)').forEach(pi=>{
+  pi.classList.remove('pinned');pi.classList.add('dismissed')
+ });
+});
 document.addEventListener('click',e=>{
  if(e.target.closest('.jump'))$('#projects').scrollIntoView({behavior:'smooth'});
  const pi=e.target.closest('.pi');
  $$('.pi.pinned').forEach(x=>{if(x!==pi)x.classList.remove('pinned')});
- if(pi)pi.classList.toggle('pinned');
+ if(pi){
+  const pinned=pi.classList.toggle('pinned');
+  pi.classList.toggle('dismissed',!pinned);
+ }
  const a=e.target.closest('.behindAvatar');
  if(!a)return;
  const p=a.closest('.pvcard')?asProfile(draft):deck[idx],per=personaOf(p),d=$('#notes');
  d.innerHTML=`<button class="close" aria-label="Close notes">×</button><span class="eb">${esc(p.name)}</span><h2>Flip me</h2>
- ${per.items.map(it=>`<div class="explain"><span>${it.t==='say'?esc(it.text):Persona.icon(it.icon)}</span><div><b>${esc(it.lang||it.label)}</b><p>${esc(it.note)}</p></div></div>`).join('')}
+ ${per.items.map(it=>`<div class="explain"><span>${it.t==='say'?esc(it.text):Persona.icon(Persona.itemIcon(it))}</span><div><b>${esc(it.lang||it.label)}</b><p>${esc(it.note)}</p>
+ ${it.match?`<p class="matchNote">${Persona.matchLabel(it.match.type)} ${esc(it.match.why)}</p>`:''}</div></div>`).join('')}
  ${per.notes?.length?'<h3>What I bring to a team</h3>'+Persona.notes(per):''}`;
  d.querySelector('button').onclick=()=>d.close();d.showModal();d.scrollTop=0;
 });
@@ -779,7 +797,7 @@ const nextBtn=()=>`<div class="nav2">${step>1?`<button class="act like" data-ste
 function renderSteps(){$('#steps').innerHTML=STEPS.map((s,i)=>`<button data-step="${i+1}" ${step===i+1?'aria-current="step"':''}><i>${pad(i+1)}</i><span>${s}</span></button>`).join('')}
 function renderPrev(){const p=asProfile(draft);$('#prev').innerHTML=`<div class="stage">${heroD?'':''}<div class="hero">${heroHTML(p)}</div>${window.Persona?Persona.html(p.persona,p.hero?.src==='img/brenda-studio.png'):''}</div>${window.Persona?Persona.notes(p.persona):''}<p class="pn">${esc(p.name)}</p>`;hydrate($('#prev'))}
 function itemRow(it,i){return `<div class="entryRow">
- <span>${it.t==='say'?esc(it.text):Persona.icon(it.icon)}</span>
+ <span>${it.t==='say'?esc(it.text):Persona.icon(Persona.itemIcon(it))}</span>
  <div><input aria-label="Label" data-pi="${i}" data-pk="${it.t==='say'?'lang':'label'}" value="${esc(it.t==='say'?it.lang:it.label)}">
  <textarea aria-label="Note for employers" rows="2" data-pi="${i}" data-pk="note">${esc(it.note)}</textarea></div>
  <button class="rm" data-prm="${i}" aria-label="Remove ${esc(it.lang||it.label)}">×</button></div>`}
@@ -985,7 +1003,7 @@ $('#builder').addEventListener('input',e=>{
  const t=e.target;
  if(t.dataset.mkr){heroD[t.dataset.mkr]=+t.value;$('#mv'+t.dataset.mkr).textContent=t.value;const el=$(`[data-mk="${t.dataset.mkr}"]`);if(el)sprStyle(el,heroD,+t.value);saveHero();return}
  if(t.matches('textarea[data-ni],textarea[data-pi],textarea[data-lp]'))grow(t);
- if(t.dataset.pi!=null){draft.persona.items[+t.dataset.pi][t.dataset.pk]=t.value;saveDraft();clearTimeout(renderPrev.t);renderPrev.t=setTimeout(renderPrev,500);return}
+ if(t.dataset.pi!=null){const item=draft.persona.items[+t.dataset.pi];item[t.dataset.pk]=t.value;if(t.dataset.pk==='label')delete item.mood;saveDraft();clearTimeout(renderPrev.t);renderPrev.t=setTimeout(renderPrev,500);return}
  if(t.dataset.ni!=null){draft.persona.notes[+t.dataset.ni][t.dataset.nk]=t.value;saveDraft();clearTimeout(renderPrev.t);renderPrev.t=setTimeout(renderPrev,500);return}
  if(t.dataset.lp!=null){draft.projects[+t.dataset.lp][t.dataset.k]=t.value;saveDraft();return}
  if(t.dataset.f){draft[t.dataset.f]=t.value;
@@ -1238,8 +1256,11 @@ function postForm(){
 async function loadReview(id,version){
  if(account?.role!=='employer'){roleChoice='employer';location.hash='login';return}
  const data=await api('review',{id});if(version!==routeId)return;
- review=data;review.mode='all';$('#v-discover').hidden=false;$('#filters').parentNode.hidden=true;
- $('#reviewBar').hidden=false;$('#reviewBar').innerHTML=`<a href="#hiring">← My openings</a><b>${esc(data.job.title)}</b><select aria-label="Review status"><option value="all">All applicants (${data.people.length})</option><option value="new">New</option><option value="liked">Shortlisted</option><option value="passed">Passed</option></select>`;
+ const people=data.people.map(p=>({...p,persona:matchSkills(p.persona,data.job)}));
+ review={...data,mode:'all',people};
+ $('#v-discover').hidden=false;$('#filters').parentNode.hidden=true;
+ $('#reviewBar').hidden=false;$('#reviewBar').innerHTML=`<a href="#hiring">← My openings</a><div class="reviewTitle"><b>${esc(data.job.title)}</b>
+ <div class="matchKey">${Persona.matchLabel("direct")}${Persona.matchLabel("transfer")}</div></div><select aria-label="Review status"><option value="all">All applicants (${data.people.length})</option><option value="new">New</option><option value="liked">Shortlisted</option><option value="passed">Passed</option></select>`;
  $('#reviewBar select').onchange=e=>{review.mode=e.target.value;reviewDeck()};
  reviewDeck();
 }

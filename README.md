@@ -39,6 +39,12 @@ The default host is 127.0.0.1 and port is 4173. To change the port use `PORT=418
 5. Fill in Cover & path and add projects. Include contact details only if you want employers to receive them. In **Step 03**, add your schools first. Use **Journey castle** under each experience and award. Select a school to place an experience or award in that castle. The first three experiences get individual houses on the school grounds. Additional roles appear in the details panel. Click a house to visit it. Brenda’s GovTech internship and Chinese tutoring each have a house at Temasek Polytechnic. Choose **Work** for the career stage or **Cover only** to keep an entry off the map. The cover shows the first three entries in each category. Leave unknown dates blank. Check your choices with **Preview castle journey**.
 6. Preview the journey and publish. Your account portfolio is available to you and shared with each employer when you apply. **Download portfolio** exports a view-only HTML file including the avatar, journey, projects, notes and any contact details. Open in a full browser and review before sharing.
 
+## Skill matches in applicant review
+
+Open **My openings → Review applicants**. A green glow with a checkmark means a published skill or language appears in the opening’s skills or description, including common aliases. A sparkle marks a possible transferable skill. For example, running can suggest determination for a job that involves debugging. Hover, focus or tap an icon to read the connection. Press Escape or tap again to dismiss it. **Flip me** also shows the applicant’s own notes.
+
+These suggestions use local keyword rules and can miss context. Treat them as interview prompts. They never change an applicant’s status or order. Discover and downloaded portfolios stay independent of the opening.
+
 ## Explore
 
 Select **Flip me** for the employer notes. Scroll to Projects, hover over a cover or choose a case study. The arrows and horizontal swipe move through images. Click a photo to enlarge it. A left swipe on a candidate opens the castle journey. Pick a stage, use the arrow keys or select Map to see all islands. Click the ground to move the character, drag to pan and use the zoom controls. Escape returns from a project or journey. The 3D view needs WebGL and includes a simpler fallback.
