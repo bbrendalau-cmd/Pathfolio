@@ -251,7 +251,7 @@ pre.code{background:var(--ink);color:#F6EEE9;border-radius:14px;padding:14px;fon
  <section id="importSource">
   <p>Your file stays in this browser. Choose what to save to your draft before you publish.</p>
   <button id="pasteLinkedIn" class="importAction">Import copied LinkedIn profile</button>
-  <small>Copy the text of your LinkedIn profile first. For one-click import from LinkedIn, load the Send to Pathfolio extension from the linkedin-extension folder in Chrome.</small>
+  <small>Copy the text of your LinkedIn profile first. The Send to Pathfolio Chrome extension opens the local edition.</small>
   <label for="resume">Résumé or LinkedIn profile PDF</label>
   <input type="file" id="resume" accept=".pdf,.docx,.txt">
   <small>PDF, DOCX or TXT · up to 5 MB · selectable text only</small>
@@ -413,7 +413,7 @@ const BRENDA={id:'brenda',sample:0,own:1,field:'Tech',name:'Brenda Lau Zhuo Min'
  roles:[{role:'Business Analyst Intern',org:'GovTech Singapore',castle:'school:tp'},{role:'Private Tutor for Chinese Language',castle:'school:tp'}],
  awards:['Silver Award | Gen-AI Smart Card Chip Design | TP Infotech Day 2025','Finalist | Youth Impact Hack Social Impact Hackathon 2026'],
  awardCastles:['school:tp','school:nus'],
- edu:[{cid:'rivervale',type:'primary',school:'Rivervale Primary School',course:'',from:null,to:null,awards:[]},{cid:'chij',type:'secondary',school:'CHIJ St. Joseph Convent Secondary School',course:'',from:null,to:null,awards:[]},{cid:'tp',decision:'I built separate workflows for designers starting with a text prompt and those bringing an image. Both had to preserve the same six contact areas.',outcome:'I checked the generated chips against the ISO layout. All six areas were covered, with a 3.5 mm gap to the card number.',type:'poly',school:'Temasek Polytechnic',course:'Final Year Project with Smartflex Technology',from:null,to:2025,awards:[]},{cid:'nus',decision:'For Hock Hua, I proposed two ways to check in. Customers could opt into face recognition or keep using a QR card without sharing a biometric template.',type:'uni',school:'NUS Computing',course:'Business Artificial Intelligence System',from:2025,to:null,awards:[]}],
+ edu:[{cid:'rivervale',type:'primary',school:'Rivervale Primary School',course:'',from:null,to:null,awards:[]},{cid:'chij',type:'secondary',school:'CHIJ St. Joseph Convent Secondary School',course:'',from:null,to:null,awards:[]},{cid:'tp',outcome:'My AI-generated chip designs covered all six required contact areas. The gap to the card number measured 3.5 mm.',type:'poly',school:'Temasek Polytechnic',course:'Final Year Project with Smartflex Technology',from:null,to:2025,awards:[]},{cid:'nus',outcome:'Our team reached the Youth Impact Hack final with a private check-in pod for young people.',type:'uni',school:'NUS Computing',course:'Business Artificial Intelligence System',from:2025,to:null,awards:[]}],
  exp:[{castle:'school:tp',role:'Business Analyst Intern',org:'GovTech Singapore',from:null,to:null,desc:''},{castle:'school:tp',role:'Private Tutor for Chinese Language',org:'',from:null,to:null,desc:''}],
  projects:[
   {title:'Youth Impact Hack: youth mental health',badge:'Finalist',where:'Youth Impact Hack Social Impact Hackathon 2026',img:'img/youth-pod.webp',cap:'Concept visual: a calm, nature-lit space with a check-in screen that says "Hey, glad you\'re here".',summary:'Our green pod concept was a finalist in the youth mental health track at the 2026 Youth Impact Hack Social Impact Hackathon.',meta:[['Event','Youth Impact Hack 2026'],['Track','Youth mental health'],['Result','Finalist']],body:['The concept pairs a private seat with a digital check-in. Greenery softens the space, and the screen greets visitors with a short welcome.'],tags:['Social impact','Mental health']},
@@ -680,7 +680,6 @@ function stagesOf(p){
  return st
 }
 const storyFields=[
- ['decision','My decision','What choice did you make, and why?'],
  ['outcome','What changed','Describe a result or how you checked your work.'],
  ['lesson','What I learned','What would you do differently next time?']
 ];
@@ -690,22 +689,53 @@ function storyHTML(item){
  return rows?`<span class="jStory">${rows}</span>`:''
 }
 function highlightRows(st,p){
- return st.map((s,i)=>{
-  const entries=[s,...s.jobs];
-  const item=entries.find(a=>a.outcome)||entries.find(a=>a.decision||a.lesson||a.desc);
-  const detail=item?.outcome||item?.decision||item?.lesson||item?.desc||
-   s.awards[0]?.replace(/\s*\|\s*/g,' · ')||p.projects[s.projects[0]]?.title||s.jobs[0]?.role;
-  if(!detail)return '';
-  return `<button class="jHighlight" data-go="${i}"><span><b>${esc(item?.role||s.school)}</b>${esc(detail)}</span><span aria-hidden="true">→</span></button>`
- }).reverse().join('')
+ const cards=[];
+ function add(i,title,detail,label,image,projectIndex){
+  const art=image?`<img src="${esc(image)}" alt="">`:`<span class="jStamp" aria-hidden="true">${esc(title.slice(0,1))}</span>`;
+  cards.push(`<button class="jHighlight" ${projectIndex==null?`data-go="${i}"`:`data-show="${projectIndex}"`}>${art}<span><small>${esc(label)}</small><b>${esc(title)}</b><span class="jDetail">${esc(detail)}</span></span></button>`)
+ }
+ for(let i=st.length-1;i>=0;i--){
+  const s=st[i],project=p.projects[s.projects[0]];
+  const award=s.awards[0]?.split('|').map(a=>a.trim());
+  if(s.outcome||s.lesson||award){
+   add(i,s.school,s.outcome||s.lesson||award.join(' · '),award?.[0]&&s.outcome?'✦ '+award[0]:s.label,project?.img);
+  }
+  for(const job of s.jobs){
+   const detail=job.outcome||job.desc||job.lesson;
+   if(detail)add(i,job.role,detail,job.org||s.school);
+  }
+  if(s.jobs.length&&!s.jobs.some(j=>j.outcome||j.desc||j.lesson)){
+   const dated=s.jobs.filter(j=>j.from).sort((a,b)=>a.from-b.from);
+   const start=dated[0],latest=dated.at(-1);
+   if(start&&latest.from>start.from){
+    add(i,start.from+' – '+(latest.to||'Present'),`${start.from} · ${start.role}${start.org?' at '+start.org:''}. ${latest.from} · ${latest.role}${latest.org?' at '+latest.org:''}.`,'Career path',p.hero?.src);
+   }else if(!project)add(i,s.jobs[0].role,s.jobs[0].org||s.school,'Experience');
+  }
+  if(!s.outcome&&!s.lesson&&!award&&project){
+   for(const n of s.projects.slice(0,3)){
+    const j=p.projects[n];
+    add(i,j.title,j.summary||j.where||s.school,'View project',j.img,n);
+   }
+  }
+ }
+ if(!cards.length)return '';
+ const jobs=st.flatMap(s=>s.jobs);
+ const employers=new Set(jobs.map(j=>j.org).filter(Boolean));
+ const totals=[[jobs.length,'role'],[employers.size>1?employers.size:0,'organisation'],[st.flatMap(s=>s.awards).length,'award'],[p.projects.length,'project']];
+ const stats=totals.filter(([n])=>n).map(([n,key])=>`<span><b>${n}</b> ${key}${n===1?'':'s'}</span>`).join('');
+ return (stats?`<div class="jStats">${stats}</div>`:'')+cards.join('')
+}
+function showHighlights(){
+ showInfo(`<span class="eb">${esc(J.p.name)}</span><h2>Journey highlights</h2>${J.highlights}
+ <div class="navig"><button data-go="0">Start journey</button></div>`)
 }
 function interviewQuestion(s,p){
  const project=p.projects[s.projects[0]];
- if(project)return `What trade-off did you make on “${project.title}”, and how did you know it worked?`;
+ if(project)return `What part of “${project.title}” did you work on personally, and how did you test it?`;
  const job=s.jobs[0];
  if(job)return `In your role as ${job.role}, what feedback shaped your work?`;
  if(s.awards.length)return `What work led to “${s.awards[0].split('|')[0].trim()}”?`;
- if(s.decision||s.outcome||s.lesson)return `How have you applied what you learned at ${s.school} since then?`;
+ if(s.outcome||s.lesson)return `How have you applied what you learned at ${s.school} since then?`;
  return ''
 }
 function openJourney(p){
@@ -726,7 +756,7 @@ function openJourney(p){
   points.forEach(([x,y],i)=>{const el=houses.children[i];if(el)el.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)'})
  },visitHouse)}
  catch(e){console.warn(e);jr.classList.add('flat');$('#world').innerHTML='<div class="fallback">'+st.map((s,i)=>`<button data-i="${i}"><span>♜</span>${esc(s.school)}</button>`).join('')+'</div>'}
- goStage(0,true);$('#jBack').focus({preventScroll:true})
+ goStage(0,true);if(J.highlights)showHighlights();$('#jBack').focus({preventScroll:true})
 }
 function houseName(r){
  if(/govtech/i.test(r.org))return 'GovTech';
@@ -758,11 +788,9 @@ function goStage(i,firstOpen=false){
  const end=st.findLast(x=>x.type!=='side');
  const intro= i===0&&s!==end?`<p class="welcome">Follow ${esc(first(p.name))}’s path from ${esc(s.school)} to ${esc(end.type==='work'?(end.jobs[0]?.org||'work'):end.school)}.</p>`:'';
  const question=interviewQuestion(s,p);
- const overview=i===0&&st.length>1&&!question&&J.highlights;
  const info=`<span class="eb">${s.type==='side'?'Alongside school':esc(s.label)}${yrs(s.from,s.to)?' · '+yrs(s.from,s.to):''}</span>
  <h2>${esc(s.school)}</h2>${s.course?`<p>${esc(s.course)}</p>`:''}${intro}
  ${storyHTML(s)}
- ${overview?'<h3 class="jSub">Journey highlights</h3>'+overview:''}
  ${s.awards.map(a=>`<p class="prize"><span>✦</span>${esc(a.replace(/\s*\|\s*/g,' · '))}</p>`).join('')}
  ${s.jobs.map((r,n)=>{
   const body=`<b>${esc(r.role)}</b>${esc([r.org,yrs(r.from,r.to)].filter(Boolean).join(' · '))}${r.desc?'<br>'+esc(r.desc):''}${storyHTML(r)}`;
@@ -793,7 +821,7 @@ $('#jContact').onclick=()=>{
  ${p.email?`<a href="mailto:${esc(encodeURIComponent(p.email))}">${esc(p.email)}</a>`:''}
  ${link?`<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">LinkedIn profile ↗</a></p>`:''}`);
 };
-$('#jHighlights').onclick=()=>showInfo(`<span class="eb">${esc(J.p.name)}</span><h2>Journey highlights</h2>${J.highlights}`);
+$('#jHighlights').onclick=showHighlights;
 $('#jProjects').onclick=()=>showInfo(`<span class="eb">${esc(J.p.name)}</span><h2>Projects</h2>${J.p.projects.map((j,i)=>projectLink(J.p,i)).join('')}`);
 $('#zIn').onclick=()=>J.map?.scale(1.23);$('#zOut').onclick=()=>J.map?.scale(1/1.23);$('#centerMap').onclick=()=>goStage(Math.max(0,J.cur));
 $('#journey').onclick=e=>{
@@ -818,8 +846,9 @@ const emptyDraft=()=>({id:'',field:'Tech',name:'',course:'',level:'',email:'',li
 const brendaDraft=()=>normalizePath({...emptyDraft(),id:'brenda',name:BRENDA.name,course:BRENDA.course,level:BRENDA.level,skills:'Cutting hair\nCrochet',languages:'Chinese, Indonesian, Hokkien',traits:'Creative, Optimistic',persona:structuredClone(BRENDA.persona),roles:structuredClone(BRENDA.roles),awards:[...BRENDA.awards],awardCastles:BRENDA.awardCastles,edu:BRENDA.edu,projects:BRENDA.projects.map(j=>({title:j.title,badge:j.badge||'',where:j.where||'',summary:j.summary||'',img:j.img||'',ref:j.title}))});
 const blankDraft=emptyDraft;
 let draft=blankDraft(),step=1,photo=null,photoAI=null,aiState='',heroD=null,busy=false,keyBg=true;
+const staticSite=location.hostname.endsWith('.chatgpt.site')||location.protocol==='file:';
 let aiEnabled=false,codeRequired=false,oldStudio=false;
-if(location.protocol!=='file:')fetch('/api/status').then(r=>r.json()).then(v=>{aiEnabled=!!v.enabled;oldStudio=aiEnabled&&!v.autoProps;codeRequired=!!v.code;if(!$('#v-create').hidden&&![1,2].includes(step))return;if(!$('#v-create').hidden&&!$('#builder :focus'))renderBuilder()}).catch(()=>{});
+if(!staticSite)fetch('/api/status').then(r=>r.json()).then(v=>{aiEnabled=!!v.enabled;oldStudio=aiEnabled&&!v.autoProps;codeRequired=!!v.code;if(!$('#v-create').hidden&&![1,2].includes(step))return;if(!$('#v-create').hidden&&!$('#builder :focus'))renderBuilder()}).catch(()=>{});
 const STEPS=['Skills & personality','Avatar','Cover & path','Projects','Publish'];
 // Store image-heavy records separately from small browser preferences.
 let vault;
@@ -958,7 +987,7 @@ $('#openImport').onclick=async()=>{
 function renderBuilder(){
  const d=draft,b=$('#builder'),is3d=heroD&&heroD.kind==='3d';let h='';
  const codeField=codeRequired||aiState==='code'?`<div class="f"><label for="cd">Access code for AI</label><input type="password" id="cd" data-f="code" value="${esc(d.code)}" autocomplete="off" placeholder="From the site owner"></div>`:'';
- if(step===1){const per=d.persona;h=`<span class="eb">Step 01</span><h2>Skills &amp; personality</h2><p class="sub">Add your skills, languages and traits to see a local preview. When connected, Generate uses OpenAI for personal notes and prop suggestions.</p>
+ if(step===1){const per=d.persona;h=`<span class="eb">Step 01</span><h2>Skills &amp; personality</h2><p class="sub">Add your skills, languages and traits to see a local preview. ${aiEnabled?'Generate uses OpenAI for personal notes and prop suggestions.':'Generate creates notes in this browser.'}</p>
   <div class="f"><label for="sk">What can you do? One per line</label><textarea id="sk" data-f="skills" rows="3" style="border:0;border-bottom:1px solid var(--line);background:transparent;font-size:17px;padding:10px 0;resize:vertical" placeholder="Cutting hair&#10;Crochet">${esc(d.skills)}</textarea></div>
   <div class="f"><label for="lg">Languages you speak</label><input id="lg" data-f="languages" value="${esc(d.languages)}" placeholder="English, Chinese, Indonesian, Hokkien"></div>
   <div class="f"><label for="tr">Words that describe you</label><input id="tr" data-f="traits" value="${esc(d.traits)}" placeholder="Creative, Optimistic"></div>
@@ -969,15 +998,15 @@ function renderBuilder(){
  if(step===2){const AP=window.AvatarPrompt,av=d.av,plan=Persona.props(d),holds=plan.map(o=>o.key);
   const grp=(k,title)=>`<div class="row"><span class="eb">${title}</span><div class="opts">${Object.entries(AP.LABELS[k]).map(([v,l])=>`<button data-av="${k}" data-v="${v}" aria-pressed="${av[k]===v}">${l}</button>`).join('')}</div></div>`;
   h=`<span class="eb">Step 02</span><h2>Your avatar</h2>
- <p class="sub">Choose a clear portrait. Pathfolio uses your face and expression, the template’s 3D style and props based on Step 1.</p>
+ ${online?`<p class="sub">Choose a clear portrait. Pathfolio uses your face and expression, the template’s 3D style and props based on Step 1.</p>
  <div class="references"><label for="pha">${photoAI?`<img alt="Your portrait" src="${photoAI}">`:'<span>＋</span>'}<b>${photoAI?'Change photo':'Upload photo'}</b></label><a href="img/avatar-template.png" target="_blank" rel="noopener" aria-label="View full-size style template"><img src="img/avatar-template.png" alt="3D avatar style reference"><b>Style template ↗</b></a><div><img src="img/brenda-studio.png" alt="Example avatar with skills"><b>Example result</b></div></div>
- <input type="file" id="pha" accept="image/jpeg,image/png,image/webp" hidden>
+ <input type="file" id="pha" accept="image/jpeg,image/png,image/webp" hidden>`:'<p class="sub">Upload an illustration, create a monogram or copy a personalized portrait prompt for ChatGPT.</p>'}
  ${propPreview(d,plan)}
  <details class="q" open><summary>Outfit and expression</summary>${grp('outfit','Outfit')}${grp('tie','Tie')}${grp('hair','Hair')}${grp('expr','Expression')}${grp('glasses','Glasses')}</details>
  ${codeField}
- <p class="tip">${aiEnabled?'Generate sends your portrait, the style template, matching props and your appearance settings to OpenAI. The original portrait stays out of your public portfolio.':'AI generation is off. Set OPENAI_API_KEY on the server and restart it to enable the two-image generator. You can still use the example or import a finished avatar.'}</p>
+ <p class="tip" ${online?'':'hidden'}>${aiEnabled?'Generate sends your portrait, the style template, matching props and your appearance settings to OpenAI. The original portrait stays out of your public portfolio.':'AI generation is off. Set OPENAI_API_KEY on the server and restart it to enable the two-image generator. You can still use the example or import a finished avatar.'}</p>
  ${oldStudio?'<p class="tip" role="status">Restart Pathfolio.command once and reload to use the sharper template and new props. The running server still has the previous version.</p>':''}
- <div class="avButtons"><button class="solid" id="mk" ${busy||!aiEnabled?'disabled':''}>${busy?'Generating…':heroD?.ai?'Generate again':'Generate avatar'} ✦</button><button class="linkBtn" id="sample">Use Brenda’s avatar</button><button class="linkBtn" id="sampleDaniel">Use Daniel’s avatar</button></div>
+ <div class="avButtons"><button class="solid" id="mk" ${online?'':'hidden'} ${busy||!aiEnabled?'disabled':''}>${busy?'Generating…':heroD?.ai?'Generate again':'Generate avatar'} ✦</button><button class="linkBtn" id="sample">Use Brenda’s avatar</button><button class="linkBtn" id="sampleDaniel">Use Daniel’s avatar</button></div>
  <div class="prog" id="prog" hidden><i></i></div><p class="tip" id="progT" hidden></p>
  <details class="q"><summary>Use these settings in ChatGPT</summary><div class="prompt"><header><a class="cp" href="img/avatar-template.png" download="Avatar-Template.png">Download template</a><button class="cp" id="cpf">Copy prompt</button></header><p class="tip" style="padding:0 15px">Attach your portrait first, then the template. Upload the generated result below.</p><textarea id="pf" readonly aria-label="Avatar prompt">${esc(AP.build({...av,holds}))}</textarea></div></details>
   <div class="ups" style="margin-top:22px"><label class="up" for="still"><span class="th"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><b>Already have an avatar?</b><small>Upload it · white background removed</small></span></label><input type="file" id="still" accept="image/*" hidden>
@@ -1024,7 +1053,7 @@ function renderBuilder(){
   <button class="add" id="reviewDuplicates" hidden>Review duplicate imports</button>
   <div class="pvcard">${cardHTML(asProfile(draft),false,1)}</div>
   <div class="nav2"><button class="act like" id="pvJ"><span class="ar">←</span><b>Journey</b><small>Preview it</small></button><button class="act pass" id="pub"><small>Add to Discover</small><b>Publish</b><span class="ar">→</span></button></div>
-  <p class="tip">${account?.role==='seeker'?'Publishing saves your latest portfolio to your account. Employers receive a copy when you apply.':'Publish saves your profile on this browser. Sign in before creating an account portfolio. Guest drafts stay on this browser.'} Download a separate copy to share your profile, email and projects with employers.</p><button id="export">Download portfolio ↓</button>`;
+  <p class="tip">${account?.role==='seeker'?'Publishing saves your latest portfolio to your account. Employers receive a copy when you apply.':'Published profiles and guest drafts stay in this browser.'} Download a separate copy to share your profile, email and projects with employers.</p><button id="export">Download portfolio ↓</button>`;
  b.closest('.cgrid').classList.toggle('wide',step>=4);b.dataset.stepView=step;b.innerHTML=h+(step<5?nextBtn():'');hydrate(b);renderSteps();b.querySelectorAll(".entryRow textarea,.noteRow textarea,.projectEntry textarea").forEach(grow);
  const on=(id,fn)=>{const el=$('#'+id);if(el)el.onchange=fn};
  on('ph1',e=>readImg(e,onPhoto));on('still',e=>readImg(e,onStill));on('clip',onClip);on('keyBg',e=>{keyBg=e.target.checked});
@@ -1212,8 +1241,8 @@ $('#restoreFile').onchange=async e=>{
   const clean=(a,keys)=>Object.fromEntries(keys.split(' ').map(k=>[k,str(a[k])]));
   const dates=a=>({from:Number(a.from)||'',to:Number(a.to)||''});
   const d={...emptyDraft(),...clean(p,'name course level email field'),linkedin:linkedInProfile(p.linkedin),persona:Persona.clean(p.persona),
-   awards:(p.awards||[]).map(str),awardCastles:(p.awardCastles||[]).map(str),roles:p.exp.map(a=>({...clean(a,'role org desc castle decision outcome lesson'),...dates(a)})),
-   edu:p.edu.map(a=>({...clean(a,'school course type cid decision outcome lesson'),...dates(a),awards:a.awards.map(str).join('; ')})),
+   awards:(p.awards||[]).map(str),awardCastles:(p.awardCastles||[]).map(str),roles:p.exp.map(a=>({...clean(a,'role org desc castle outcome lesson'),...dates(a)})),
+   edu:p.edu.map(a=>({...clean(a,'school course type cid outcome lesson'),...dates(a),awards:a.awards.map(str).join('; ')})),
    projects:p.projects.map(a=>({...clean(a,'title badge where summary'),ref:str(a.title),img:image(a.img),autoPath:!!a.autoPath}))};
   const h=p.hero;
   if(h?.kind!=='img'||!image(h.src))throw Error();
@@ -1479,7 +1508,7 @@ async function hiring(id){
  const heading=preview?'Employer preview':'My openings';
  const action=preview?(account?'Manage account':'Log in to post a job'):'+ Post a job';
  board.innerHTML=`<div class="boardTop"><div><h1>${heading}</h1></div>
- <button class="solid" data-do="${preview?'employerLogin':'post'}">${action}</button></div>
+ <button class="solid" ${online?'':'hidden'} data-do="${preview?'employerLogin':'post'}">${action}</button></div>
  ${preview?`<p class="viewNote">Explore fictional applicants and try shortlisting. Preview decisions reset on reload. ${account?'Use an employer account to manage real openings.':''}</p>`:`<p class="viewNote">${esc(account.name)}</p>`}
  ${openings.length?openings.map(j=>`<div class="listing"><div><small>${preview?'Example opening':(j.active?'Open':'Closed')+' · '+esc(j.company)}</small>
  <b>${esc(j.title)}</b><span>${j.total} ${j.total===1?'applicant':'applicants'} · ${j.liked} shortlisted</span></div>
@@ -1534,6 +1563,7 @@ $('#viewSwitch').onclick=e=>{
 function menuAccount(page){
  const employer=activeView==='employer';
  $('#shortBtn').hidden=!['discover','review'].includes(page);
+ $('#accountNav').hidden=!online;
  $('#accountNav').textContent=account?'Account':'Log in';
  $('#findNav').textContent=employer?'My openings':'Find jobs';$('#findNav').href=employer?'#hiring':'#jobs';$('#findNav').dataset.v=employer?'hiring':'jobs';
  $('#makeNav').hidden=employer||account?.role==='employer'
@@ -1597,6 +1627,7 @@ async function route(){
  $('#reviewBar').hidden=true;$('#filters').parentNode.hidden=false;
  const [key,id]=location.hash.slice(1).split('/');
  let v=['discover','create','jobs','login','hiring','review'].includes(key)?key:'discover';
+ if(!online&&v==='login')v='discover';
  if(account?.role==='employer'&&v==='create')v='hiring';
  if(['hiring','review'].includes(v))setView('employer');
  if(['jobs','create'].includes(v))setView('seeker');
@@ -1616,7 +1647,7 @@ async function route(){
  }catch(e){if(routeId===version){board.hidden=false;board.innerHTML='<p class="emptyJobs">'+esc(e.message)+' <a href="#login">Account →</a></p>'}}
 }
 async function start(){
- if(location.protocol!=='file:')try{account=(await api('session')).user;online=true}catch{}
+ if(!staticSite)try{account=(await api('session')).user;online=true}catch{}
  setView(account?.role||(store.get('preferredView','seeker')==='employer'?'employer':'seeker'));
  if(account){scope='u-'+account.id+'-';mine=[];short=store.get('pf-short',[]);heroD=null;
   if(account.role==='seeker'){
@@ -1642,6 +1673,7 @@ async function start(){
  normalizePath(draft);
  mine=mine.filter(p=>p&&p.edu);
  renderFilters();buildDeck();renderDeck();updShort();addEventListener('hashchange',route);route();
+ if(!online&&!location.hash&&deck[0])openJourney(deck[0]);
 }
 start();
 }

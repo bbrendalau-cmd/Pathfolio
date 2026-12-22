@@ -18,7 +18,7 @@ await invoke('seeker','save',{id,state:'saved'});
 assert.equal((await invoke('one','review',{id})).people.length,0);
 await invoke('seeker','publish',{profile:{name:'Test Employee',linkedin:'sg.linkedin.com/in/alex-lee/?trk=test',
  persona:{items:[{t:'icon',icon:'code',label:'Python',match:{type:'transfer'}},{t:'icon',icon:'shoe',label:'Running'},{t:'icon',icon:'smile',label:'Optimistic',mood:1}]},
- hero:{kind:'img',src:'img/brenda-studio.png'},edu:[{cid:'tp',school:'Local School',decision:'Test alternatives',type:'poly'}],exp:[{role:'Tutor',lesson:'Get feedback',outcome:'  Faster reading  ',castle:'side:tp'}],awards:['Gold','Silver'],awardCastles:['school:tp','work'],projects:[{title:'Project'}]}});
+ hero:{kind:'img',src:'img/brenda-studio.png'},edu:[{cid:'tp',school:'Local School',lesson:'Test alternatives',type:'poly'}],exp:[{role:'Tutor',lesson:'Get feedback',outcome:'  Faster reading  ',castle:'side:tp'}],awards:['Gold','Silver'],awardCastles:['school:tp','work'],projects:[{title:'Project'}]}});
 assert.equal((await invoke('seeker','session')).castleAssignments,true);
 const {profile}=await invoke('seeker','profile');
 assert.equal(profile.exp[0].castle,'side:tp');
@@ -33,7 +33,7 @@ assert.ok(people[0].persona.items.every(item=>!('match' in item)));
 assert.equal(people[0].exp[0].castle,'side:tp');
 assert.equal(people[0].linkedin,'https://www.linkedin.com/in/alex-lee');
 assert.equal(people[0].edu[0].cid,'tp');
-assert.equal(people[0].edu[0].decision,'Test alternatives');
+assert.equal(people[0].edu[0].lesson,'Test alternatives');
 assert.equal(people[0].exp[0].lesson,'Get feedback');
 assert.equal(people[0].exp[0].outcome,'Faster reading');
 assert.deepEqual(people[0].awardCastles,['school:tp','work']);

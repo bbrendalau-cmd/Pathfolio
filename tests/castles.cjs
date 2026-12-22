@@ -114,3 +114,12 @@ gallery.setMine([{...featured,id:'me-1'}]);
 assert.equal(gallery.all().length,8);
 assert.equal(gallery.all()[0].id,'me-1');
 assert.equal(gallery.all()[1].id,'brenda');
+
+for(const person of gallery.all()){
+ const rows=highlightRows(stagesOf(person),person);
+ assert.match(rows,/class="jHighlight"/,person.name);
+ assert.doesNotMatch(rows,/My decision|undefined/);
+}
+assert.match(highlightRows(stagesOf(featured),featured),/HR report automation/);
+assert.match(highlightRows(stagesOf(featured),featured),/Standard Chartered Bank/);
+assert.equal(storyHTML({decision:'legacy'}),'');
