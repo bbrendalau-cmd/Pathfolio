@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pathfolio</title>
+<meta name="description" content="Discover students through their projects, skills and interactive school-to-work journeys.">
+<link rel="stylesheet" href="fonts/type.css">
+<link rel="icon" href="img/star.svg">
+<style>
+/* Abie's cream ground, no boxes: everything sits on the page. Type from the reference: Inter Tight (clean grotesk + italics), Italiana (thin display serif), Bodoni Moda italic (accents). */
+:root{color-scheme:light;--bg:#F8F4EF;--ink:#2B2523;--soft:#6B625E;--mute:#A0958F;--line:#E8DFD6;--rose:#D98F82;--fill:#F1EAE2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-weight:400;margin:0;line-height:1.02}p{margin:0}
+.it{font-family:Italiana,serif;font-weight:400}.bd{font-family:"Bodoni Moda",Georgia,serif;font-style:italic}
+.eb{font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1360px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font-family:Italiana,serif;font-size:clamp(48px,6.2vw,84px);line-height:.9;color:var(--ink);text-decoration:none;letter-spacing:.01em}
+.logo sup{font-family:"Inter Tight";font-size:12px;letter-spacing:.2em;color:var(--mute);vertical-align:top;margin-left:6px;text-transform:uppercase}
+.menu{display:flex;gap:4px 26px;flex-wrap:wrap;padding-bottom:10px}
+.menu a,.menu button{border:0;background:none;padding:6px 0;font-size:17px;color:var(--soft);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.menu a[aria-current=page]{color:var(--ink)}.menu a[aria-current=page]::before{content:"_"}
+.menu a:hover,.menu button:hover{color:var(--ink)}
+@media(max-width:700px){.logo sup{display:none}.menu{gap:0 18px;padding-bottom:4px}.menu a,.menu button{font-size:15px}.top{padding:16px 20px 0}.view{padding:12px 20px 40px}}
+</style>
+<header class="top">
+  <a class="logo" href="#discover">Pathfolio<img alt="" src="img/star.svg"></a>
+  <nav class="menu" aria-label="Main">
+   <div id="pageLinks">
+    <a href="#discover" data-v="discover">Discover</a>
+    <a href="#jobs" id="findNav" data-v="jobs">Find jobs</a>
+    <a id="makeNav" href="#create" data-v="create">Create your card</a>
+    <a id="accountNav" href="#login" data-v="login">Log in</a>
+   </div>
+   <button id="shortBtn"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21C-7 9 5-2 12 6c7-8 19 3 0 15Z"/></svg>Shortlist <span id="shortN">0</span></button>
+  </nav>
+</header>
+
+<!-- ============ DISCOVER ============ -->
+<style>
+.view{max-width:1360px;margin:0 auto;padding:18px 28px 60px}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.filters{display:flex;gap:4px 18px;flex-wrap:wrap}
+.filters button{border:0;background:none;padding:4px 0;font-size:15px;color:var(--mute);min-height:40px}
+.filters button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+.deck{position:relative;height:clamp(580px,calc(100vh - 260px),780px)}
+.card{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.85fr);gap:20px;align-items:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;cursor:grab}
+.card.behind{opacity:0;transform:translateX(60px);pointer-events:none}
+.card.drag{transition:none;cursor:grabbing}
+.hi{margin:18px 0 22px}
+.hi span{display:block;font-weight:300;text-transform:uppercase;font-size:clamp(28px,3vw,42px);letter-spacing:.01em}
+.hi em{display:block;font-style:italic;font-weight:500;text-transform:uppercase;font-size:clamp(40px,4.6vw,68px);letter-spacing:-.015em;line-height:.98}
+.tag{font-family:"Bodoni Moda",serif;font-style:italic;font-size:clamp(20px,1.8vw,26px);line-height:1.3;color:var(--soft);max-width:420px}
+.now{margin-top:26px;font-size:15px;color:var(--soft);display:flex;gap:12px;align-items:baseline}
+.now b{font-weight:500;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--rose)}
+.smp{margin-top:20px;font-size:12px;color:var(--mute)}
+.stage{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.ghost{position:absolute;top:2%;left:50%;transform:translateX(-50%);font-family:Italiana,serif;font-size:clamp(160px,19vw,280px);line-height:1;color:rgba(43,37,35,.055);pointer-events:none;white-space:nowrap}
+.arc{position:absolute;inset:6% 4% 10%;pointer-events:none}
+.hero{position:relative;height:96%;aspect-ratio:3/4;max-width:100%;display:flex;align-items:flex-end;justify-content:center}
+.hero .cut{height:100%;width:100%;object-fit:contain;object-position:50% 100%;-webkit-mask-image:linear-gradient(#000 80%,transparent 99%);mask-image:linear-gradient(#000 80%,transparent 99%);will-change:transform;transform-origin:50% 80%}
+.hero .spr{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background-repeat:no-repeat;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.hero .shd{position:absolute;bottom:2%;left:22%;right:22%;height:18px;border-radius:50%;background:radial-gradient(rgba(60,40,30,.18),transparent 70%)}
+.hero .none{height:88%;width:auto}
+.hero .g3{position:absolute;inset:0}.hero .g3 canvas{display:block}.hero .g3 .cut{position:absolute;inset:0}
+.c-right{display:grid;gap:0;justify-items:end;text-align:right;align-content:center}
+.nm{font-style:italic;font-weight:500;text-transform:uppercase;font-size:clamp(34px,3.6vw,56px);line-height:.98;letter-spacing:-.015em;margin:16px 0 18px}
+.course{font-family:"Bodoni Moda",serif;font-style:italic;font-size:clamp(20px,1.8vw,27px);line-height:1.2;color:var(--ink)}
+.lvl{font-size:16px;color:var(--soft);margin-top:8px}
+.c-mid{height:100%;display:flex;flex-direction:column;align-items:center;min-height:0}
+.c-mid .stage{flex:1;width:100%;min-height:0}
+.persona{position:absolute;inset:0;pointer-events:none;z-index:3}
+.pi{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:0;background:none;padding:0;cursor:help;animation:flo 5s ease-in-out infinite;color:var(--ink)}
+.pi .ico{display:block;width:clamp(42px,4vw,58px);height:clamp(42px,4vw,58px);filter:drop-shadow(0 8px 12px rgba(60,40,30,.16));transition:transform .25s}
+.pi .ico svg{width:100%;height:100%;display:block}
+.pi:hover .ico,.pi:focus-visible .ico{transform:scale(1.12)}
+.pi .bub{display:block;position:relative;background:#fff;border-radius:16px;padding:7px 13px;font-size:clamp(14px,1.15vw,17px);font-weight:500;white-space:nowrap;box-shadow:0 10px 22px -12px rgba(60,40,30,.35)}
+.pi .bub::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.pi .tip{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%) translateY(4px);width:210px;background:var(--ink);color:#fff;border-radius:14px;padding:9px 12px;font-size:13px;line-height:1.38;text-align:left;opacity:0;pointer-events:none;transition:.2s;z-index:5;white-space:normal}
+.pi .tip b{display:block;font-weight:600;color:#F4C9BF;margin-bottom:2px}
+.pi:hover .tip,.pi:focus-visible .tip{opacity:1;transform:translateX(-50%)}
+@keyframes flo{50%{transform:translate(-50%,calc(-50% - 7px))}}
+.pnotes{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px;font-size:13.5px;line-height:1.35;color:var(--soft);text-align:center;max-width:480px}
+.pnotes b{font-weight:600;color:var(--ink)}
+.c-right .eb{display:block;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:.18em}
+.lines{list-style:none;margin:10px 0 22px;padding:0;display:grid;gap:12px}
+.lines li{font-size:17px;line-height:1.28}.lines li small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.lines.aw b{font-weight:600;color:var(--rose);text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.projects{margin-top:64px;border-top:1px solid var(--line);padding-top:22px}
+.pjh{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.pjh h3{font-family:Archivo,'Inter Tight',sans-serif;font-weight:800;font-stretch:112%;font-size:clamp(36px,4vw,58px);letter-spacing:-.02em;line-height:1}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.pj{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;border:0;padding:0;cursor:pointer;background:#E9E0D6;text-align:left;color:#fff;display:block}
+.pj img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.pj:hover img{transform:scale(1.05)}
+.pj::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(22,15,12,.55) 55%,rgba(22,15,12,.85))}
+.pj .pb{position:absolute;top:14px;left:14px;z-index:2;background:rgba(255,255,255,.9);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.pj .pbot{position:absolute;left:18px;right:18px;bottom:18px;z-index:2;display:grid;gap:8px}.pj .pt{font-family:Archivo,'Inter Tight',sans-serif;font-weight:800;font-stretch:112%;font-size:clamp(21px,1.8vw,28px);line-height:1.02;letter-spacing:-.02em}
+.pj .pw{font-size:13px;opacity:.85;line-height:1.3}
+.pm{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;animation:pin .3s ease-out}
+.pm .in{max-width:1000px;margin:0 auto;padding:26px 24px 90px}
+.pm .x{border:0;background:none;font-size:16px;text-decoration:underline;text-underline-offset:5px;min-height:44px;padding:0}
+.pm h2{font-family:Archivo,'Inter Tight',sans-serif;font-weight:800;font-stretch:112%;font-size:clamp(32px,4vw,56px);line-height:1;letter-spacing:-.02em;margin:14px 0 12px}
+.pm .sum{font-family:"Bodoni Moda",serif;font-style:italic;font-size:22px;line-height:1.35;color:var(--soft);max-width:760px}
+.pm .gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:26px 0;padding-bottom:6px}
+.pm .gal figure{margin:0;flex:none;scroll-snap-align:start;max-width:min(680px,86vw)}
+.pm .gal img{height:min(380px,52vw);width:auto;max-width:100%;object-fit:cover;border-radius:18px;display:block}
+.pm .gal figcaption{font-size:13px;color:var(--mute);margin-top:6px;max-width:560px}
+.pm .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 26px;margin:20px 0;border-top:1px solid var(--line);padding-top:16px}
+.pm .meta span{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.pm p.b{max-width:720px;margin-top:14px;color:var(--ink);font-size:17px;line-height:1.6}
+.pm .tags{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:20px;color:var(--soft);font-size:14px}
+
+.hl{display:grid;justify-items:end}
+.hl b{font-family:Italiana,serif;font-weight:400;font-size:clamp(52px,5vw,76px);line-height:.9}
+.hl span{font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.hl small{font-size:15px;color:var(--soft);margin-top:4px;max-width:260px;line-height:1.35}
+.hl i{font-family:"Bodoni Moda",serif;font-size:26px;line-height:1.15}
+.say{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.stamp{position:absolute;top:8%;z-index:5;font-family:Italiana,serif;font-size:72px;opacity:0;pointer-events:none}
+.stamp.like{left:36%;color:var(--rose)}.stamp.pass{right:36%;color:var(--mute)}
+.actions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.act{border:0;background:none;padding:4px 0;display:flex;align-items:baseline;gap:14px;min-height:64px;color:var(--ink)}
+.act b{font-family:Italiana,serif;font-weight:400;font-size:clamp(44px,5vw,72px);line-height:1;position:relative}
+.act b::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.act small{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.act .ar{font-family:Italiana,serif;font-size:clamp(36px,3.6vw,54px);transition:transform .25s}
+.act.like:hover{color:var(--rose)}.act:hover b::after{transform:scaleX(1)}.act.like:hover .ar{transform:translateX(-8px)}
+.act.pass{justify-self:end;text-align:right}.act.pass .ar{order:3}.act.pass b::after{transform-origin:right}.act.pass:hover .ar{transform:translateX(8px)}
+.mid{text-align:center}.mid .it{font-size:26px;color:var(--soft)}
+.undo{display:block;margin:0 auto;border:0;background:none;color:var(--mute);font-size:13px;min-height:36px;text-decoration:underline;text-underline-offset:4px}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.empty h2{font-family:Italiana,serif;font-size:64px;margin-bottom:10px}
+.tbtn{border:0;background:none;font-size:16px;color:var(--ink);text-decoration:underline;text-underline-offset:6px;min-height:44px;padding:0 10px}
+@media(max-width:960px){
+ .deck{height:auto}.card{position:relative;grid-template-columns:minmax(0,1fr);gap:8px}.card.behind{display:none}
+ .c-mid{order:-1;height:auto}.c-mid .stage{height:min(66vh,540px);flex:none}.c-right{justify-items:start;text-align:left}.hl{justify-items:start}.hl.p{grid-column:1/-1}
+ .empty{position:relative;min-height:400px}
+ .actions{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 8px;z-index:6}.act small{display:none}.mid .it{font-size:20px}
+}
+</style>
+<main id="v-discover" class="view">
+  <div id="reviewBar" hidden></div><div class="drow"><span class="eb"><span class="swipe-icon">↔</span> Swipe or click to explore</span><div class="filters" id="filters" role="group" aria-label="Filter by field"></div></div>
+  <div class="deck" id="deck"></div>
+  <div class="actions" id="actions">
+    <button class="act like" id="btnLike" aria-label="Like and see journey"><span class="ar">←</span><b>Like</b><small>See journey</small></button>
+    <div class="mid"><span class="it" id="counter"></span><span id="progress"></span><button class="undo" id="btnUndo">Undo pass</button></div>
+    <button class="act pass" id="btnPass" aria-label="Pass to next profile"><small>Next profile</small><b>Pass</b><span class="ar">→</span></button>
+  </div>
+  <section class="projects" id="projects"></section>
+</main>
+<div class="pm" id="pm" hidden role="dialog" aria-modal="true" aria-label="Project"></div>
+
+<!-- ============ CREATE ============ -->
+<main class="view" id="v-board" hidden></main>
+<style>
+.chead{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end;border-top:1px solid var(--line);padding-top:26px}
+.chead h1 span{display:block;font-weight:300;text-transform:uppercase;font-size:clamp(28px,3vw,42px)}
+.chead h1 em{display:block;font-style:italic;font-weight:500;text-transform:uppercase;font-size:clamp(40px,5vw,72px);letter-spacing:-.015em}
+.chead p{font-family:"Bodoni Moda",serif;font-style:italic;font-size:22px;color:var(--soft);margin-top:14px;max-width:620px;line-height:1.3}
+.steps{display:flex;gap:6px 28px;flex-wrap:wrap;margin:30px 0 8px}
+.steps button{border:0;background:none;padding:6px 0;display:flex;align-items:baseline;gap:8px;color:var(--mute);font-size:16px;min-height:44px}
+.steps button i{font-family:Italiana,serif;font-style:normal;font-size:28px}
+.steps button[aria-current=step]{color:var(--ink)}.steps button[aria-current=step] span{text-decoration:underline;text-underline-offset:6px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:start}
+.pane h2{font-family:Italiana,serif;font-size:clamp(42px,4vw,58px)}
+.pane .sub{font-family:"Bodoni Moda",serif;font-style:italic;font-size:20px;color:var(--soft);line-height:1.35;margin:10px 0 24px}
+.ups{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.up{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;cursor:pointer;padding:8px 0;border-bottom:1px solid var(--line);min-height:88px}
+.up .th{width:72px;height:72px;border-radius:50%;background:var(--fill);display:grid;place-items:center;overflow:hidden;color:var(--rose)}.up .th img{width:100%;height:100%;object-fit:cover}
+.up b{display:block;font-weight:500;font-size:16px}.up small{color:var(--mute);font-size:13px;line-height:1.35;display:block}
+.up:hover b{text-decoration:underline;text-underline-offset:4px}
+.row{margin-top:26px}.row>.eb{display:block;margin-bottom:10px}
+.opts{display:flex;gap:6px 20px;flex-wrap:wrap}
+.opts button{border:0;background:none;padding:4px 0;color:var(--mute);font-size:16px;min-height:40px}
+.opts button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+.scn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 24px}
+.scn button{border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:12px 0;color:var(--mute)}
+.scn button b{display:block;font-family:Italiana,serif;font-weight:400;font-size:26px;line-height:1.1}.scn button small{display:block;font-size:13px;margin-top:4px;line-height:1.3}
+.scn button[aria-pressed=true]{color:var(--ink);border-top:2px solid var(--ink)}
+.prompt{margin-top:28px;background:var(--fill);border-radius:22px;overflow:hidden}
+.prompt header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px 0;flex-wrap:wrap}
+.prompt header b{font-family:Italiana,serif;font-weight:400;font-size:28px}
+.prompt textarea{display:block;width:100%;border:0;background:transparent;resize:vertical;padding:12px 18px 18px;font-family:"Bodoni Moda",serif;font-style:italic;font-size:18px;line-height:1.45;min-height:180px;color:var(--ink)}
+.acts{display:flex;gap:16px;flex-wrap:wrap}
+.cp{border:0;background:none;padding:6px 0;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:5px;min-height:40px;display:inline-flex;align-items:center}
+.tip{font-size:15px;color:var(--soft);margin-top:16px;line-height:1.55}
+.f{display:grid;gap:4px;margin-top:16px}.f label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.f input,.f select,.lr input,.lr select{border:0;border-bottom:1px solid var(--line);background:transparent;padding:10px 0;font-size:17px;width:100%;min-height:46px;border-radius:0}
+.f input:focus,.lr input:focus{outline:0;border-bottom-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.lr{display:grid;gap:2px;margin-top:14px;position:relative;padding-left:18px;border-left:1px solid var(--line)}
+.lr .g{display:grid;grid-template-columns:1.2fr 2fr .9fr .9fr;gap:14px}.lr .g2{display:grid;grid-template-columns:2fr 2fr .9fr .9fr;gap:14px}
+.lr,.lr .g,.lr .g2,.lr input,.lr select,.lr .two{min-width:0}
+.castleGuide{margin:28px 0 18px;padding:18px 20px;background:var(--fill);border-radius:16px;line-height:1.45}
+.castleGuide b{font-size:19px}.castleGuide p{font-size:15px;color:var(--soft);margin:7px 0 0}
+.castleField{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin:8px 0 5px}
+.castleField span{font-size:13px;color:var(--soft)}.lr .castleField select{font-size:15px;background:var(--fill);border:0;border-radius:10px;padding:9px;text-overflow:ellipsis;color:var(--ink)}
+#builder #previewPath{display:block;margin-top:28px;border:1px solid var(--line);border-radius:24px;padding:12px 18px}
+@media(max-width:640px){.castleField{grid-template-columns:minmax(0,1fr);gap:5px}.lr .castleField select{font-size:16px}.lr .g2:has([data-l="roles"]){grid-template-columns:1fr auto!important}.lr .g2 [data-k="org"]{grid-row:2;grid-column:1/-1}}
+.lr .rm{justify-self:end;border:0;background:none;font-size:13px;color:var(--mute);text-decoration:underline;min-height:32px}
+.add{margin-top:14px;border:0;background:none;color:var(--ink);font-size:15px;text-decoration:underline;text-underline-offset:5px;min-height:44px;padding:0}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:40px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:6px}
+.nav2 .act b{font-size:clamp(36px,3.6vw,52px)}
+.prog{height:2px;background:var(--line);margin-top:18px}.prog i{display:block;height:100%;background:var(--ink);width:0;transition:width .15s}
+.mk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}
+.mk .spr{aspect-ratio:1;background-repeat:no-repeat;background-color:var(--fill);border-radius:14px}
+.mk input{width:100%;margin-top:8px;accent-color:#2B2523}
+.mk .eb{display:flex;justify-content:space-between;font-size:10.5px}
+details.q{margin-top:24px;border-top:1px solid var(--line)}details.q summary{cursor:pointer;padding:14px 0;min-height:44px;font-size:16px}
+pre.code{background:var(--ink);color:#F6EEE9;border-radius:14px;padding:14px;font-family:ui-monospace,monospace;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 14px}
+.tog{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:15px;color:var(--soft)}.tog input{width:20px;height:20px;accent-color:#2B2523}
+.prev{position:sticky;top:24px;display:grid;justify-items:center;text-align:center;padding-top:26px}
+.prev .stage{height:min(66vh,600px);width:100%}
+.prev .pn{font-style:italic;font-weight:500;text-transform:uppercase;font-size:clamp(30px,3vw,44px);letter-spacing:-.01em;margin-top:6px}
+.pvcard{position:relative;height:min(70vh,620px);margin-top:8px}.cgrid.wide{grid-template-columns:1fr}.cgrid.wide .prev{display:none}.pvcard .card{cursor:default}
+@media(max-width:1020px){.cgrid{grid-template-columns:1fr}.prev{position:relative;top:0;order:-1}.prev .stage{height:min(52vh,420px)}.chead{grid-template-columns:1fr}.pvcard{height:auto}.pvcard .card{position:relative;grid-template-columns:1fr}.pvcard .stage{height:420px;order:-1}}
+@media(max-width:640px){.scn{grid-template-columns:repeat(2,minmax(0,1fr))}.ups,.two,.mk{grid-template-columns:1fr}.lr .g,.lr .g2{grid-template-columns:1fr 1fr}}
+</style>
+<main id="v-create" class="view" hidden>
+ <div class="cgrid"><div>
+  <div class="chead"><div>
+    <span class="eb">For students</span>
+    <h1 style="margin-top:14px"><span>Show employers</span><em>the real you.</em></h1>
+    <p>Choose what your avatar says about you, then add your school journey and projects.</p>
+  </div></div>
+  <div class="switches"><button id="fresh">New profile</button><button id="useBrenda">Edit Brenda’s profile</button><button onclick="document.getElementById('restoreFile').click()">Restore download</button><input id="restoreFile" type="file" accept=".html" hidden></div><div class="steps" id="steps"></div>
+  <section class="pane" id="builder"></section>
+ </div><aside class="prev" id="prev"></aside></div>
+
+</main>
+
+<dialog id="notes"></dialog>
+<div id="journey" role="dialog" aria-modal="true" aria-label="Castle journey" hidden>
+ <div id="world"></div><div id="markers"></div>
+ <div class="float who" id="jWho"></div>
+ <nav class="float jNav" aria-label="Journey">
+  <button id="jOver">Map</button><button id="jProjects">Projects</button><button id="jContact">Contact</button><button id="jBack">Exit ×</button>
+ </nav>
+ <div class="tools"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="centerMap" aria-label="Centre on current castle">◎</button></div>
+ <aside class="float" id="jPanel" aria-live="polite"></aside>
+ <div class="float routeBar"><span id="jCnt"></span><nav id="jSteps" aria-label="Journey stops"></nav></div>
+</div>
+<link href="design.css" rel="stylesheet">
+<link href="studio.css" rel="stylesheet">
+<link href="journey.css" rel="stylesheet">
+<script src="castle.js"></script>
+<style>
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,92vw);background:var(--bg);z-index:40;padding:30px;overflow:auto;box-shadow:-30px 0 60px -40px rgba(0,0,0,.3);animation:pin .3s ease-out}
+.drawer h2{font-family:Italiana,serif;font-size:52px}
+.sl{display:grid;margin-top:16px}.sl button{display:flex;align-items:center;gap:14px;border:0;border-top:1px solid var(--line);background:none;padding:12px 0;text-align:left;min-height:72px}
+.sl .face{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;background:var(--fill);background-repeat:no-repeat}
+.sl b{font-weight:500;display:block;font-size:17px}.sl small{color:var(--mute);font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:12px 22px;z-index:70;font-size:15px;max-width:90vw;text-align:center}
+</style>
+<aside class="drawer" id="drawer" hidden aria-label="Shortlist"></aside>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script defer src="portfolio-template.js"></script>
+<script src="mp/three.min.js"></script>
+<script src="avatar3d.js"></script>
+<script src="avatar-prompt.js"></script>
+<script src="persona-prompt.js"></script>
+<script src="persona.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let scope='';const store={get(k,d){try{const v=localStorage.getItem(scope+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(scope+k,JSON.stringify(v));return true}catch(e){return false}}};
+const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
+const NOW=new Date().getFullYear();
+const yrs=(a,b)=>a==null&&b==null?'':a==null?`Until ${b}`:`${a}–${b==null?'Now':b}`;
+const pad=n=>String(n).padStart(2,'0');
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3200)}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(k>1?v+(255-v)*(k-1):v*k)));return '#'+((1<<24)|(f(n>>16)<<16)|(f(n>>8&255)<<8)|f(n&255)).toString(16).slice(1)}
+
+const FIELDS=['All','Design','Tech','Business','Science','Sport'];
+const TYPES={primary:'Primary school',secondary:'Secondary school',jc:'Junior college',ite:'ITE',poly:'Polytechnic',uni:'University',work:'Work',next:'Next stop'};
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'you';
+
+/* ---------------- avatar heroes: 3D still (tilt), clip sprite (scrub), or empty silhouette ---------------- */
+const HEROES={};
+const heroOf=p=>{const h=p.hero;if(!h)return null;if(h.kind==='clay')return window.Avatar3D?Avatar3D.clay(h.style):null;if(h.kind)return h;if(h.sprite)return{...h,kind:'sprite'};return null};
+const SIL=`<svg class="none" viewBox="0 0 300 420" aria-hidden="true"><defs><linearGradient id="sil" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E9E0D6"/><stop offset="1" stop-color="#E9E0D6" stop-opacity="0"/></linearGradient></defs><circle cx="150" cy="110" r="62" fill="#E9E0D6"/><path d="M40 420Q40 220 150 205Q260 220 260 420Z" fill="url(#sil)"/></svg>`;
+function heroHTML(p){const h=heroOf(p);if(h)HEROES[p.id]=h;
+ if(h&&h.kind==='3d')return `<div class="g3" data-g3="${esc(p.id)}" role="img" aria-label="${esc(p.name)}, 3D avatar"></div><span class="shd"></span>`;
+ if(h&&h.kind==='img')return `<img class="cut ${h.ai?'studioImage':''}" data-img="${esc(p.id)}" alt="${esc(p.name)}, 3D avatar"><span class="shd"></span>`;
+ if(h&&h.kind==='sprite')return `<div class="spr" data-spr="${esc(p.id)}" role="img" aria-label="${esc(p.name)}, animated 3D avatar"></div><span class="shd"></span>`;
+ return `${SIL}<span class="eb" style="position:absolute;bottom:18%;left:0;right:0;text-align:center">3D avatar on its way</span>`;}
+function faceHTML(p){const h=heroOf(p);if(h)HEROES[p.id]=h;return `<span class="face"${h?` data-face="${esc(p.id)}"`:''}></span>`}
+function sprStyle(el,h,f=0){el.style.backgroundImage=`url("${h.sprite}")`;el.style.backgroundSize=`${h.n*100}% 100%`;el.style.backgroundPosition=`${h.n>1?f/(h.n-1)*100:0}% 0`;if(el.closest('.hero')){el.style.height='100%';el.style.aspectRatio=`${h.fw}/${h.fh}`;el.style.maxWidth='100%'}}
+function faceStyle(el,h){if(h.kind==='3d'){const S=3,bh=S/h.aspect;el.style.backgroundImage=`url("${h.color}")`;el.style.backgroundSize=`${S*100}% auto`;el.style.backgroundPosition=`${clamp((h.head.cx*S-.5)/(S-1),0,1)*100}% ${clamp((h.head.fy*bh-.5)/(bh-1),0,1)*100}%`;return}if(h.kind==='img'){const f=h.face||{cx:.5,fy:.25},S=2.6,bh=S*1.34;el.style.backgroundImage=`url("${h.src}")`;el.style.backgroundSize=`${S*100}% auto`;el.style.backgroundPosition=`${clamp((f.cx*S-.5)/(S-1),0,1)*100}% ${clamp((f.fy*bh-.5)/(bh-1),0,1)*100}%`}else{const z=1.9,k=z*h.fh/h.fw;el.style.backgroundImage=`url("${h.sprite}")`;el.style.backgroundSize=`${h.n*z*100}% auto`;el.style.backgroundPosition=`${(.45/(z*h.n-1)*100).toFixed(3)}% ${(k===1?0:((.5-.3*k)/(1-k))*100).toFixed(1)}%`}}
+const TR=new Set();let PX=null,PY=null;const coarse=matchMedia('(pointer:coarse)').matches;
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;PX=e.clientX;PY=e.clientY},{passive:true});
+document.documentElement.addEventListener('mouseleave',()=>{PX=null});addEventListener('blur',()=>{PX=null});
+function track(el,h){const t={el,h,yaw:0,pitch:0,lf:-1,blinkAt:performance.now()+2500+Math.random()*2000,bs:0};
+ if(h&&h.kind==='3d'){const g=el.querySelector('.g3');t.r=window.Avatar3D&&g?Avatar3D.mount(g,h):null;if(!t.r&&g)g.innerHTML=`<img class="cut" alt="" src="${h.color}">`}
+ TR.add(t)}
+function renderT(t,now){
+ const h=t.h;if(!h)return;
+ if(h.kind==='3d'){if(t.r&&(Math.abs(t.yaw-(t.ly??9))>.0005||Math.abs(t.pitch-(t.lp??9))>.0005)){t.ly=t.yaw;t.lp=t.pitch;t.r.update(t.yaw,t.pitch)}return}
+ if(h.kind==='img'){const im=t.im||(t.im=t.el.querySelector('.cut'));if(!im)return;im.style.transform=`perspective(1100px) translateX(${(t.yaw*10).toFixed(2)}px) rotateY(${(t.yaw*11).toFixed(2)}deg) rotateX(${(-t.pitch*3).toFixed(2)}deg)`;const s=t.sh||(t.sh=t.el.querySelector('.shd'));if(s)s.style.transform=`translateX(${(-t.yaw*8).toFixed(1)}px)`;return}
+ const s=t.sp||(t.sp=t.el.querySelector('.spr'));if(!s)return;
+ let f=t.yaw<0?Math.round(h.L*(-t.yaw)):Math.round(h.C+(h.R-h.C)*t.yaw);
+ if(Math.abs(t.yaw)<.04&&!t.bs&&now>t.blinkAt)t.bs=now;
+ if(t.bs){const B=h.B??Math.round(h.n*.9),k=(now-t.bs)/450;if(k>=1||B>=h.n-1||Math.abs(t.yaw)>.08){t.bs=0;t.blinkAt=now+4000+Math.random()*3000}else f=B+Math.floor(k*(h.n-1-B))}
+ f=clamp(f,0,h.n-1);if(f!==t.lf){t.lf=f;s.style.backgroundPosition=`${h.n>1?(f/(h.n-1)*100):0}% 0`}
+}
+(function loop(now){
+ for(const t of TR){if(!t.el.isConnected){if(t.r)t.r.dispose();TR.delete(t);continue}
+  const r=t.el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)continue;
+  let ty=0,tp=0;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ty=0;tp=0}else if(PX!=null){ty=clamp((PX-(r.left+r.width/2))/(innerWidth*.34));tp=clamp((PY-(r.top+r.height*.3))/(innerHeight*.6))}
+  else if(coarse)ty=Math.sin(now/1500)*.7*Math.max(0,Math.sin(now/5200));
+  t.yaw+=(ty-t.yaw)*.08;t.pitch+=(tp-t.pitch)*.08;renderT(t,now);
+ }
+ requestAnimationFrame(loop);
+})(performance.now());
+function hydrate(root){
+ root.querySelectorAll('[data-img]').forEach(el=>{const h=HEROES[el.dataset.img];if(h){el.draggable=false;el.src=h.src}});
+ root.querySelectorAll('[data-spr]').forEach(el=>{const h=HEROES[el.dataset.spr];if(h)sprStyle(el,h)});
+ root.querySelectorAll('[data-face]').forEach(el=>{const h=HEROES[el.dataset.face];if(h)faceStyle(el,h)});
+ root.querySelectorAll('.hero').forEach(el=>{if(el.dataset.t)return;el.dataset.t=1;const id=el.querySelector('[data-img],[data-spr],[data-g3]');track(el,id?HEROES[id.dataset.img||id.dataset.spr||id.dataset.g3]:null)});
+}
+
+/* ---------------- Brenda's own profile (from her portfolio) + fictional sample profiles ---------------- */
+const BRENDA={id:'brenda',sample:0,own:1,field:'Tech',name:'Brenda Lau Zhuo Min',course:'Business Artificial Intelligence System',level:'Sophomore at NUS Computing',email:'',hero:{kind:'img',src:'img/brenda-studio.png',ai:1,face:{cx:.45,fy:.29}},scene:'studio',
+ persona:{by:'ai',items:[
+  {t:'say',text:'你好！',lang:'Chinese',note:'I speak Chinese, and I tutor it too.'},
+  {t:'say',text:'Selamat datang!',lang:'Indonesian',note:'I can welcome clients and teammates in Indonesian.'},
+  {t:'say',text:'Lí hó!',lang:'Hokkien',note:'I can switch to Hokkien in conversation.'},
+  {t:'icon',icon:'brain',label:'Creative',note:'I like finding fresh ways to solve everyday problems.'},
+  {t:'icon',icon:'scissors',label:'Cutting hair',note:'Cutting hair takes steady hands and an eye for small details.'},
+  {t:'icon',icon:'yarn',label:'Crochet',note:'Crocheting taught me to spot a missed stitch and patiently work back.'},
+  {t:'icon',icon:'smile',label:'Optimistic',note:'My smile reflects the optimism I bring to a team.',mood:1}],
+  notes:[{k:'Scissors & crochet',v:'Haircutting and crochet both take patience, dexterity and close attention to detail.'},{k:'你好 · Selamat datang · Lí hó',v:'I speak Chinese, Indonesian and Hokkien, so I connect with more people.'},{k:'Brain & smile',v:'I bring fresh ideas and optimism to a team.'}]},
+ roles:[{role:'Business Analyst Intern',org:'GovTech Singapore',castle:'school:tp'},{role:'Private Tutor for Chinese Language',castle:'school:tp'}],
+ awards:['Silver Award | Gen-AI Smart Card Chip Design | TP Infotech Day 2025','Finalist | Youth Impact Hack Social Impact Hackathon 2026'],
+ awardCastles:['school:tp','school:nus'],
+ edu:[{cid:'rivervale',type:'primary',school:'Rivervale Primary School',course:'',from:null,to:null,awards:[]},{cid:'chij',type:'secondary',school:'CHIJ St. Joseph Convent Secondary School',course:'',from:null,to:null,awards:[]},{cid:'tp',type:'poly',school:'Temasek Polytechnic',course:'Final Year Project with Smartflex Technology',from:null,to:2025,awards:[]},{cid:'nus',type:'uni',school:'NUS Computing',course:'Business Artificial Intelligence System',from:2025,to:null,awards:[]}],
+ exp:[{castle:'school:tp',role:'Business Analyst Intern',org:'GovTech Singapore',from:null,to:null,desc:''},{castle:'school:tp',role:'Private Tutor for Chinese Language',org:'',from:null,to:null,desc:''}],
+ projects:[
+  {title:'Youth Impact Hack: youth mental health',badge:'Finalist',where:'Youth Impact Hack Social Impact Hackathon 2026',img:'img/youth-pod.webp',cap:'Concept visual: a calm, nature-lit space with a check-in screen that says "Hey, glad you\'re here".',summary:'Our green pod concept was a finalist in the youth mental health track at the 2026 Youth Impact Hack Social Impact Hackathon.',meta:[['Event','Youth Impact Hack 2026'],['Track','Youth mental health'],['Result','Finalist']],body:['The concept pairs a private seat with a digital check-in. Greenery softens the space, and the screen greets visitors with a short welcome.'],tags:['Social impact','Mental health']},
+  {title:'Smart Card Chip Shape Design using Gen AI',badge:'Silver Award',where:'Temasek Polytechnic · Final Year Project',img:'img/smartcard-cover.webp',summary:'Generative AI workflows that turn a one-line prompt, or any image, into a custom card chip shape that still meets the ISO contact rules, then place it on the card.',
+   gallery:[{src:'img/smartcard-cards.webp',cap:'Cards generated by the workflow. Each chip shape came from a one-line prompt and keeps six contact points.'},{src:'img/smartcard-butterfly.webp',cap:'3-step result: a butterfly picture became a six-contact chip on a gold card.'},{src:'img/smartcard-training.webp',cap:'Part of the custom training set: each shape in silver and gold.'},{src:'img/smartcard-iso.webp',cap:'The generated layout leaves all six minimum contact areas covered.'}],
+   meta:[['Industry partner','Smartflex Technology'],['Supervisor','Josh Yan Liao'],['Award','Silver, TP Infotech Day 2025'],['Built for','Issuing banks, card designers, end customers']],
+   body:['Almost every credit card chip is a rectangle. Smartflex\'s sAiL technology lets banks reshape the chip into hearts, stars or a brand symbol, but each new shape had to be drawn by hand, and it must still cover the six metal contact areas set by the ISO standard.','I trained a LoRA on my own captioned dataset and built two workflows: text to chip (generate the shape, then place it on the card), and image to chip (Florence-2 and SAM 2 cut out the object, the LoRA adds the six contacts, then placement).','I checked the results against the ISO ID-1 layout. The contacts covered all six minimum areas. The gap to the card number was 3.5 mm, close to the 3.6 mm reference.','The hard part was keeping all six contacts intact across different shapes. I would next automate sizing and positioning for unusually tall or wide designs.'],
+   tags:['ComfyUI','Stable Diffusion 1.5','LoRA','Florence-2','SAM 2']},
+  {title:'Hock Hua: AI in a heritage TCM store',badge:'NUS',where:'NUS · Technology transformation',img:'img/hockhua-kiosk.webp',cap:'Concept visual of the AI wellness kiosk in store.',summary:'Two AI solutions for a Chinese tonic specialist founded in 1955: a TCM wellness kiosk, and an opt-in face check-in that replaces NRIC collection.',
+   gallery:[{src:'img/hockhua-checkin.webp',cap:'Before: NRIC typed in by staff. After: the member is recognised and points are added.'}],
+   meta:[['Company','Hock Hua, since 1955'],['Theme','Technology transformation for a local business'],['My part','Chose the company, proposed both solutions']],
+   body:['The kiosk scans face and tongue, asks a few spoken questions, identifies the TCM body type and recommends suitable products, then hands over to the in-store TCM expert.','Face check-in is opt-in with consent, stores a biometric template rather than a photo, and keeps a QR card for anyone who prefers it, so the store no longer needs to collect NRIC numbers.'],
+   tags:['Computer vision','Voice AI','Retail','PDPA']},
+  {title:'Hope for Tomorrow',badge:'Healthcare',where:'Self-chosen topic · cancer care access',img:'img/hope-truck.webp',cap:'Mobile chemotherapy truck parked at a community club.',summary:'Mobile chemotherapy units parked at community clubs, with a camera and wearables feeding an AI triage board for the nurses.',
+   gallery:[{src:'img/hope-infographic.webp',cap:'Why the truck is needed and how the sites were chosen.'},{src:'img/hope-interior.webp',cap:'Interior layout, onboard equipment and the treatment journey.'}],
+   meta:[['Phase 1 sites','Nanyang CC, Aljunied CC'],['My part','Topic, site-selection method, unit design, AI triage']],
+   body:['I scored all 111 community clubs by residents multiplied by distance to the nearest chemotherapy hospital, which picked Nanyang CC in Jurong West and Aljunied CC in Hougang for Phase 1.','On board, each chair has a camera layer and a wearables layer. The AI reads both together, ranks who the nurse should see first, and cross-checks to cut false alarms. Nurses always decide.'],
+   tags:['Healthcare','Location analysis','Camera AI','Wearables','Triage']}
+ ]};
+const SEED=[
+ {id:'s1',sample:1,field:'Design',name:'Chloe Tan',course:'Diploma in Design (Interaction)',level:'Final year at Nanyang Polytechnic',email:'chloe.tan@example.com',hero:{kind:'clay',style:'long'},scene:'studio',personaIn:{skills:'Illustration, Painting',languages:'Chinese, Malay',traits:'Creative, Playful',expr:'laugh'},
+  edu:[{type:'primary',school:'CHIJ Our Lady of Good Counsel',course:'',from:2012,to:2017,awards:['Art Club captain']},{type:'secondary',school:'CHIJ Secondary (Toa Payoh)',course:'O-Levels',from:2018,to:2021,awards:['Edusave Certificate of Academic Achievement']},{type:'poly',school:'Nanyang Polytechnic',course:'Diploma in Design (Interaction)',from:2022,to:2025,awards:["Director's List, AY2023/24",'1st place, Design for Good hackathon']}],
+  exp:[{role:'UX design intern',org:'Kopi Labs',from:2024,to:2024,desc:'Redesigned a food-ordering app’s onboarding; tested with 12 users.'},{role:'Freelance illustrator',org:'Self-employed',from:2022,to:null,desc:'3 picture-book covers, 40+ event posters.'}],
+  projects:[{title:'Kopi Labs onboarding redesign',badge:'Internship',where:'Kopi Labs · 2024',summary:'A clearer first-time ordering flow, tested with 12 users.'},{title:'Picture-book covers',badge:'Freelance',where:'Self-employed',summary:'Three illustrated covers for independent authors.'}]},
+ {id:'s2',sample:1,field:'Tech',name:'Arjun Nair',course:'Diploma in Information Technology',level:'Graduate of Temasek Polytechnic',email:'arjun.nair@example.com',hero:{kind:'clay',style:'short'},scene:'forest',personaIn:{skills:'Python, Reading',languages:'Tamil, Malay',traits:'Thoughtful',expr:'calm'},
+  edu:[{type:'primary',school:'Anchor Green Primary School',course:'',from:2011,to:2016,awards:[]},{type:'secondary',school:'Bukit Panjang Government High School',course:'O-Levels',from:2017,to:2020,awards:['National Robotics Competition finalist']},{type:'poly',school:'Temasek Polytechnic',course:'Diploma in Information Technology',from:2021,to:2024,awards:["Director's List (2 years)",'Gold, campus data hackathon']}],
+  exp:[{role:'Software engineering intern',org:'Harbour Cloud',from:2023,to:2023,desc:'Cut a reporting job from 40 to 6 minutes.'},{role:'Peer tutor, programming',org:'Temasek Polytechnic',from:2022,to:2024,desc:'Tutored 20+ first-years in Python.'}],
+  projects:[{title:'Reporting job speed-up',badge:'Internship',where:'Harbour Cloud · 2023',summary:'From 40 minutes to 6.'}]},
+ {id:'s3',sample:1,field:'Business',name:'Nurul Huda',course:'Diploma in Business',level:'Final year at Republic Polytechnic',email:'nurul.huda@example.com',hero:{kind:'clay',style:'hijab'},scene:'stage',personaIn:{skills:'Public speaking, Event planning',languages:'Malay, Arabic',traits:'Leader',expr:'confident'},
+  edu:[{type:'primary',school:'Fuchun Primary School',course:'',from:2011,to:2016,awards:['Head prefect']},{type:'secondary',school:'Woodlands Ring Secondary School',course:'O-Levels',from:2017,to:2020,awards:['Student Council President']},{type:'poly',school:'Republic Polytechnic',course:'Diploma in Business',from:2021,to:2024,awards:['Best Pitch, enterprise challenge']}],
+  exp:[{role:'Marketing intern',org:'Lumen Retail',from:2023,to:2023,desc:'Grew a campaign to 18k reach.'},{role:'Events lead',org:'Entrepreneurship Club',from:2022,to:2024,desc:'Ran a 300-person startup fair.'}],
+  projects:[{title:'300-person startup fair',badge:'Event',where:'Entrepreneurship Club',summary:'Planned and hosted the club\'s biggest event.'}]},
+ {id:'s4',sample:1,field:'Sport',name:'Marcus Lim',course:'Diploma in Sport & Exercise Sciences',level:'Fitness coach at Pulse Gym',email:'marcus.lim@example.com',hero:{kind:'clay',style:'buzz'},scene:'field',personaIn:{skills:'Football, Coaching',languages:'Chinese',traits:'Energetic',expr:'laugh'},
+  edu:[{type:'primary',school:'Ai Tong School',course:'',from:2010,to:2015,awards:[]},{type:'secondary',school:'Bukit Batok Secondary School',course:'O-Levels',from:2016,to:2019,awards:['Football captain, B Division']},{type:'poly',school:'Singapore Polytechnic',course:'Diploma in Sport & Exercise Sciences',from:2020,to:2023,awards:['Sportsman of the Year']}],
+  exp:[{role:'Fitness coach',org:'Pulse Gym',from:2024,to:null,desc:'12 group classes a week.'},{role:'Volunteer football coach',org:'Kids United',from:2021,to:2023,desc:'Coached 25 kids every Saturday.'}],
+  projects:[{title:'Saturday football for kids',badge:'Volunteer',where:'Kids United',summary:'Coached 25 kids aged 8 to 12.'}]},
+ {id:'s5',sample:1,field:'Science',name:'Wei Ling Goh',course:'Diploma in Biomedical Science',level:'Final year at Ngee Ann Polytechnic',email:'weiling.goh@example.com',hero:{kind:'clay',style:'bun'},scene:'lab',personaIn:{skills:'Lab work, Baking',languages:'Chinese, Japanese',traits:'Analytical',expr:'focused'},
+  edu:[{type:'primary',school:'Nan Hua Primary School',course:'',from:2011,to:2016,awards:[]},{type:'secondary',school:"Crescent Girls' School",course:'O-Levels',from:2017,to:2020,awards:['Science & Engineering Fair, Merit']},{type:'poly',school:'Ngee Ann Polytechnic',course:'Diploma in Biomedical Science',from:2021,to:2024,awards:["Director's List, AY2022/23",'Best final-year project']}],
+  exp:[{role:'Lab research intern',org:'Helix Bio',from:2023,to:2023,desc:'Ran 200+ assays.'},{role:'Science tutor',org:'Home tuition',from:2021,to:null,desc:'Lower-secondary science.'}],
+  projects:[{title:'Final-year assay study',badge:'Best FYP',where:'Ngee Ann Polytechnic',summary:'Best final-year project in the cohort.'}]},
+ {id:'s6',sample:1,field:'Tech',name:'Daniel Ong',course:'Diploma in Applied AI & Analytics',level:'Final year at Singapore Polytechnic',email:'daniel.ong@example.com',hero:{kind:'clay',style:'curly'},scene:'cafe',personaIn:{skills:'App development, Gaming, Fixing bikes',languages:'Chinese, Hokkien',traits:'Self-starter',expr:'warm'},
+  edu:[{type:'primary',school:'Yew Tee Primary School',course:'',from:2010,to:2015,awards:[]},{type:'secondary',school:'Zhenghua Secondary School',course:'N-Levels',from:2016,to:2019,awards:[]},{type:'ite',school:'ITE College West',course:'Nitec in Info-comm Technology',from:2020,to:2021,awards:['Top student, Nitec cohort']},{type:'poly',school:'Singapore Polytechnic',course:'Diploma in Applied AI & Analytics',from:2022,to:2025,awards:['2nd place, inter-poly hackathon']}],
+  exp:[{role:'App developer intern',org:'Tidewater Apps',from:2024,to:2024,desc:'Shipped 2 features to a 50k-user app.'},{role:'Built “BusNow”',org:'Personal project',from:2023,to:2023,desc:'3,000 downloads.'}],
+  projects:[{title:'BusNow',badge:'Side project',where:'2023 · 3,000 downloads',summary:'A bus-arrival app built from scratch.'}]}
+];
+let mine=[],short=store.get('pf-short',[]),filter='All',deck=[],idx=0,hist=[];
+const all=()=>[...mine.map(p=>p.id==="brenda"&&p.name===BRENDA.name?{...p,hero:BRENDA.hero}:p),...(mine.some(p=>p.id==='brenda')?[]:[BRENDA]),...SEED];const byId=id=>(review?review.people:all()).find(p=>p.id===id);
+const nowLine=p=>p.now||(()=>{const e=[...p.edu].sort((a,b)=>b.from-a.from)[0];return e?`${e.course||TYPES[e.type]} · ${e.school}`:''})();
+
+/* ---------------- cover card: name / course / level · avatar with skills halo · experience & awards ---------------- */
+const roleLines=p=>(p.roles||p.exp||[]).filter(r=>r.role).slice(0,3);
+const awardLines=p=>(p.awards||[...p.edu].sort((a,b)=>(b.to??NOW)-(a.to??NOW)).flatMap(e=>e.awards)).filter(Boolean).slice(0,3);
+const personaOf=p=>p.persona||(p.personaIn&&window.Persona?(p.persona=Persona.local(p.personaIn)):null);
+function awardHTML(s){const parts=String(s).split('|').map(x=>x.trim()).filter(Boolean);if(parts.length<2){const m=String(s).split(',');return `<b>${esc(m[0])}</b>${m.length>1?`<small>${esc(m.slice(1).join(',').trim())}</small>`:''}`}return `<b>${esc(parts[0])}</b><small>${esc(parts.slice(1).join(' · '))}</small>`}
+function cardHTML(p,behind,num){
+ const nm=String(p.name||'Your Name').trim(),per=personaOf(p),roles=roleLines(p),aw=awardLines(p);
+ const brenda=p.hero?.src==='img/brenda-studio.png';
+ return `<article class="card${behind?' behind':''}" ${behind?'inert':''} data-id="${esc(p.id)}" aria-label="${esc(nm)}">
+ <div class="stamp like">Like</div><div class="stamp pass">Pass</div>
+ <section class="c-left"><span class="eb field">${esc(p.field||'Student')}</span>
+ <h2 class="nm">${nm===BRENDA.name?'Brenda Lau <br>Zhuo Min':esc(nm)}</h2>
+ ${p.course?`<p class="course">${esc(p.course)}</p>`:''}
+ ${p.level?`<p class="lvl">${esc(p.level)}</p>`:''}
+ ${p.projects?.length && p.id!=='preview'?'<button class="jump">View projects <span>↓</span></button>':''}
+ ${p.sample?'<p class="smp">Fictional sample profile</p>':''}</section>
+ <section class="c-mid"><div class="stage ${brenda?'brenda':''}">
+ <div class="orbit"></div><i class="glint g1"></i><i class="glint g2"></i><i class="glint g3s"></i>
+ <div class="hero">${heroHTML(p)}</div>${Persona.html(per,brenda)}</div>
+ ${per?.items.length?'<button class="behindAvatar"><img src="img/star.svg" alt="">Flip me <span>↻</span></button>':''}</section>
+ <section class="c-right">
+ ${roles.length?`<span class="eb">Experience</span><ul class="lines">${roles.map(r=>`<li>${esc(r.role)}${r.org?`<small>${esc(r.org)}</small>`:''}</li>`).join('')}</ul>`:''}
+ ${aw.length?`<span class="eb">Awards</span><ul class="lines aw">${aw.map(s=>`<li>${awardHTML(s)}</li>`).join('')}</ul>`:''}</section></article>`;
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('.jump'))$('#projects').scrollIntoView({behavior:'smooth'});
+ const pi=e.target.closest('.pi');
+ $$('.pi.pinned').forEach(x=>{if(x!==pi)x.classList.remove('pinned')});
+ if(pi)pi.classList.toggle('pinned');
+ const a=e.target.closest('.behindAvatar');
+ if(!a)return;
+ const p=a.closest('.pvcard')?asProfile(draft):deck[idx],per=personaOf(p),d=$('#notes');
+ d.innerHTML=`<button class="close" aria-label="Close notes">×</button><span class="eb">${esc(p.name)}</span><h2>Flip me</h2>
+ ${per.items.map(it=>`<div class="explain"><span>${it.t==='say'?esc(it.text):Persona.icon(it.icon)}</span><div><b>${esc(it.lang||it.label)}</b><p>${esc(it.note)}</p></div></div>`).join('')}
+ ${per.notes?.length?'<h3>What I bring to a team</h3>'+Persona.notes(per):''}`;
+ d.querySelector('button').onclick=()=>d.close();d.showModal();d.scrollTop=0;
+});
+$('#notes').onclick=e=>{if(e.target===$('#notes')&&e.clientX<$('#notes').getBoundingClientRect().left||e.target===$('#notes')&&e.clientX>$('#notes').getBoundingClientRect().right)$('#notes').close()};
+
+/* ---------------- projects (scroll down under the cover) ---------------- */
+const GRADS=['#65404b','#24544d','#334770','#795635'];
+const titleOf=j=>({'Youth Impact Hack: youth mental health':'Youth Impact Hack','Smart Card Chip Shape Design using Gen AI':'Gen-AI Smart Cards','Hock Hua: AI in a heritage TCM store':'Hock Hua'}[j.title]||j.title);
+const projectImage=j=>j.img==='img/smartcard-cover.webp'?'img/smartcard-cards.webp':j.img;
+function wireProjects(root,p,detail){
+ const up=root.querySelector('.goUp');
+ if(up)up.onclick=detail?closeProject:()=>scrollTo({top:0,behavior:'smooth'});
+ root.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>openProject(p,+b.dataset.pj));
+ const rail=root.querySelector('.rail'), controls=root.querySelector('.railArrows');
+ if(rail&&controls){
+  const [prev,next]=controls.querySelectorAll('button');
+  const update=()=>{const max=rail.scrollWidth-rail.clientWidth;controls.hidden=max<2;prev.disabled=rail.scrollLeft<=1;next.disabled=rail.scrollLeft>=max-1};
+  controls.querySelectorAll('button').forEach(b=>b.onclick=()=>rail.scrollBy({left:+b.dataset.scroll*(rail.firstElementChild.offsetWidth+14),behavior:'smooth'}));
+  rail.addEventListener('scroll',update,{passive:true});update();
+  if(window.ResizeObserver)new ResizeObserver(update).observe(rail);
+ }
+}
+function renderProjects(p){
+ const el=$('#projects');if(!p?.projects?.length){el.innerHTML='';return}
+ el.innerHTML=`<div class="workWrap">
+ <div class="workTitle"><div><small>${esc(p.name)} / ${pad(p.projects.length)} works</small><h3>Projects<span>.</span></h3></div><div class="railArrows"><button aria-label="Previous projects" data-scroll="-1">←</button><button aria-label="Next projects" data-scroll="1">→</button></div></div>
+ <div class="workRail rail">${p.projects.map((j,i)=>`<button class="tile" data-pj="${i}" style="--bgTile:${GRADS[i%4]}">${j.img?`<img src="${esc(projectImage(j))}" alt="" loading="lazy">`:''}<span class="tileText"><b>${esc(titleOf(j))}</b><span>${esc(j.where||j.summary||'View project')}</span></span><i>↗</i></button>`).join('')}</div></div>`;
+ wireProjects(el,p,false);
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('reveal');observer.unobserve(entry.target)}},{threshold:.12});
+  el.querySelectorAll('.tile').forEach((b,i)=>{b.style.setProperty('--delay',(i%4)*75+'ms');observer.observe(b)})
+ }
+}
+let projectFocus;
+function openProject(p,i){
+ const j=p.projects[i],m=$('#pm'),imgs=[...(j.img?[{src:j.img,cap:j.cap||''}]:[]),...(j.gallery||[])];
+ if(m.hidden)projectFocus=document.activeElement;
+ m.innerHTML=`<div class="caseNav"><button class="goUp" aria-label="Back to portfolio">← Portfolio</button></div><div class="showHero" style="--bgTile:${GRADS[i%4]}">${j.img?`<img class="feature" src="${esc(projectImage(j))}" alt="">`:''}
+ <div><small>${esc([j.badge,j.where].filter(Boolean).join(' / '))}</small><h2>${esc(titleOf(j))}</h2><button class="readCase">Explore project ↓</button></div></div>
+ <div class="caseWrap"><div class="summary"><div><small>${pad(i+1)} / ${pad(p.projects.length)} &nbsp; · &nbsp; ${esc(p.name)}</small>
+ <h3>${esc(j.title)}</h3>${j.summary?`<p>${esc(j.summary)}</p>`:''}</div>
+ <div class="facts">${(j.meta||[]).map(([k,v])=>`<div><small>${esc(k)}</small>${esc(v)}</div>`).join('')}</div></div>
+ ${imgs.length?`<div class="galleryTitle"><h3>Gallery</h3>${imgs.length>1?'<div class="railArrows"><button data-scroll="-1" aria-label="Previous image">←</button><button data-scroll="1" aria-label="Next image">→</button></div>':''}</div><div class="caseGallery rail">${imgs.map((g,n)=>`<figure><button data-image="${n}" aria-label="Enlarge image ${n+1}"><img src="${esc(g.src)}" alt="${esc(g.cap||j.title)}"></button>${g.cap?`<figcaption>${esc(g.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:''}
+ <div class="caseText">${(j.body||[]).map(t=>`<p>${esc(t)}</p>`).join('')}${j.tags?.length?`<small>${j.tags.map(esc).join(' &nbsp; / &nbsp; ')}</small>`:''}</div>
+ <div class="caseFoot"><button id="pmx">← Back to ${esc(first(p.name))}</button>${p.projects.length>1?`<button data-pj="${(i+1)%p.projects.length}">Next project →</button>`:''}</div></div><dialog class="zoomPhoto"><button aria-label="Close image">×</button><img alt=""></dialog>`;
+ m.hidden=false;m.scrollTop=0;$('#journey').inert=true;$('.top').inert=$('#v-discover').inert=true;document.body.style.overflow='hidden';
+ wireProjects(m,p,true);$('#pmx').onclick=closeProject;
+ m.querySelector('.readCase').onclick=()=>m.querySelector('.summary').scrollIntoView({behavior:'smooth'});
+ const zoom=m.querySelector('dialog');zoom.onclick=()=>zoom.close();
+ m.querySelectorAll('[data-image]').forEach(b=>b.onclick=()=>{const g=imgs[+b.dataset.image];zoom.querySelector('img').src=g.src;zoom.querySelector('img').alt=g.cap||j.title;zoom.showModal()});
+ m.querySelector('.goUp').focus({preventScroll:true})
+}
+function closeProject(){$('#pm').hidden=true;$('#pm').innerHTML='';$('#journey').inert=false;$('.top').inert=$('#v-discover').inert=!!J;document.body.style.overflow=J?'hidden':'';projectFocus?.focus({preventScroll:true})}
+addEventListener('keydown',e=>{if(e.key!=='Escape'||$('dialog[open]'))return;if(!$('#pm').hidden){e.stopImmediatePropagation();closeProject()}},true);
+
+/* ---------------- discover ---------------- */
+function renderFilters(){$('#filters').innerHTML=FIELDS.map(f=>`<button data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('')}
+function buildDeck(){deck=review?review.people.filter(p=>review.mode==='all'||p.decision===review.mode):all().filter(p=>filter==='All'||p.field===filter);idx=0;hist=[]}
+function renderDeck(){
+ const el=$('#deck');
+ if(review&&!deck.length){
+  el.innerHTML='<div class="empty"><div><h2>'+(review.people.length?'No matching applicants.':'No applications yet.')+'</h2><p>'+(review.people.length?'Choose another review status.':'New applications will appear here.')+'</p><a class="tbtn" href="#hiring">← My openings</a></div></div>';
+  $('#actions').style.visibility='hidden';renderProjects(null);return
+ }
+ if(idx>=deck.length){el.innerHTML=`<div class="empty"><div><h2>${review?'No more applicants here.':"That’s everyone."}</h2><p class="tag" style="margin:0 auto 22px">You’ve shortlisted ${short.length} ${short.length===1?'person':'people'}.</p><button class="tbtn" id="again">Start over</button><button class="tbtn" id="openShort2">Open shortlist</button></div></div>`;
+  $('#again').onclick=()=>{buildDeck();renderDeck()};$('#openShort2').onclick=openDrawer;$('#actions').style.visibility='hidden';if(hist.length){const undo=document.createElement('button');undo.className='tbtn';undo.textContent='Undo pass';undo.onclick=()=>{idx=hist.pop();if(review)decide(deck[idx],'new');renderDeck()};el.querySelector('.empty div').append(undo)}renderProjects(null);return}
+ $('#actions').style.visibility='';
+ el.innerHTML=(deck[idx+1]?cardHTML(deck[idx+1],true,idx+2):'')+cardHTML(deck[idx],false,idx+1);
+ $('#counter').textContent=`${pad(idx+1)} / ${pad(deck.length)}`;$('#progress').innerHTML=deck.map((_,i)=>`<i class="${i===idx?'current':''}"></i>`).join('');$('#btnUndo').hidden=!hist.length;
+hydrate(el);bindDrag(el.querySelector('.card:not(.behind)'));renderProjects(deck[idx]);
+}
+const topCard=()=>$('#deck .card:not(.behind)');
+let flying=false;function fly(dir,after){flying=true;const c=topCard();if(!c)return;c.style.transition='transform .45s cubic-bezier(.5,0,.75,0),opacity .4s';c.style.transform=`translateX(${dir*110}vw) rotate(${dir*12}deg)`;c.style.opacity='0';const b=$('#deck .card.behind');if(b){b.style.opacity='1';b.style.transform='none'}setTimeout(()=>{flying=false;after()},matchMedia("(prefers-reduced-motion: reduce)").matches?1:380)}
+function like(){if(flying)return;const p=deck[idx];if(!p)return;if(review){decide(p,'liked')}else if(!short.includes(p.id)){short.push(p.id);store.set('pf-short',short)}updShort();fly(-1,()=>{if(review)idx++;renderDeck();openJourney(p)})}
+function pass(){if(flying)return;if(!deck[idx])return;if(review)decide(deck[idx],'passed');hist.push(idx);fly(1,()=>{idx++;renderDeck()})}
+function bindDrag(c){
+ if(!c)return;let d=null;const L=c.querySelector('.stamp.like'),Pn=c.querySelector('.stamp.pass'),B=$('#deck .card.behind');
+ c.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('a,button,input'))return;d={x:e.clientX,y:e.clientY,on:false,id:e.pointerId,dx:0};c.setPointerCapture(e.pointerId)});
+ c.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){d.on=true;c.classList.add('drag');try{c.setPointerCapture(d.id)}catch(_){}}else if(Math.abs(dy)>10){d=null;return}else return}
+  d.dx=dx;c.style.transform=`translate(${dx}px,${dy*.12}px) rotate(${dx/40}deg)`;c.style.opacity=1-Math.min(.5,Math.abs(dx)/700);L.style.opacity=clamp(-dx/120,0,1);Pn.style.opacity=clamp(dx/120,0,1);if(B)B.style.opacity=Math.min(.35,Math.abs(dx)/500)});
+ const end=e=>{if(!d)return;const dx=e.type==='pointercancel'?0:d.dx,on=d.on;d=null;c.classList.remove('drag');if(!on)return;if(dx<-70)like();else if(dx>70)pass();else{c.style.transform='';c.style.opacity='';L.style.opacity=0;Pn.style.opacity=0;if(B)B.style.opacity=''}};
+ c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);c.addEventListener('lostpointercapture',end);
+}
+function nudge(dir){if(flying)return;const c=topCard();if(!c||c.classList.contains('drag'))return;c.style.transform=dir?`translateX(${dir*18}px) rotate(${dir*.8}deg)`:'';c.querySelectorAll('.stamp').forEach(x=>x.style.opacity=0);const s=c.querySelector(dir<0?'.stamp.like':'.stamp.pass');if(dir&&s)s.style.opacity=.55}
+$('#btnLike').onclick=like;$('#btnPass').onclick=pass;$('#btnLike').onmouseenter=()=>nudge(-1);$('#btnPass').onmouseenter=()=>nudge(1);$('#btnLike').onmouseleave=$('#btnPass').onmouseleave=()=>nudge(0);
+$('#btnUndo').onclick=()=>{if(!flying&&hist.length){idx=hist.pop();if(review)decide(deck[idx],'new');renderDeck()}};
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||flying)return;filter=b.dataset.f;renderFilters();buildDeck();renderDeck()});
+
+/* ---------------- shortlist ---------------- */
+function updShort(){$('#shortN').textContent=short.length}
+function openDrawer(){
+ const d=$('#drawer'),items=short.map(byId).filter(Boolean);
+ d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2>Shortlist</h2><button class="tbtn" id="dClose">Close</button></div>${items.length?`<div class="sl">${items.map(p=>`<button data-j="${esc(p.id)}">${faceHTML(p)}<span><b>${esc(p.name)}</b><small>${esc(p.level||p.course||'')}</small></span></button>`).join('')}</div><button class="tbtn" id="dClear" style="margin-top:16px;padding:0">Clear shortlist</button>`:'<p class="tag" style="margin-top:14px">Nobody yet. Like a student to keep them here.</p>'}`;
+ d.hidden=false;hydrate(d);$('#dClose').onclick=()=>d.hidden=true;
+ const cl=$('#dClear');if(cl&&review)cl.hidden=true;if(cl)cl.onclick=()=>{short=[];store.set('pf-short',short);updShort();openDrawer()};
+ d.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{d.hidden=true;openJourney(byId(b.dataset.j))});
+}
+$('#shortBtn').onclick=openDrawer;
+
+let J=null;
+// Stable school IDs keep assignments attached when schools are renamed or sorted.
+function schoolIds(edu){
+ const ids=new Set();
+ return edu.map((e,i)=>{
+  let cid=e.cid;
+  if(!/^[a-zA-Z0-9_-]{1,64}$/.test(cid||'')||ids.has(cid)){
+   cid='school'+i;
+   while(ids.has(cid))cid+='_';
+  }
+  ids.add(cid);
+  return {...e,cid}
+ })
+}
+function legacyRole(p,r,schools){
+ if(!r.role?.trim())return r.castle||'cover';
+ const tp=schools.find(e=>e.type==='poly'&&/temasek poly/i.test(e.school));
+ if(tp&&(!r.castle||r.castle==='side:'+tp.cid)&&p.name?.trim().toLowerCase()==='brenda lau zhuo min'&&/govtech|tutor/i.test(r.role+' '+r.org))return 'school:'+tp.cid;
+ return r.castle||'work'
+}
+function stagesOf(p){
+ const schools=schoolIds(p.edu).map(e=>({...e,label:TYPES[e.type],jobs:[],awards:[...(e.awards||[])],projects:[]}));
+ if(schools.length>1&&schools.every(x=>x.from||x.to))schools.sort((a,b)=>(a.from||a.to)-(b.from||b.to));
+ const work={type:'work',label:'Work',school:'Work experience',awards:[],jobs:[],projects:[]};
+ const targets=new Map([['work',work]]);
+ for(const e of schools){
+  targets.set('school:'+e.cid,e);
+  targets.set('side:'+e.cid,{type:'side',course:'During my time at '+e.school,awards:[],jobs:[],projects:[]});
+ }
+ for(const r of p.exp)targets.get(legacyRole(p,r,schools))?.jobs.push(r);
+ (p.awards||[]).forEach((a,i)=>{if(a)targets.get(p.awardCastles?.[i])?.awards.push(a)});
+ const st=[];
+ for(const e of schools){
+  const side=targets.get('side:'+e.cid);
+  st.push(e);
+  if(!side.jobs.length&&!side.awards.length)continue;
+  const short=({primary:'Primary',secondary:'Secondary',poly:'Poly',jc:'JC',ite:'ITE',uni:'Uni'})[e.type]||'School';
+  const kind=side.jobs.length?(side.awards.length?'highlights':'experience'):'awards';
+  side.label=side.school=short+' '+kind;
+  side.parent=st.length-1;
+  st.push(side)
+ }
+ if(!work.jobs.length)work.school='Work awards';
+ if(work.jobs.length||work.awards.length)st.push(work);
+ if(!st.length)st.push({type:'next',label:'Portfolio',school:p.name,course:p.level,awards:[],jobs:[],projects:[]});
+ p.projects.forEach((j,i)=>{
+  let match=st.find(s=>s.awards.some(a=>j.badge&&a.toLowerCase().includes(j.badge.toLowerCase())))||
+   schools.find(s=>s.school&&j.where?.toLowerCase().includes(s.school.toLowerCase()));
+  if(!match&&j.where?.startsWith('NUS'))match=schools.find(s=>s.type==='uni');
+  if(match)match.projects.push(i)
+ });
+ return st
+}
+function openJourney(p){
+ if(!p||J)return;
+ const st=stagesOf(p),jr=$('#journey');J={p,st,cur:0,focus:document.activeElement};
+ jr.hidden=false;document.body.style.overflow='hidden';
+ $('.top').inert=$('#v-discover').inert=$('#v-create').inert=true;
+ $('#jWho').innerHTML=faceHTML(p)+'<div><b>'+esc(p.name)+'</b><small>Castle journey</small></div>';
+ $('#jSteps').innerHTML=st.map((s,i)=>`<button data-i="${i}" class="${s.type==='side'?'branch':''}"><small>${s.type==='side'?'Alongside':yrs(s.from,s.to)||'Stage '+pad(i+1)}</small>${esc(s.label)}</button>`).join('');
+ $('#jProjects').hidden=!p.projects.length;$('#jContact').hidden=!p.email;
+ $('#markers').innerHTML=st.map((s,i)=>`<button data-i="${i}" class="${s.type==='side'?'branch':''}" aria-label="Explore ${esc(s.school)}" title="${esc(s.school)}"><span>${pad(i+1)}</span><b>${esc(s.label)}</b></button>`).join('');
+ const pins=$$('#markers button');
+ const houses=document.createElement('div');houses.className='houses';$('#markers').append(houses);
+ J.houses=houses;
+ hydrate(jr);
+ try{J.map=makeWorld($('#world'),st,goStage,xy=>xy.forEach(([x,y],i)=>{pins[i].style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)'}),p.id==='brenda'||p.name===BRENDA.name,(points)=>{
+  points.forEach(([x,y],i)=>{const el=houses.children[i];if(el)el.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)'})
+ },visitHouse)}
+ catch(e){console.warn(e);jr.classList.add('flat');$('#world').innerHTML='<div class="fallback">'+st.map((s,i)=>`<button data-i="${i}"><span>♜</span>${esc(s.school)}</button>`).join('')+'</div>'}
+ goStage(0,true);$('#jBack').focus({preventScroll:true})
+}
+function houseName(r){
+ if(/govtech/i.test(r.org))return 'GovTech';
+ if(/private tutor/i.test(r.role))return 'Private Tutor';
+ return r.org||r.role
+}
+function visitHouse(n){
+ if(!J||J.cur<0)return;
+ const row=$('#jPanel [data-house="'+n+'"]');
+ if(!row){goStage(J.cur);if($('#jPanel [data-house="'+n+'"]'))visitHouse(n);return}
+ $('#jPanel').hidden=false;
+ $$('#journey [data-house]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.house===n)));
+ row.scrollIntoView({block:'nearest',behavior:'smooth'});
+ J.map?.visit(n)
+}
+function goStage(i,firstOpen=false){
+ if(!J)return;
+ const {p,st}=J;i=clamp(i,-1,st.length-1);J.cur=i;J.map?.go(i,firstOpen);
+ $('#jCnt').textContent=i<0?'Map':pad(i+1)+' / '+pad(st.length);
+ $$('#jSteps button').forEach((b,k)=>{b.setAttribute('aria-current',i===k?'step':'false');if(i===k)b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})});
+ $$('#markers [data-i]').forEach((b,k)=>{b.hidden=i>=0&&i!==k;b.classList.toggle('selected',i===k)});
+ $('#journey').classList.toggle('allMap',i<0);
+ $('#jPanel').hidden=i<0;
+ J.houses.replaceChildren();
+ if(i<0)return;
+ const s=st[i],last=i===st.length-1;
+ const homes=J.map?.houseCount(i)||0;
+ J.houses.innerHTML=s.jobs.slice(0,homes).map((r,n)=>`<button data-house="${n}" aria-pressed="false" title="${esc(r.role)}"><em>${esc(houseName(r))}</em></button>`).join('');
+ const end=st.findLast(x=>x.type!=='side');
+ const intro= i===0&&s!==end?`<p class="welcome">Follow ${esc(first(p.name))}’s path from ${esc(s.school)} to ${esc(end.type==='work'?(end.jobs[0]?.org||'work'):end.school)}.</p>`:'';
+ const info=`<span class="eb">${s.type==='side'?'Alongside school':esc(s.label)}${yrs(s.from,s.to)?' · '+yrs(s.from,s.to):''}</span>
+ <h2>${esc(s.school)}</h2>${s.course?`<p>${esc(s.course)}</p>`:''}${intro}
+ ${s.awards.map(a=>`<p class="prize"><span>✦</span>${esc(a.replace(/\s*\|\s*/g,' · '))}</p>`).join('')}
+ ${s.jobs.map((r,n)=>{
+  const body=`<b>${esc(r.role)}</b>${esc([r.org,yrs(r.from,r.to)].filter(Boolean).join(' · '))}${r.desc?'<br>'+esc(r.desc):''}`;
+  return n<homes?`<button class="job houseRow" data-house="${n}" aria-pressed="false"><span aria-hidden="true">⌂</span><span>${body}</span></button>`:`<p class="job">${body}</p>`
+ }).join('')}
+ ${s.projects.map(n=>projectLink(p,n)).join('')}
+ <div class="navig"><button data-go="${i-1}">${i===0?'View map':'← Back'}</button>
+ <button data-go="${last?'profile':i+1}">${last?'View profile':esc(st[i+1].label)+' →'}</button></div>`;
+ showInfo(info)
+}
+function showInfo(h){
+ const t=$('#jPanel');t.hidden=false;t.innerHTML='<button class="hideInfo" aria-label="Hide details">×</button>'+h;t.scrollTop=0;t.querySelector('.hideInfo').onclick=()=>t.hidden=true;
+}
+function projectLink(p,n){const j=p.projects[n];return `<button class="jLink" data-show="${n}">${j.img?`<img src="${esc(j.img)}" alt="">`:''}<b>${esc(j.title)}</b><span>↗</span></button>`}
+function closeJourney(profile=false){
+ if(!J)return;
+ const {map,p,focus}=J;J=null;map?.dispose();$('#journey').hidden=true;$('#journey').classList.remove('flat');$('#markers').innerHTML='';
+ $('.top').inert=$('#v-discover').inert=$('#v-create').inert=false;document.body.style.overflow='';
+ if(profile&&p.id!=='preview'){if(review){review.mode='all';$('#reviewBar select').value='all'}filter='All';renderFilters();buildDeck();idx=Math.max(0,deck.indexOf(p));renderDeck();if(!review)location.hash='discover';scrollTo(0,0)}
+ if(focus?.isConnected)focus.focus({preventScroll:true})
+}
+$('#jBack').onclick=()=>closeJourney();
+$('#jOver').onclick=()=>goStage(J.cur===-1?0:-1);
+$('#jContact').onclick=()=>showInfo(`<span class="eb">Contact</span><h2>${esc(J.p.name)}</h2><a href="mailto:${esc(encodeURIComponent(J.p.email))}">${esc(J.p.email)}</a>`);
+$('#jProjects').onclick=()=>showInfo(`<span class="eb">${esc(J.p.name)}</span><h2>Projects</h2>${J.p.projects.map((j,i)=>projectLink(J.p,i)).join('')}`);
+$('#zIn').onclick=()=>J.map?.scale(1.23);$('#zOut').onclick=()=>J.map?.scale(1/1.23);$('#centerMap').onclick=()=>goStage(Math.max(0,J.cur));
+$('#journey').onclick=e=>{
+ const b=e.target.closest('button');if(!b||!J)return;
+ if(b.dataset.house!=null)visitHouse(+b.dataset.house);
+ if(b.dataset.i!=null)goStage(+b.dataset.i);
+ if(b.dataset.go!=null)b.dataset.go==='profile'?closeJourney(true):goStage(+b.dataset.go);
+ if(b.dataset.show!=null)openProject(J.p,+b.dataset.show);
+};
+addEventListener('keydown',e=>{
+ if(e.target.closest('input,textarea,select')||$('dialog[open]')||$('.fold[aria-expanded=true]')||$('#notes').open||!$('#pm').hidden)return;
+ if(J){if(e.key==='Escape')closeJourney();else if(e.key==='ArrowRight')goStage(J.cur+1);else if(e.key==='ArrowLeft')goStage(J.cur-1);return}
+ if(!$('#drawer').hidden){if(e.key==='Escape')$('#drawer').hidden=true;return}
+ if(!$('#v-discover').hidden){if(e.key==='ArrowLeft')like();else if(e.key==='ArrowRight')pass()}
+});
+
+function copyText(t,msg){try{navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Copy was blocked here. Select the text and copy it instead.'))}catch(e){toast('Copy was blocked here. Select the text and copy it instead.')}}
+
+
+/* ---------------- create ---------------- */
+const emptyDraft=()=>({id:'',field:'Tech',name:'',course:'',level:'',email:'',skills:'',languages:'',traits:'',expr:'warm',persona:null,av:{...AvatarPrompt.DEF},code:'',roles:[{role:'',org:'',castle:'cover'}],awards:[],edu:[{cid:'first',type:'primary',school:'',course:'',from:'',to:'',awards:''}],projects:[]});
+const brendaDraft=()=>normalizePath({...emptyDraft(),id:'brenda',name:BRENDA.name,course:BRENDA.course,level:BRENDA.level,skills:'Cutting hair\nCrochet',languages:'Chinese, Indonesian, Hokkien',traits:'Creative, Optimistic',persona:structuredClone(BRENDA.persona),roles:structuredClone(BRENDA.roles),awards:[...BRENDA.awards],awardCastles:BRENDA.awardCastles,edu:BRENDA.edu,projects:BRENDA.projects.map(j=>({title:j.title,badge:j.badge||'',where:j.where||'',summary:j.summary||'',img:j.img||'',ref:j.title}))});
+const blankDraft=emptyDraft;
+let draft=blankDraft(),step=1,photo=null,photoAI=null,aiState='',heroD=null,busy=false,keyBg=true;
+let aiEnabled=false,codeRequired=false,oldStudio=false;
+if(location.protocol!=='file:')fetch('/api/status').then(r=>r.json()).then(v=>{aiEnabled=!!v.enabled;oldStudio=aiEnabled&&!v.autoProps;codeRequired=!!v.code;if(!$('#v-create').hidden&&![1,2].includes(step))return;if(!$('#v-create').hidden&&!$('#builder :focus'))renderBuilder()}).catch(()=>{});
+const STEPS=['Skills & personality','Avatar','Cover & path','Projects','Publish'];
+// Store image-heavy records separately from small browser preferences.
+let vault;
+function openVault(){
+ return new Promise(resolve=>{
+  try{
+   const request=indexedDB.open('PathfolioMedia',1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('records');
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=request.onblocked=()=>resolve(null);
+  }catch{resolve(null)}
+ })
+}
+function record(key,value,write=false){
+ return new Promise((resolve,reject)=>{
+  const tx=vault.transaction('records',write?'readwrite':'readonly');
+  const table=tx.objectStore('records');
+  const req=write?table.put(value,scope+key):table.get(scope+key);
+  tx.oncomplete=()=>resolve(req.result);
+  tx.onabort=()=>reject(tx.error);
+ })
+}
+async function persist(key,value){
+ if(!vault)return store.set(key,value);
+ try{await record(key,value,true);return true}catch{return false}
+}
+async function restore(key,fallback){
+ if(!vault)return store.get(key,fallback);
+ const value=await record(key);
+ if(value!==undefined)return value;
+ const legacy=store.get(key,undefined);
+ if(legacy===undefined)return fallback;
+ if(await persist(key,legacy)){
+  try{localStorage.removeItem(scope+key)}catch{}
+ }
+ return legacy
+}
+const saveDraft=async()=>{if(!await persist('pf-draft4',{...draft,code:''}))toast('Draft could not be saved. Download your portfolio before closing this tab.')};
+const saveHero=()=>persist('pf-hero3',heroD);
+const toYear=v=>v===''||v==null?null:/now|present/i.test(v)?null:+v;
+const fromYear=v=>v===''||v==null?null:+v||null;
+function normalizePath(d){
+ d.edu=schoolIds(d.edu);
+ d.roles=d.roles.map(r=>({...r,castle:legacyRole(d,r,d.edu)}));
+ // Older drafts listed some prizes twice, with different separators on the cover.
+ const key=s=>s.toLowerCase().replace(/[\s,|]+/g,'');
+ const awards=d.awards.map((a,i)=>typeof a==='string'?{title:a,castle:d.awardCastles?.[i]}:{...a});
+ for(const e of d.edu){
+  const prizes=Array.isArray(e.awards)?e.awards:String(e.awards||'').split(/[;\n]/);
+  for(const title of prizes.map(s=>s.trim()).filter(Boolean)){
+   const match=awards.find(a=>!a.castle&&key(a.title)===key(title));
+   if(match)match.castle='school:'+e.cid;
+   else awards.push({title,castle:'school:'+e.cid})
+  }
+  delete e.awards;
+ }
+ d.awards=awards;
+ delete d.awardCastles;
+ reconcilePath(d);
+ return d
+}
+function reconcilePath(d){
+ const valid=new Set(['cover','work',...d.edu.flatMap(e=>['school:'+e.cid,'side:'+e.cid])]);
+ for(const item of [...d.roles,...d.awards])if(!valid.has(item.castle))item.castle='cover';
+}
+function choices(label,name,list,cur,attrs){
+ return `<fieldset class="pickGroup"><legend>${esc(label)}</legend><div>${list.map(([value,text])=>`<label><input type="radio" name="${name}" ${attrs} value="${esc(value)}" ${cur===value?'checked':''}><span>${esc(text)}</span></label>`).join('')}</div></fieldset>`
+}
+function castleField(d,list,i){
+ const cur=d[list][i].castle;
+ const options=d.edu.filter(e=>e.school.trim()||cur.endsWith(':'+e.cid)).map(e=>['school:'+e.cid,e.school.trim()||'Add school name']);
+ // Preserve explicitly created neighbouring castles in earlier profiles.
+ for(const e of d.edu)if([...d.roles,...d.awards].some(r=>r.castle==='side:'+e.cid))options.push(['side:'+e.cid,'Beside '+e.school]);
+ options.push(['work','Work'],['cover','Cover only']);
+ return `<div class="castleField" data-list="${list}" data-index="${i}">${choices('Journey castle',list+i,options,cur,`data-l="${list}" data-i="${i}" data-k="castle"`)}</div>`
+}
+function refreshCastles(){
+ for(const t of $$('.castleField'))t.outerHTML=castleField(draft,t.dataset.list,+t.dataset.index)
+}
+function pathData(d){
+ const edu=d.edu.filter(e=>e.school.trim()).map(e=>({cid:e.cid,type:e.type,school:e.school.trim(),course:e.course,from:fromYear(e.from),to:toYear(e.to),awards:[]}));
+ const awards=d.awards.filter(a=>a.title.trim());
+ const exp=d.roles.filter(r=>r.role.trim()).map(r=>({role:r.role.trim(),org:String(r.org||'').trim(),from:fromYear(r.from),to:toYear(r.to),desc:r.desc||'',castle:r.castle}));
+ return {edu,exp,roles:exp,awards:awards.map(a=>a.title.trim()),awardCastles:awards.map(a=>a.castle)}
+}
+const asProfile=d=>({id:'preview',field:d.field,name:d.name.trim()||'Your Name',course:d.course.trim(),level:d.level.trim(),email:d.email.trim(),scene:'cafe',
+ hero:heroD||{kind:"clay",style:"short"},persona:d.persona,
+ ...pathData(d),
+ projects:d.projects.filter(j=>String(j.title).trim()).map(j=>{const full=BRENDA.projects.find(x=>x.title===j.ref);return{...(full&&full.title===j.title?full:{}),title:j.title,badge:j.badge,where:j.where,summary:j.summary,img:j.img}})});
+const promptBox=(id,title,text,extra='')=>`<div class="prompt"><header><b>${title}</b><span class="acts">${extra}<button class="cp" data-copy="${id}">Copy</button></span></header><textarea id="${id}" readonly aria-label="${esc(title)}">${esc(text)}</textarea></div>`;
+const opts=(path,list,cur)=>`<div class="opts">${list.map(([k,v])=>`<button data-set="${path}" data-v="${k}" aria-pressed="${cur===k}">${v}</button>`).join('')}</div>`;
+const nextBtn=()=>`<div class="nav2">${step>1?`<button class="act like" data-step="${step-1}"><span class="ar">←</span><b>Back</b></button>`:'<span></span>'}${step<STEPS.length?`<button class="act pass" data-step="${step+1}"><small>${STEPS[step]}</small><b>Next</b><span class="ar">→</span></button>`:''}</div>`;
+function renderSteps(){$('#steps').innerHTML=STEPS.map((s,i)=>`<button data-step="${i+1}" ${step===i+1?'aria-current="step"':''}><i>${pad(i+1)}</i><span>${s}</span></button>`).join('')}
+function renderPrev(){const p=asProfile(draft);$('#prev').innerHTML=`<div class="stage">${heroD?'':''}<div class="hero">${heroHTML(p)}</div>${window.Persona?Persona.html(p.persona,p.hero?.src==='img/brenda-studio.png'):''}</div>${window.Persona?Persona.notes(p.persona):''}<p class="pn">${esc(p.name)}</p>`;hydrate($('#prev'))}
+function itemRow(it,i){return `<div class="entryRow">
+ <span>${it.t==='say'?esc(it.text):Persona.icon(it.icon)}</span>
+ <div><input aria-label="Label" data-pi="${i}" data-pk="${it.t==='say'?'lang':'label'}" value="${esc(it.t==='say'?it.lang:it.label)}">
+ <textarea aria-label="Note for employers" rows="2" data-pi="${i}" data-pk="note">${esc(it.note)}</textarea></div>
+ <button class="rm" data-prm="${i}" aria-label="Remove ${esc(it.lang||it.label)}">×</button></div>`}
+function noteRow(n,i){return `<div class="noteRow"><label>Title<textarea aria-label="Note title" rows="1" data-ni="${i}" data-nk="k">${esc(n.k)}</textarea></label><label>Note<textarea aria-label="Note" rows="3" data-ni="${i}" data-nk="v">${esc(n.v)}</textarea></label></div>`}
+function grow(t){t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'}
+function propPreview(d,plan){
+ const entered=d.skills.trim()||d.traits.trim();
+ const rows=plan.map(item=>{
+  const name=item.object.replace(/^an? /,'');
+  return `<li>${Persona.propIcon(item.key)}<div><small>${esc(item.source)}</small><b>${esc(name[0].toUpperCase()+name.slice(1))}</b></div></li>`
+ }).join('');
+ const message=plan.length?'Your next avatar will use these props. Skills come first, then personality traits.':
+  entered?'No close match yet. Try Generate in Step 1 for AI suggestions, or describe a specific activity.':'Add skills or personality traits in Step 1 to give your avatar up to two props.';
+ return `<section class="autoProps"><div><span class="eb">Props from your profile</span><button data-step="1" type="button">Edit Step 1 ↗</button></div>
+ ${rows?`<ul>${rows}</ul>`:''}<p>${message}</p></section>`
+}
+function fitNotes(){document.querySelectorAll('#builder .entryRow textarea,#builder .noteRow textarea').forEach(grow)}
+addEventListener('resize',fitNotes);
+document.fonts.ready.then(fitNotes);
+function renderBuilder(){
+ const d=draft,b=$('#builder'),is3d=heroD&&heroD.kind==='3d';let h='';
+ const codeField=codeRequired||aiState==='code'?`<div class="f"><label for="cd">Access code for AI</label><input type="password" id="cd" data-f="code" value="${esc(d.code)}" autocomplete="off" placeholder="From the site owner"></div>`:'';
+ if(step===1){const per=d.persona;h=`<span class="eb">Step 01</span><h2>Skills &amp; personality</h2><p class="sub">Add your skills, languages and traits to see a local preview. When connected, Generate uses OpenAI for personal notes and prop suggestions.</p>
+  <div class="f"><label for="sk">What can you do? One per line</label><textarea id="sk" data-f="skills" rows="3" style="border:0;border-bottom:1px solid var(--line);background:transparent;font-size:17px;padding:10px 0;resize:vertical" placeholder="Cutting hair&#10;Crochet">${esc(d.skills)}</textarea></div>
+  <div class="f"><label for="lg">Languages you speak</label><input id="lg" data-f="languages" value="${esc(d.languages)}" placeholder="English, Chinese, Indonesian, Hokkien"></div>
+  <div class="f"><label for="tr">Words that describe you</label><input id="tr" data-f="traits" value="${esc(d.traits)}" placeholder="Creative, Optimistic"></div>
+  <div class="row"><span class="eb">Your usual expression</span>${opts('expr',[['warm','Smile'],['laugh','Big laugh'],['calm','Calm'],['confident','Confident'],['focused','Focused']],d.expr)}</div>
+  ${codeField}<div class="nav2" style="border:0;margin-top:22px"><button class="act like" id="gen"><b>Generate</b><small>${busy?'Working…':aiEnabled?'with AI':'local notes'}</small></button><span class="tip" style="margin:0">${per?`${per.items.length} items · ${per.by==='ai'?'written by AI':'from the built-in list'}`:''}</span></div>
+  ${per&&per.items.length?`<span class="eb" style="display:block;margin-top:26px">Around your avatar · edit or remove</span>${per.items.map(itemRow).join('')}
+   <span class="eb" style="display:block;margin-top:26px">Notes for employers</span>${(per.notes||[]).map(noteRow).join('')}`:''}`;}
+ if(step===2){const AP=window.AvatarPrompt,av=d.av,plan=Persona.props(d),holds=plan.map(o=>o.key);
+  const grp=(k,title)=>`<div class="row"><span class="eb">${title}</span><div class="opts">${Object.entries(AP.LABELS[k]).map(([v,l])=>`<button data-av="${k}" data-v="${v}" aria-pressed="${av[k]===v}">${l}</button>`).join('')}</div></div>`;
+  h=`<span class="eb">Step 02</span><h2>Your avatar</h2>
+ <p class="sub">Choose a clear portrait. Pathfolio uses your face and expression, the template’s 3D style and props based on Step 1.</p>
+ <div class="references"><label for="pha">${photoAI?`<img alt="Your portrait" src="${photoAI}">`:'<span>＋</span>'}<b>${photoAI?'Change photo':'Upload photo'}</b></label><a href="img/avatar-template.png" target="_blank" rel="noopener" aria-label="View full-size style template"><img src="img/avatar-template.png" alt="3D avatar style reference"><b>Style template ↗</b></a><div><img src="img/brenda-studio.png" alt="Example avatar with skills"><b>Example result</b></div></div>
+ <input type="file" id="pha" accept="image/jpeg,image/png,image/webp" hidden>
+ ${propPreview(d,plan)}
+ <details class="q" open><summary>Outfit and expression</summary>${grp('outfit','Outfit')}${grp('tie','Tie')}${grp('hair','Hair')}${grp('expr','Expression')}${grp('glasses','Glasses')}</details>
+ ${codeField}
+ <p class="tip">${aiEnabled?'Generate sends your portrait, the style template, matching props and your appearance settings to OpenAI. The original portrait stays out of your public portfolio.':'AI generation is off. Set OPENAI_API_KEY on the server and restart it to enable the two-image generator. You can still use the example or import a finished avatar.'}</p>
+ ${oldStudio?'<p class="tip" role="status">Restart Pathfolio.command once and reload to use the sharper template and new props. The running server still has the previous version.</p>':''}
+ <div class="avButtons"><button class="solid" id="mk" ${busy||!aiEnabled?'disabled':''}>${busy?'Generating…':heroD?.ai?'Generate again':'Generate avatar'} ✦</button><button class="linkBtn" id="sample">Use example avatar</button></div>
+ <div class="prog" id="prog" hidden><i></i></div><p class="tip" id="progT" hidden></p>
+ <details class="q"><summary>Use these settings in ChatGPT</summary><div class="prompt"><header><a class="cp" href="img/avatar-template.png" download="Avatar-Template.png">Download template</a><button class="cp" id="cpf">Copy prompt</button></header><p class="tip" style="padding:0 15px">Attach your portrait first, then the template. Upload the generated result below.</p><textarea id="pf" readonly aria-label="Avatar prompt">${esc(AP.build({...av,holds}))}</textarea></div></details>
+  <div class="ups" style="margin-top:22px"><label class="up" for="still"><span class="th"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><b>Already have an avatar?</b><small>Upload it · white background removed</small></span></label><input type="file" id="still" accept="image/*" hidden>
+  <label class="up" for="ph1"><span class="th"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><b>Photo depth effect only</b><small>Keeps the original photo. No illustration or skill props.</small></span></label><input type="file" id="ph1" accept="image/*" hidden></div>
+  ${is3d?`<div class="row"><span class="eb">Finish</span>${opts('finish',[['photo','Photo-real render'],['clay','Clay sculpture']],heroD.finish||'photo')}</div><div class="two"><div class="f"><label for="lk">Render smoothness</label><input id="lk" type="range" min="0" max="1" step=".05" value="${heroD.look??.7}" ${heroD.finish==='clay'?'disabled':''} style="accent-color:#2B2523"></div><div class="f"><label for="dp">Depth</label><input id="dp" type="range" min=".4" max="1.6" step=".05" value="${heroD.ds??1}" style="accent-color:#2B2523"></div></div>`:''}
+  ${heroD?'<button class="add" id="clearHero">Remove my avatar</button>':''}
+  <details class="q"><summary>Have a short head-turn video of your avatar? Make it follow the cursor</summary>
+   <label class="up" for="clip" style="max-width:420px;margin-top:14px"><span class="th"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v6l5-3z" fill="currentColor"/></svg></span><span><b>Upload the video</b><small>MP4, about 8 seconds, looking left then right</small></span></label><input type="file" id="clip" accept="video/*" hidden>
+   ${heroD&&heroD.kind==='sprite'?`<div class="mk">${[['L','Looks left'],['C','Back to camera'],['R','Looks right']].map(([k,tt])=>`<div><div class="spr" data-mk="${k}"></div><span class="eb"><span>${tt}</span><span id="mv${k}">${heroD[k]}</span></span><input type="range" min="0" max="${heroD.n-1}" value="${heroD[k]}" data-mkr="${k}" aria-label="${tt} frame"></div>`).join('')}</div>`:''}</details>`;}
+ if(step===3)h=`<span class="eb">Step 03</span><h2>Cover &amp; path</h2><p class="sub">Add your schools first, then choose where each experience and award appears on your journey.</p>
+  <div class="f"><label for="nm">Full name</label><input id="nm" data-f="name" value="${esc(d.name)}" placeholder="Brenda Lau Zhuo Min"></div>
+  <div class="two"><div class="f"><label for="cs">Course</label><input id="cs" data-f="course" value="${esc(d.course)}" placeholder="Business Artificial Intelligence System"></div><div class="f"><label for="lv">Year &amp; school</label><input id="lv" data-f="level" value="${esc(d.level)}" placeholder="Sophomore at NUS Computing"></div></div>
+  <div class="f"><label for="em">Email · shown on your journey</label><input id="em" type="email" data-f="email" value="${esc(d.email)}" placeholder="you@example.com"></div>
+  ${choices('Field','field',FIELDS.slice(1).map(f=>[f,f]),d.field,'data-f="field"')}
+  <span class="eb" style="display:block;margin-top:30px">Journey · schools, oldest first</span>
+  ${d.edu.map((e,i)=>`<div class="lr schoolEntry">${choices('School '+pad(i+1),'stage'+i,Object.entries(TYPES).filter(([k])=>k!=='next'&&k!=='work'),e.type,`data-l="edu" data-i="${i}" data-k="type"`)}<div class="g"><input aria-label="School" placeholder="School name" data-l="edu" data-i="${i}" data-k="school" value="${esc(e.school)}"><input aria-label="From year" inputmode="numeric" placeholder="From" data-l="edu" data-i="${i}" data-k="from" value="${esc(e.from??'')}"><input aria-label="To year" placeholder="To / Now" data-l="edu" data-i="${i}" data-k="to" value="${esc(e.to??'')}"></div><input aria-label="Course" placeholder="Course (optional)" data-l="edu" data-i="${i}" data-k="course" value="${esc(e.course)}"><button class="rm" data-rm="edu" data-i="${i}">Remove</button></div>`).join('')}
+  <button class="add" data-add="edu">+ Add a school</button>
+  <div class="castleGuide"><b>Place your experiences and awards</b><p>Tap a school to add an experience to its grounds or display an award in its castle. Choose Work for a separate career stage, or Cover only to leave it off the map.</p></div>
+  <span class="eb" style="display:block;margin-top:30px">Experience</span>
+  ${d.roles.map((r,i)=>`<div class="lr"><div class="g2" style="grid-template-columns:1fr 1fr auto"><input aria-label="Role" placeholder="Business Analyst" data-l="roles" data-i="${i}" data-k="role" value="${esc(r.role)}"><input aria-label="Organisation" placeholder="GovTech Singapore" data-l="roles" data-i="${i}" data-k="org" value="${esc(r.org)}"><button class="rm" data-rm="roles" data-i="${i}">Remove</button></div><div class="two"><input aria-label="Work start" placeholder="Start year" data-l="roles" data-i="${i}" data-k="from" value="${esc(r.from)}"><input aria-label="Work end" placeholder="End year or Now" data-l="roles" data-i="${i}" data-k="to" value="${esc(r.to)}"></div><input aria-label="Work highlight" placeholder="What you did (optional)" data-l="roles" data-i="${i}" data-k="desc" value="${esc(r.desc)}">${castleField(d,'roles',i)}</div>`).join('')}
+  <button class="add" data-add="roles">+ Add experience</button>
+  <span class="eb" style="display:block;margin-top:26px">Awards · separate parts with |</span>
+  ${d.awards.map((a,i)=>`<div class="lr"><div class="g2" style="grid-template-columns:1fr auto"><input aria-label="Award" placeholder="Silver Award | Project | Event" data-l="awards" data-i="${i}" data-k="title" value="${esc(a.title)}"><button class="rm" data-rm="awards" data-i="${i}">Remove</button></div>${castleField(d,'awards',i)}</div>`).join('')}
+  <button class="add" data-add="awards">+ Add an award</button>
+  <button class="add" id="previewPath">Preview castle journey ↗</button>`;
+ if(step===4)h=`<span class="eb">Step 04</span><h2>Projects</h2><p class="sub">Choose a landscape cover for each project. A 3:2 image fits the gallery best.</p>
+  <div class="projectEditor">${d.projects.map((j,i)=>`<article class="lr projectEntry">
+   <label class="coverUpload ${j.img?'filled':''}">
+    <input type="file" id="pi${i}" data-pimg="${i}" accept="image/*" aria-label="Upload cover for project ${i+1}">
+    ${j.img?`<img src="${esc(projectImage(j))}" alt="">`:''}
+    <span>${j.img?'Change image':'＋ Upload cover image'}</span>
+   </label>
+   <div class="projectFields">
+    <div class="projectIndex"><span class="eb">Project ${pad(i+1)}</span><button class="rm" data-rm="projects" data-i="${i}">Remove</button></div>
+    <textarea rows="1" aria-label="Project title" placeholder="Project title" data-lp="${i}" data-k="title">${esc(j.title)}</textarea>
+    <div class="two"><input aria-label="Badge" placeholder="Badge, e.g. Finalist" data-lp="${i}" data-k="badge" value="${esc(j.badge)}"><textarea rows="1" aria-label="Where" placeholder="Where · when" data-lp="${i}" data-k="where">${esc(j.where)}</textarea></div>
+    <textarea rows="1" aria-label="One line" placeholder="One line about it" data-lp="${i}" data-k="summary">${esc(j.summary)}</textarea>
+   </div></article>`).join('')}</div>
+  <button class="add" data-add="projects">+ Add a project</button>`;
+ if(step===5)h=`<span class="eb">Publish</span><h2>What employers see</h2><p class="sub">Your cover, then your projects underneath. Walk your journey once, then add yourself to the deck.</p>
+  <div class="pvcard">${cardHTML(asProfile(draft),false,1)}</div>
+  <div class="nav2"><button class="act like" id="pvJ"><span class="ar">←</span><b>Journey</b><small>Preview it</small></button><button class="act pass" id="pub"><small>Add to Discover</small><b>Publish</b><span class="ar">→</span></button></div>
+  <p class="tip">${account?.role==='seeker'?'Publishing saves your latest portfolio to your account. Employers receive a copy when you apply.':'Publish saves your profile on this browser. Sign in before creating an account portfolio. Guest drafts stay on this browser.'} Download a separate copy to share your profile, email and projects with employers.</p><button id="export">Download portfolio ↓</button>`;
+ b.closest('.cgrid').classList.toggle('wide',step>=4);b.dataset.stepView=step;b.innerHTML=h+(step<5?nextBtn():'');hydrate(b);renderSteps();b.querySelectorAll(".entryRow textarea,.noteRow textarea,.projectEntry textarea").forEach(grow);
+ const on=(id,fn)=>{const el=$('#'+id);if(el)el.onchange=fn};
+ on('ph1',e=>readImg(e,onPhoto));on('still',e=>readImg(e,onStill));on('clip',onClip);on('keyBg',e=>{keyBg=e.target.checked});
+ on('pha',e=>readImg(e,img=>{photoAI=thumb(img,1280);aiState=aiState==='off'?'off':'';renderBuilder()}));
+ const sample=$('#sample');if(sample)sample.onclick=()=>{heroD=structuredClone(BRENDA.hero);heroDone(saveHero(),'Example selected. This is Brenda’s avatar.')};
+ const mk=$('#mk');if(mk)mk.onclick=makeAvatar;const cpf=$('#cpf');if(cpf)cpf.onclick=()=>{const ta=$('#pf');ta.select();copyText(ta.value,'Copied. Paste it into ChatGPT with your photo.')};
+ on('lk',e=>rebuild({look:+e.target.value}));on('dp',e=>{heroD.ds=+e.target.value;saveHero();renderPrev()});
+ b.querySelectorAll('[data-pimg]').forEach(inp=>inp.onchange=e=>{
+  const project=draft.projects[+inp.dataset.pimg];
+  readImg(e,img=>{project.img=thumb(img,1200);saveDraft();renderBuilder()})
+ });
+ if(heroD&&heroD.kind==='sprite')$$('[data-mk]').forEach(el=>sprStyle(el,heroD,heroD[el.dataset.mk]));
+ const ch=$('#clearHero');if(ch)ch.onclick=()=>{heroD=null;saveHero();renderBuilder();renderPrev()};
+ const g=$('#gen');if(g)g.onclick=generate;
+ if(step===3)$('#previewPath').onclick=()=>openJourney(asProfile(draft));
+ if(step===5){$('#pvJ').onclick=()=>openJourney(asProfile(draft));$('#pub').onclick=publish;$('#export').onclick=()=>downloadProfile(asProfile(draft))}
+}
+async function downloadProfile(p){
+ if(!draft.name.trim())return toast('Add your name in Cover & path first.');
+ if(!window.portableTemplate)return toast('Open Pathfolio on the local server to download your portfolio.');
+ const json=JSON.stringify({...p,id:'portfolio'}).replace(/</g,'\\u003c');
+ const chosen=Object.fromEntries(Object.entries(window.portableAssets).filter(([key])=>json.includes('"'+key+'"')));
+ const html=window.portableTemplate.replace('/*BUNDLED*/{}',()=>JSON.stringify(chosen)).replace('/*PROFILE_DATA*/null',()=>json);
+ const blob=new Blob([html],{type:'text/html;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=p.name.replace(/[^\p{L}\p{N}]+/gu,'-')+'-Pathfolio.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+async function makeAvatar(){
+ if(busy)return;if(!photoAI){toast('Upload a photo of yourself first.');$('#pha')?.click();return}
+ const holds=Persona.props(draft).map(o=>o.key);
+ busy=true;renderBuilder();const t0=Date.now(),tick=setInterval(()=>prog(Math.min(.92,(Date.now()-t0)/60000),'Drawing your avatar… this can take up to a minute.'),400);
+ let r,j=null;
+ try{r=await fetch('/api/avatar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({photo:photoAI,options:{...draft.av,holds},code:draft.code})});
+  if((r.headers.get('content-type')||'').includes('json'))j=await r.json()}catch(e){r=null}
+ clearInterval(tick);busy=false;
+ if(!r||!j||r.status===503){aiEnabled=false;aiState='off';prog(0,'');renderBuilder();toast('AI generation is unavailable. Your existing avatar was kept.');return}
+ if(r.status===401&&j.needCode){aiState='code';renderBuilder();toast(j.error);setTimeout(()=>$('#cd')?.focus(),50);return}
+ if(!r.ok||!j.image){renderBuilder();toast(j.error||'Something went wrong. Try again.');return}
+ const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);
+  heroD={kind:'img',src:enc(c),ai:1,face:{cx:.5,fy:.3}};aiState='';heroDone(saveHero(),j.left!=null?`Here you are. ${j.left} more tries today.`:'Here you are.')};img.onerror=()=>toast('The avatar could not be decoded. Try again.');img.src=j.image;
+}
+async function generate(){
+ if(busy||!window.Persona)return;busy=true;renderBuilder();
+ try{draft.persona=await (aiEnabled?Persona.generate:Persona.local)({skills:draft.skills,languages:draft.languages,traits:draft.traits,expr:draft.expr,code:draft.code});saveDraft();toast(draft.persona.by==='ai'?'Generated. Hover the icons on your avatar to read the notes.':'Local notes are ready. You can edit them below.')}
+ catch(e){toast(e.message||'Could not generate right now.')}
+ busy=false;renderBuilder();renderPrev();
+}
+function readImg(e,cb){const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>cb(img);img.onerror=()=>toast('That image could not be read. Try a JPG or PNG.');img.src=r.result};r.readAsDataURL(f)}
+function thumb(img,max){const c=document.createElement('canvas'),k=Math.min(1,max/Math.max(img.width,img.height));c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
+function prog(k,t){const p=$('#prog'),tt=$('#progT');if(!p)return;p.hidden=false;tt.hidden=false;p.firstElementChild.style.width=(k*100).toFixed(0)+'%';tt.textContent=t}
+$('#builder').addEventListener('change',e=>{if(['skills','traits','languages'].includes(e.target.dataset.f))setTimeout(()=>{if(step===1&&!busy&&!$('#builder :focus'))renderBuilder()},150)});
+async function heroDone(ok,msg){renderBuilder();renderPrev();toast(await ok?msg:'Your avatar is ready, but too large to keep after a reload in this browser. Publish before closing the tab.')}
+async function onPhoto(img){
+ if(busy)return;if(!window.Avatar3D){toast('The 3D engine did not load. Reload the page and try again.');return}
+ busy=true;photo=thumb(img,300);renderBuilder();
+ try{heroD=await Avatar3D.convert(img,{look:heroD?.look??.7,finish:heroD?.finish||'photo',ds:heroD?.ds??1},prog);heroDone(saveHero(),'Here you are in 3D. Move your cursor and you\'ll turn to look.')}
+ catch(err){prog(0,'');toast(err.message||'Something went wrong making your 3D avatar.')}
+ busy=false;renderBuilder();
+}
+async function rebuild(o){
+ if(!heroD||heroD.kind!=='3d')return;if(!Avatar3D.canRebuild()){toast('Upload your photo again to change this.');return}
+ if(busy)return;busy=true;try{const ds=heroD.ds;heroD=await Avatar3D.build({look:o.look??heroD.look,finish:o.finish??heroD.finish,ds},prog);heroDone(saveHero(),'Updated.')}catch(e){toast(e.message||'Could not update.')}busy=false;
+}
+function keyOut(cv,frames=1,tol=34){
+ const g=cv.getContext('2d'),W=cv.width,H=cv.height,img=g.getImageData(0,0,W,H),d=img.data,fw=W/frames,seen=new Uint8Array(W*H),q=new Int32Array(W*H);let qh=0,qt=0,plain=0;
+ const bgs=[];
+ for(let f=0;f<frames;f++){const x0=Math.round(f*fw),x1=Math.round((f+1)*fw)-1,s=[];for(const[cx,cy]of[[x0+3,3],[x1-3,3],[x0+3,Math.round(H*.4)],[x1-3,Math.round(H*.4)]]){const i=(cy*W+cx)*4;s.push([d[i],d[i+1],d[i+2]])}
+  const m=[0,1,2].map(k=>s.reduce((a,c)=>a+c[k],0)/s.length),spread=Math.max(...s.map(c=>Math.hypot(c[0]-m[0],c[1]-m[1],c[2]-m[2])));if(spread<40)plain++;bgs.push(m);
+  const push=(x,y)=>{const i=y*W+x;if(!seen[i]){seen[i]=1;q[qt++]=i}};for(let x=x0;x<=x1;x++)push(x,0);for(let y=0;y<H;y++){push(x0,y);push(x1,y)}}
+ if(plain<frames*.6)return false;
+ const near=i=>{const b=bgs[Math.min(frames-1,Math.floor((i%W)/fw))],p=i*4;return Math.hypot(d[p]-b[0],d[p+1]-b[1],d[p+2]-b[2])};
+ const ok=new Uint8Array(W*H);
+ while(qh<qt){const i=q[qh++];if(near(i)>tol)continue;ok[i]=1;const x=i%W,y=(i/W)|0,f=Math.floor(x/fw),x0=Math.round(f*fw),x1=Math.round((f+1)*fw)-1;
+  if(x>x0&&!seen[i-1]){seen[i-1]=1;q[qt++]=i-1}if(x<x1&&!seen[i+1]){seen[i+1]=1;q[qt++]=i+1}if(y>0&&!seen[i-W]){seen[i-W]=1;q[qt++]=i-W}if(y<H-1&&!seen[i+W]){seen[i+W]=1;q[qt++]=i+W}}
+ for(let i=0;i<W*H;i++){if(ok[i]){d[i*4+3]=0;continue}const x=i%W,y=(i/W)|0;const edge=(x>0&&ok[i-1])||(x<W-1&&ok[i+1])||(y>0&&ok[i-W])||(y<H-1&&ok[i+W]);if(edge)d[i*4+3]=Math.round(255*clamp((near(i)-tol*.6)/(tol*1.4),0,1))}
+ g.putImageData(img,0,0);return true;
+}
+const enc=c=>{const w=c.toDataURL('image/webp',.86);return w.startsWith('data:image/webp')?w:c.toDataURL('image/png')};
+function onStill(img){
+ const k=Math.min(1,1000/img.height),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ let msg='Your avatar is in. Your skills now float around it.';if(keyBg&&!keyOut(c))msg='The background wasn\'t plain enough to remove, so it was kept.';
+ heroD={kind:'img',src:enc(c)};heroDone(saveHero(),msg);
+}
+async function onClip(e){
+ const f=e.target.files&&e.target.files[0];if(!f||busy)return;busy=true;
+ try{
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(f);
+  await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('This video could not be read here. Try an MP4 (H.264).'))});
+  const dur=v.duration||8,N=Math.max(16,Math.min(64,Math.round(dur*8)));let H=400,W=Math.round(H*v.videoWidth/v.videoHeight);if(N*W>16000){const k=16000/(N*W);W=Math.floor(W*k);H=Math.floor(H*k)}
+  const c=document.createElement('canvas');c.width=N*W;c.height=H;const g=c.getContext('2d');
+  const seek=t=>new Promise(r=>{const to=setTimeout(r,1500);v.onseeked=()=>{clearTimeout(to);r()};v.currentTime=t});
+  for(let i=0;i<N;i++){await seek(Math.max(.001,Math.min(dur-.04,i*dur/(N-1))));g.drawImage(v,i*W,0,W,H);prog((i+1)/N,`Frame ${i+1} of ${N} into your sprite sheet…`)}
+  URL.revokeObjectURL(v.src);if(keyBg){prog(1,'Removing the background…');await new Promise(r=>setTimeout(r,30));keyOut(c,N)}
+  heroD={kind:'sprite',sprite:enc(c),n:N,fw:W,fh:H,L:Math.round(N*.24),C:Math.round(N*.5),R:Math.round(N*.74),B:Math.round(N*.9)};heroDone(saveHero(),'Your clip is in.');
+ }catch(err){toast(err.message||'Something went wrong reading the clip.')}
+ busy=false;
+}
+$('#builder').addEventListener('click',e=>{
+ const pr=e.target.closest('[data-prm]');if(pr){draft.persona.items.splice(+pr.dataset.prm,1);saveDraft();renderBuilder();renderPrev();return}
+ const av=e.target.closest('[data-av]');if(av){draft.av[av.dataset.av]=av.dataset.v;saveDraft();const y=scrollY;renderBuilder();scrollTo(0,y);return}
+ const t=e.target.closest('[data-set],[data-add],[data-rm],[data-step]');if(!t)return;
+ if(t.dataset.step){step=+t.dataset.step;renderBuilder();renderPrev();$('#steps').scrollIntoView({block:'start'});return}
+ if(t.dataset.set==='finish'){rebuild({finish:t.dataset.v});return}
+ if(t.dataset.set)draft[t.dataset.set]=t.dataset.v;
+ if(t.dataset.set==='expr')draft.av.expr=({warm:'smile',laugh:'big',confident:'confident',calm:'calm',focused:'calm'})[draft.expr];
+ if(t.dataset.set==='expr')draft.persona=Persona.local(draft);
+ if(t.dataset.add)draft[t.dataset.add].push({edu:{cid:crypto.randomUUID(),type:['primary','secondary','poly','uni'][draft.edu.length]||'uni',school:'',course:'',from:'',to:'',awards:''},roles:{role:'',org:'',castle:'cover'},awards:{title:'',castle:'cover'},projects:{title:'',badge:'',where:'',summary:'',img:''}}[t.dataset.add]);
+ if(t.dataset.rm){
+  if(t.dataset.rm==='edu'){
+   const cid=draft.edu[+t.dataset.i].cid;
+   const assigned=[...draft.roles,...draft.awards].some(a=>['school:'+cid,'side:'+cid].includes(a.castle));
+   if(assigned&&!confirm('Remove this school and its houses? Your experiences and awards will be kept as Cover only.'))return;
+  }
+  draft[t.dataset.rm].splice(+t.dataset.i,1);
+  if(t.dataset.rm==='edu')reconcilePath(draft);
+ }
+ saveDraft();const y=scrollY;renderBuilder();renderPrev();scrollTo(0,y);
+});
+$('#builder').addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.mkr){heroD[t.dataset.mkr]=+t.value;$('#mv'+t.dataset.mkr).textContent=t.value;const el=$(`[data-mk="${t.dataset.mkr}"]`);if(el)sprStyle(el,heroD,+t.value);saveHero();return}
+ if(t.matches('textarea[data-ni],textarea[data-pi],textarea[data-lp]'))grow(t);
+ if(t.dataset.pi!=null){draft.persona.items[+t.dataset.pi][t.dataset.pk]=t.value;saveDraft();clearTimeout(renderPrev.t);renderPrev.t=setTimeout(renderPrev,500);return}
+ if(t.dataset.ni!=null){draft.persona.notes[+t.dataset.ni][t.dataset.nk]=t.value;saveDraft();clearTimeout(renderPrev.t);renderPrev.t=setTimeout(renderPrev,500);return}
+ if(t.dataset.lp!=null){draft.projects[+t.dataset.lp][t.dataset.k]=t.value;saveDraft();return}
+ if(t.dataset.f){draft[t.dataset.f]=t.value;
+ if(['skills','languages','traits'].includes(t.dataset.f)){draft.persona=Persona.local(draft);clearTimeout(renderPrev.t);renderPrev.t=setTimeout(renderPrev,350)}if(t.dataset.f==='name'){const n=$('#prev .pn');if(n)n.textContent=asProfile(draft).name}}
+ if(t.dataset.l)draft[t.dataset.l][+t.dataset.i][t.dataset.k]=t.value;
+ if(t.dataset.l==='edu'&&['school','type'].includes(t.dataset.k))refreshCastles();
+ saveDraft();
+});
+$('#steps').addEventListener('click',e=>{const t=e.target.closest('[data-step]');if(t){step=+t.dataset.step;renderBuilder();renderPrev()}});
+function resetEditor(isBrenda){
+ if(busy)return;
+ if((draft.name||draft.skills||heroD||draft.languages||draft.projects.length||draft.edu.some(e=>e.school))&&!confirm("Replace this draft? Saved profiles will stay in Discover."))return;
+ draft=isBrenda?brendaDraft():emptyDraft();heroD=isBrenda?structuredClone(BRENDA.hero):null;step=isBrenda?3:1;photoAI=null;aiState='';saveDraft();saveHero();renderBuilder();renderPrev();
+}
+$('#fresh').onclick=()=>resetEditor(false);$('#useBrenda').onclick=()=>resetEditor(true);
+$('#restoreFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(!file||busy)return;
+ try{
+  // Read the JSON data line only. Never execute scripts from uploaded HTML.
+  const raw=await file.text(),line=raw.match(/^const BRENDA=(\{[^\n]+\});\r?$/m);
+  if(!line)throw Error();
+  const p=JSON.parse(line[1]);
+  if(p.id!=='portfolio'||!p.name||!Array.isArray(p.projects))throw Error();
+  const image=v=>typeof v==='string'&&/^(img\/[\w-]+\.(webp|png)|data:image\/(png|webp|jpeg);base64,[a-z0-9+/=]+)$/i.test(v)?v:'';
+  const str=v=>typeof v==='string'?v:'';
+  const clean=(a,keys)=>Object.fromEntries(keys.split(' ').map(k=>[k,str(a[k])]));
+  const dates=a=>({from:Number(a.from)||'',to:Number(a.to)||''});
+  const d={...emptyDraft(),...clean(p,'name course level email field'),persona:Persona.clean(p.persona),
+   awards:(p.awards||[]).map(str),awardCastles:(p.awardCastles||[]).map(str),roles:p.exp.map(a=>({...clean(a,'role org desc castle'),...dates(a)})),
+   edu:p.edu.map(a=>({...clean(a,'school course type cid'),...dates(a),awards:a.awards.map(str).join('; ')})),
+   projects:p.projects.map(a=>({...clean(a,'title badge where summary'),ref:str(a.title),img:image(a.img)}))};
+  const h=p.hero;
+  if(h?.kind!=='img'||!image(h.src))throw Error();
+  if(!confirm('Restore '+d.name+' and the avatar from this download? This replaces the current draft. Published profiles are kept.'))return;
+  draft=normalizePath(d);heroD={kind:'img',src:h.src,ai:!!h.ai};photoAI=null;step=5;
+  await Promise.all([saveDraft(),saveHero()]);renderBuilder();renderPrev();toast('Portfolio restored. Check the preview and select Publish.');
+ }catch{toast('Choose a downloaded Pathfolio HTML portfolio with a still avatar.')}
+};
+async function publish(){
+ const unnamed=draft.edu.findIndex(e=>!e.school.trim()&&[...draft.roles,...draft.awards].some(a=>['school:'+e.cid,'side:'+e.cid].includes(a.castle)));
+ if(unnamed>=0){step=3;renderBuilder();$('#builder [data-k="school"][data-i="'+unnamed+'"]').focus();toast('Name this school or move its entries to another castle.');return}
+ if([...draft.edu,...draft.roles].some(e=>(e.school||e.role)&&([e.from,e.to].some(v=>v&&!/^(\d{4}|now|present)$/i.test(v))||(+e.to>0&&+e.from>+e.to)))){step=3;renderBuilder();toast('Check your dates. Use four digits or leave blank.');return}
+ if(!draft.name.trim()){step=3;renderBuilder();toast('Add your name first');setTimeout(()=>$('#nm')?.focus(),50);return}
+ const p=structuredClone({...asProfile(draft),id:draft.id||'me-'+Date.now(),sample:0,own:1});
+ if(account?.role==='seeker'){
+  p.id=account.id;try{
+   if(!(await api('session')).castleAssignments)throw Error('Restart Pathfolio.command once to save castle choices to your account.');
+   await api('publish',{profile:p})
+  }catch(err){toast(err.message);return}
+ }
+ const list=account?.role==='seeker'?[p]:[p,...mine.filter(x=>x.id!==p.id)];
+ if(!account&&!await persist('pf-mine',list)){toast('Browser storage unavailable. Download your portfolio to keep a copy.');return}
+ mine=list;draft.id=p.id;saveDraft();toast(account?'Portfolio published to your account.':'Saved on this device.');
+ filter='All';renderFilters();buildDeck();location.hash='discover';renderDeck();
+}
+
+// Accounts, job discovery and the employer inbox
+const board=$('#v-board');
+let account=null,online=false,review=null,roleChoice='seeker',joining=false;
+let workMode='browse',jobs=[],statusMap={},applied=[],query='',contract='',lastJob=null,selectedJob=null,jobBusy=false,routeId=0;
+const linkedRoles=[
+ ['4497972210','chat','Internship','AI Solutions & Knowledge Management Intern (EWTD)','Skills & Workforce Development Agency (SWDA)','Chatbots, Knowledge management, AI evaluation',
+ 'Help Enterprise Workforce Transformation Division staff find reliable answers about the SkillsFuture Enterprise Credit (Enhanced) scheme.',
+ 'Build a chatbot with tools such as ChatGPT or Pair Chat. Organise FAQs for employers and training providers into a knowledge base. Ask staff where information is missing, then test the answers against approved guidance. Recommend usability improvements and write a maintenance guide.',
+ 'Students in information systems, IT, computer science, business analytics, business or related fields. Bring curiosity about AI, clear communication and analytical problem-solving skills. You should be comfortable working independently and with a team. Experience with generative AI is helpful but optional.'],
+ ['4500808165','ocbc','Internship','Avatar Banking AI Engineering Intern','OCBC','LLM agents, Conversational AI, Testing',
+ 'Work on the conversational assistant in OCBC’s AI Wealth Navigator from January to May 2027.',
+ 'Build features for the Digital Channels team, check that responses reflect each customer’s portfolio and help develop safeguards for a banking environment.',
+ 'Group Operations & Technology · Group Engineering · Digital Channels. See OCBC’s posting for the internship requirements.'],
+ ['4501934089','kuok','Internship','AI & PowerApps Intern','Kuok Group Singapore','PowerApps, Machine learning, Automation',
+ 'Spend six months working on AI prototypes, low-code applications and events.',
+ 'Explore potential uses of machine learning, test chatbots and data workflows, and document your findings. Assignments vary with the project and your strengths.',
+ 'The programme combines development with event support. Check the posting for the full six-month schedule.'],
+ ['4497122740','dis','Internship','Generative 3D Modelling Intern','The Digital and Intelligence Service (DIS)','Agentic AI, 3D modelling, Computer vision',
+ 'Turn architectural plans into digital interiors as part of the 2027 research internship.',
+ 'Investigate how AI agents can identify building features in floor plans. Prototype a system that runs on local infrastructure and evaluate how much manual modelling it saves.',
+ 'This project combines spatial reasoning with applied AI research. See the DIS posting for eligibility.'],
+ ['4503963408','klar','Full-time','Research Scientist, AI & Machine Learning','KLAR.ai','Optimisation, Machine learning, Research',
+ 'Develop algorithms for klarva, a tool that helps brands plan social media content.',
+ 'Investigate how models can make recommendations when creative teams have several valid options. Explore how optimisation and human judgement can guide those choices.',
+ 'The research brings together computer science and creative strategy. Check the posting for qualifications.'],
+ ['4501866490','next','Full-time','Technology Associate Analyst','SimplifyNext','Digital engineering, Automation, AI applications',
+ 'A digital engineering role for polytechnic graduates in Singapore.',
+ 'Explore how agentic AI and automation can improve business processes and modernise applications. The firm works across platforms including Microsoft, AWS and UiPath.',
+ 'This opening is aimed at polytechnic graduates. Refer to SimplifyNext for the full eligibility criteria.'],
+ ['4498617818','team','Full-time','AI Project Manager (Features)','TikTok','Project management, Data annotation, Quality assurance',
+ 'Coordinate data labelling projects for TikTok’s AI Data Service Operations team.',
+ 'Plan delivery across the annotation process. Track quality and efficiency so the data can support content decisions and the development of language models.',
+ 'This position is part of the Eco Governance team. See the posting for experience requirements.'],
+ ['4491185140','rws','Part-time','AI Data Specialist, Chinese','RWS','Mandarin, Cantonese, Content evaluation',
+ 'Review Chinese-language AI content remotely from Singapore.',
+ 'Evaluate generated content in Mandarin or Cantonese. The description specifies a flexible freelance schedule of at least ten hours a week.',
+ 'The LinkedIn employment field says full-time, while the description specifies part-time freelance work. Confirm the schedule and rate with RWS.'],
+ ['4395476627','nvidia','Part-time','AI Research Scientist','NVIDIA','GPU computing, Generative AI, Python',
+ 'Research efficient AI systems for language, image generation and robotics at NVIDIA Research Singapore.',
+ 'Develop models for GPUs, publish results, mentor interns and help product teams use new research.',
+ 'NVIDIA lists a PhD in computer science or electrical engineering, four years of experience, a publication record and strong programming skills. C++ and CUDA experience are useful.'],
+ ['4399894425','trainer','Part-time','AI Trainer','Tembusu Institute Pte. Ltd.','Teaching, OpenAI API, n8n',
+ 'Teach practical AI skills to working professionals and students as a freelance adjunct trainer.',
+ 'Design live workshops, webinars and exercises. Use examples from retail and e-commerce to show how AI tools can automate everyday business tasks.',
+ 'For experienced technical trainers comfortable teaching different ability levels. See the posting for the full criteria.']
+].map(([number,art,type,title,company,skills,summary,work,fit])=>({
+ id:'linkedin-'+number,external:'https://www.linkedin.com/jobs/view/'+number+'/',art,type,title,company,skills,summary,work,fit,
+ location:art==='rws'?'Singapore · Remote':'Singapore',description:[summary,work,fit].join(' ')
+}));
+const rolePhoto=j=>'img/jobs/'+(j.art||'team')+'.webp';
+function jobChoices(){
+ return ['All types','Internship','Full-time','Part-time','Contract'].map(t=>`<button data-type="${t}" aria-pressed="${(contract||'All types')===t}">${t}<span aria-hidden="true">${t===(contract||'All types')?'✓':'↗'}</span></button>`).join('')
+}
+function menuState(b,open){
+ if(!b)return;
+ const panel=document.getElementById(b.getAttribute('aria-controls'));
+ panel.hidden=!open;b.setAttribute('aria-expanded',String(open));
+}
+function foldMenus(except){
+ document.querySelectorAll('.fold[aria-expanded=true]').forEach(b=>{if(b!==except)menuState(b,false)})
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.fold');
+ foldMenus(b);
+ if(b)menuState(b,b.getAttribute('aria-expanded')!=='true')
+});
+document.addEventListener('focusin',e=>{
+ if(!e.target.closest('.typeBox'))foldMenus()
+});
+document.addEventListener('keydown',e=>{
+ const b=$('.fold[aria-expanded=true]');if(!b)return;
+ if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();foldMenus();b.focus()}
+ if(['ArrowDown','ArrowUp'].includes(e.key)){
+  e.preventDefault();const els=[...document.getElementById(b.getAttribute('aria-controls')).querySelectorAll('a:not([hidden]),button:not([hidden])')];
+  const i=els.indexOf(document.activeElement);els[(i+(e.key==='ArrowDown'?1:i<0?0:-1)+els.length)%els.length]?.focus()
+ }
+},true);
+async function api(action,body={}){
+ const res=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...body})});
+ if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Start the Pathfolio server to use accounts.');
+ const ans=await res.json();if(!res.ok)throw Error(ans.error||'Please try again.');return ans
+}
+function rolePage(){
+ if(account){
+ board.innerHTML=`<div class="authPage"><div><span class="eb">Signed in · ${account.role==='seeker'?'Job seeker':'Employer'}</span><h1>${esc(account.name)}</h1><p>${esc(account.email)}</p></div><div class="accountLinks">${account.role==='employer'?'<a href="#hiring">Manage jobs and applicants ↗</a>':'<a href="#jobs">Find jobs ↗</a><a href="#create">Edit my profile ↗</a>'}<button data-do="logout">Log out</button></div></div>`;return
+ }
+ board.innerHTML=`<div class="authPage"><div class="authIntro"><span class="eb">Pathfolio / Account</span><h1>${joining?'Join Pathfolio.':'Welcome back.'}</h1><p id="roleIntro"></p><img src="img/brenda-studio.png" alt=""></div>
+ <form id="accountForm"><h2>${joining?'Create an account':'Log in'}</h2><fieldset><legend>I’m here as a</legend><div class="switch"><button type="button" data-role="seeker">Job seeker</button><button type="button" data-role="employer">Employer</button></div></fieldset>
+ ${joining?'<label>Name or organisation<input name="name" autocomplete="name" maxlength="100" required></label>':''}
+ <label>Email<input name="email" type="email" required autocomplete="email"></label>
+ <label>Password<input name="password" type="password" required minlength="10" maxlength="200" autocomplete="${joining?'new-password':'current-password'}" placeholder="At least 10 characters"></label>
+ <p class="error" role="alert">${online?'':'Accounts require the Pathfolio Node server.'}</p><button class="solid" ${online?'':'disabled'}>${joining?'Create account':'Log in'} →</button>
+ <button class="linkBtn" type="button" data-do="switchForm">${joining?'Already registered? Log in':'New here? Create an account'}</button></form></div>`;
+ chooseRole(roleChoice);
+}
+function chooseRole(role){
+ roleChoice=role;board.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(role===b.dataset.role)));
+ $('#roleIntro').textContent=role==='seeker'?'Build your portfolio, save roles and apply with your projects.':'Post an opening and explore the school journeys and projects of each applicant.'
+}
+async function loadJobs(id){
+ const result=online?await api('jobs'):{jobs:[],states:[],applied:[]};if(id!==routeId)return;
+ jobs=[...result.jobs,...linkedRoles,...(result.archived||[])];if(!jobSearchById(selectedJob))selectedJob=null;statusMap=account?Object.fromEntries(result.states.map(v=>[v.job,v.state])):store.get('guestJobs',{});applied=result.applied;
+ board.innerHTML=`<div class="boardTop"><div><h1>Find jobs<span>.</span></h1></div><div class="switch"><button data-mode="browse">Explore</button><button data-mode="saved">Saved</button><button data-mode="applied">Applied</button></div></div>
+ <div class="jobTools"><input id="query" type="search" aria-label="Search jobs" placeholder="Search job titles, companies or skills" value="${esc(query)}"><div class="typeBox"><button id="contract" title="Employment type" class="fold" aria-controls="typeLinks" aria-expanded="false"><i></i><span>${contract||'All types'}</span></button><div id="typeLinks" class="glassList" hidden><small>Employment type</small>${jobChoices()}</div></div><button class="linkBtn" data-do="undoJob">Undo swipe</button></div>
+ <div id="jobArea"></div>`;
+ $('#query').oninput=e=>{query=e.target.value;selectedJob=null;renderJobs()};
+ $('#typeLinks').onclick=e=>{
+  const b=e.target.closest('[data-type]');if(!b)return;
+  contract=b.dataset.type;selectedJob=null;
+  $('#contract span').textContent=contract;$('#typeLinks').innerHTML=jobChoices();
+  foldMenus();$('#contract').focus();renderJobs()
+ };
+ renderJobs()
+}
+function jobList(){
+ return jobs.filter(j=>(j.active!==false||workMode==='applied')&&(workMode==='saved'?statusMap[j.id]==='saved':workMode==='applied'?applied.includes(j.id):!applied.includes(j.id)&&!['saved','passed'].includes(statusMap[j.id]))&&(!contract||contract==='All types'||contract===j.type)&&[j.title,j.company,j.location,j.skills,j.description].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+}
+const jobSearchById=id=>jobs.find(j=>j.id===id);
+function renderJobs(){
+ const area=$('#jobArea');if(!area)return;
+ const matches=jobList(),j=jobSearchById(selectedJob)||matches[0],details=!!selectedJob;
+ board.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===workMode)));
+ $('[data-do="undoJob"]').disabled=!lastJob;
+ if(!j){area.innerHTML=`<div class="emptyJobs"><h2>${query||contract&&contract!=='All types'?'No matching jobs':workMode==='saved'?'No saved jobs yet':workMode==='applied'?'No applications yet':'You’ve seen all the jobs'}</h2><button class="linkBtn" data-do="resetJobs">${workMode==='browse'?'Reset filters and review passed jobs':'Explore jobs'} →</button></div>`;return}
+ if(workMode!=='browse'&&!details){
+  area.innerHTML='<div class="roleTiles">'+matches.map(roleTile).join('')+'</div>';return
+ }
+ const saved=statusMap[j.id]==='saved',sent=applied.includes(j.id);
+ const skills=j.skills.split(',').map(t=>t.trim()).filter(Boolean);
+ const browseMore=workMode==='browse'&&!details?matches.slice(1):[];
+ area.innerHTML=`<article class="jobSheet ${details?'fullJob':''}">
+ <img draggable="false" class="rolePhoto" src="${rolePhoto(j)}" alt="">
+ <div class="jobCopy">
+ <div class="jobFlags"><span>${esc(j.type)}</span><span>${esc(j.location)}</span></div>
+ <h2>${esc(j.title)}</h2><p>${esc(j.company)}${j.pay?' · '+esc(j.pay):''}</p>
+ ${details?`<button class="readRole" data-do="backJobs">← Back to ${workMode==='browse'?'jobs':'list'}</button>`:`<button class="readRole" data-job="${esc(j.id)}">View role <span>↗</span></button>`}
+ </div></article>
+ ${details?`<div class="roleInfo"><div><h3>About the role</h3><p>${esc(j.summary||j.description)}</p>
+ ${j.work?`<h3>What you’ll work on</h3><p>${esc(j.work)}</p><h3>Before you apply</h3><p>${esc(j.fit)}</p>`:''}</div>
+ <aside>${skills.length?'<h3>Skills</h3>':''}<div class="jobTags">${skills.map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
+ <div class="jobFoot">
+ ${j.external?`<a class="readRole" href="${j.external}" target="_blank" rel="noopener noreferrer">View on LinkedIn ↗</a>`:sent?'<strong>Applied ✓'+(j.active===false?' · Closed':'')+'</strong>':'<button class="readRole" data-do="apply">Apply with profile ↗</button>'}
+ <button class="linkBtn" data-do="saveToggle">${saved?'Remove from saved':'Save job'}</button></div>
+ ${j.external?'<p class="originNote">Check availability and apply on LinkedIn. Pathfolio tracks applications made here only.</p>':''}</aside></div>`
+ :`<div class="actions"><button class="act like" data-do="saveJob"><span class="ar">←</span><b>Save</b><small>See details</small></button><div class="mid">${matches.length} left</div><button class="act pass" data-do="passJob"><b>Pass</b><span class="ar">→</span></button></div>
+ <p class="jobHint">Swipe left to save or right to pass.</p>
+ ${browseMore.length?`<section class="moreRoles"><h3>More roles</h3><div class="roleTiles">${browseMore.map(roleTile).join('')}</div></section>`:''}`}`;
+ if(!details)jobDrag(area.querySelector('.jobSheet'))
+}
+function roleTile(j){
+ return `<button class="roleTile" data-job="${esc(j.id)}"><img alt="" loading="lazy" src="${rolePhoto(j)}"><span>${esc(j.type)} · ${esc(j.company)}</span><b>${esc(j.title)} ↗</b></button>`
+}
+function jobDrag(c){
+ let d;
+ c.onpointerdown=e=>{if(e.target.closest('button')||e.button!==0)return;d={x:e.clientX,y:e.clientY,dx:0};c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!d)return;const x=e.clientX-d.x;if(Math.abs(e.clientY-d.y)>Math.abs(x)+9){d=null;c.style.transform='';return}d.dx=x;c.style.transform='translateX('+x+'px) rotate('+x/55+'deg)'};
+ c.onpointercancel=()=>{d=null;c.style.transform=''};
+ c.onpointerup=()=>{if(!d)return;const x=d.dx;d=null;c.style.transform='';if(Math.abs(x)>70)swipeJob(x<0)}
+}
+async function remember(id,state){
+ if(account?.role==='seeker')await api('save',{id,state});
+ statusMap[id]=state;if(!account)store.set('guestJobs',statusMap)
+}
+async function swipeJob(save){
+ if(jobBusy||selectedJob||workMode!=='browse')return;
+ const j=jobList()[0];if(!j||!$('#jobArea'))return;
+ if(account?.role==='employer')return toast('Use a job seeker account to save positions.');
+ const sheet=$('.jobSheet');jobBusy=true;
+ try{
+  await remember(j.id,save?'saved':'passed');lastJob=j.id;
+  if(sheet&&!matchMedia('(prefers-reduced-motion:reduce)').matches)await sheet.animate([{transform:'none'},{transform:'translateX('+(save?'-':'')+'105vw) rotate('+(save?'-':'')+'7deg)',opacity:0}],{duration:280,easing:'ease-in'}).finished;
+  selectedJob=save?j.id:null;renderJobs()
+ }catch(err){toast(err.message)}finally{jobBusy=false}
+}
+addEventListener('keydown',e=>{if(!$('#drawer').hidden||$('.fold[aria-expanded=true]')||!$('#jobArea')||board.hidden||$('dialog[open]')||e.target.closest('input,select,textarea'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')swipeJob(e.key==='ArrowLeft');
+ if(e.key==='Escape'&&selectedJob){selectedJob=null;renderJobs()}
+});
+async function hiring(id){
+ if(account?.role!=='employer'){roleChoice='employer';return rolePage()}
+ const data=await api('mine');if(id!==routeId)return;
+ board.innerHTML=`<div class="boardTop"><div><span class="eb">Employer / ${esc(account.name)}</span><h1>My openings</h1></div><button class="solid" data-do="post">+ Post a job</button></div>
+ ${data.jobs.length?data.jobs.map(j=>`<div class="listing"><div><small>${j.active?'Open':'Closed'} · ${esc(j.company)}</small><b>${esc(j.title)}</b><span>${j.total} ${j.total===1?'applicant':'applicants'} · ${j.liked} shortlisted</span></div><div><button class="linkBtn" data-toggle="${j.id}" data-active="${j.active}">${j.active?'Close':'Reopen'}</button><button class="solid" data-review="${j.id}">Review applicants →</button></div></div>`).join(''):'<div class="emptyJobs"><h2>Post your first opening</h2><p>Applications will appear here, grouped by job.</p></div>'}`
+}
+function postForm(){
+ board.innerHTML=`<form id="jobForm"><span class="eb">Employer / New opening</span><h2>Post a job</h2><div class="two"><label>Job title<input name="title" maxlength="100" required></label><label>Company<input name="company" value="${esc(account.name)}" maxlength="100" required></label>
+ <label>Location and work arrangement<input name="location" maxlength="100" placeholder="Singapore · Hybrid" required></label><label>Employment type<select name="type"><option>Internship</option><option>Full-time</option><option>Part-time</option><option>Contract</option></select></label></div>
+ <label>Salary range (optional)<input name="pay" maxlength="60" placeholder="S$3,500–4,500 per month"></label>
+ <label>Skills, separated by commas<input name="skills" maxlength="350" placeholder="SQL, Communication, Python"></label>
+ <label>Job description<textarea name="description" rows="6" required maxlength="3000"></textarea></label>
+ <p class="error" role="alert"></p><div class="jobFoot"><button class="linkBtn" type="button" data-do="cancel">Cancel</button><button class="solid">Post on Pathfolio →</button></div></form>`
+}
+async function loadReview(id,version){
+ if(account?.role!=='employer'){roleChoice='employer';location.hash='login';return}
+ const data=await api('review',{id});if(version!==routeId)return;
+ review=data;review.mode='all';$('#v-discover').hidden=false;$('#filters').parentNode.hidden=true;
+ $('#reviewBar').hidden=false;$('#reviewBar').innerHTML=`<a href="#hiring">← My openings</a><b>${esc(data.job.title)}</b><select aria-label="Review status"><option value="all">All applicants (${data.people.length})</option><option value="new">New</option><option value="liked">Shortlisted</option><option value="passed">Passed</option></select>`;
+ $('#reviewBar select').onchange=e=>{review.mode=e.target.value;reviewDeck()};
+ reviewDeck();
+}
+function reviewDeck(){
+ short=review.people.filter(p=>p.decision==='liked').map(p=>p.id);updShort();filter='All';buildDeck();renderDeck()
+}
+async function decide(p,state){
+ if(!review)return;
+ const r=review;
+ try{await api('decide',{id:r.job.id,person:p.id,state});if(review===r){p.decision=state;short=r.people.filter(v=>v.decision==='liked').map(v=>v.id);updShort()}}
+ catch(err){toast(err.message);if(r===review)reviewDeck()}
+}
+function menuAccount(){
+ const employer=account?.role==='employer';
+ $('#accountNav').textContent=account?'Account':'Log in';
+ $('#findNav').textContent=employer?'My openings':'Find jobs';$('#findNav').href=employer?'#hiring':'#jobs';$('#findNav').dataset.v=employer?'hiring':'jobs';
+ $('#makeNav').hidden=employer
+}
+function navTo(hash){if(location.hash==='#'+hash)route();else location.hash=hash}
+board.onsubmit=async e=>{
+ e.preventDefault();const form=e.target,fields=Object.fromEntries(new FormData(form)),submit=e.submitter;submit.disabled=true;
+ try{
+  if(form.id==='accountForm'){
+   const a=await api(joining?'register':'login',{...fields,role:roleChoice});
+   const next=a.user.role==='employer'?'hiring':'jobs';history.replaceState(null,'','#'+next);location.reload()
+  }else if(form.id==='jobForm'){
+   await api('post',fields);toast('Job posted.');navTo('hiring')
+  }
+ }catch(err){form.querySelector('.error').textContent=err.message}
+ finally{submit.disabled=false}
+};
+board.onclick=async e=>{
+ const b=e.target.closest('button');if(!b||jobBusy)return;const d=b.dataset;
+ try{
+  if(d.role)return chooseRole(d.role);
+  if(d.mode){workMode=d.mode;selectedJob=null;return renderJobs()}
+  if(d.job){selectedJob=d.job;renderJobs();scrollTo(0,0);return}
+  if(d.review)return navTo('review/'+d.review);
+  if(d.toggle){await api('toggle',{id:d.toggle,active:d.active!=='true'});return navTo('hiring')}
+  switch(d.do){
+   case 'logout': await api('logout');history.replaceState(null,'','#login');location.reload();break;
+   case 'switchForm': joining=!joining;rolePage();break;
+   case 'post':postForm();break;
+   case 'cancel':navTo('hiring');break;
+   case 'backJobs':selectedJob=null;renderJobs();scrollTo(0,0);break;
+   case 'saveJob':return swipeJob(true);
+   case 'passJob':return swipeJob(false);
+   case 'saveToggle':
+    if(account?.role==='employer')return toast('Use a job seeker account to save positions.');
+    await remember(selectedJob,statusMap[selectedJob]==='saved'?'new':'saved');renderJobs();break;
+   case 'undoJob':
+    if(lastJob){await remember(lastJob,'new');lastJob=null;selectedJob=null;workMode='browse';renderJobs()}break;
+   case 'resetJobs':
+    if(workMode==='browse')for(const j of jobs)if(statusMap[j.id]==='passed')await remember(j.id,'new');
+    selectedJob=null;query='';contract='';workMode='browse';navTo('jobs');break;
+   case 'apply':{
+    if(!account){sessionStorage.setItem('pendingListing',selectedJob);roleChoice='seeker';joining=false;location.hash='login';return}
+    const {profile}=await api('profile');
+    if(!profile){await remember(selectedJob,'saved');toast('Job saved. Publish your profile before applying.');location.hash='create';return}
+    const j=jobSearchById(selectedJob);
+    if(confirm('Submit '+profile.name+'’s published portfolio'+(profile.email?' and '+profile.email:'')+' to '+j.company+' for '+j.title+'?')){
+     await api('apply',{id:j.id});applied.push(j.id);toast('Application submitted.');renderJobs()
+    }break
+   }
+  }
+ }catch(err){toast(err.message)}
+};
+
+async function route(){
+ foldMenus();const version=++routeId;
+ if(J)closeJourney();if(!$('#pm').hidden)closeProject();$('#drawer').hidden=true;
+ if(review){review=null;short=store.get('pf-short',[]);filter='All';renderFilters();buildDeck();renderDeck();updShort()}
+ $('#reviewBar').hidden=true;$('#filters').parentNode.hidden=false;
+ const [key,id]=location.hash.slice(1).split('/');
+ let v=['discover','create','jobs','login','hiring','review'].includes(key)?key:'discover';
+ if(account?.role==='employer'&&['create','jobs'].includes(v))v='hiring';
+ $('#v-discover').hidden=v!=='discover';$('#v-create').hidden=v!=='create';board.hidden=['discover','create','review'].includes(v);
+ document.body.classList.toggle('jobPage',v==='jobs');board.innerHTML='';menuAccount();
+ $$('.menu a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ scrollTo(0,0);
+ try{
+  if(v==='create'){renderBuilder();renderPrev()}
+  if(v==='login')rolePage();
+  if(v==='jobs')await loadJobs(version);
+  if(v==='hiring')await hiring(version);
+  if(v==='review')await loadReview(id,version)
+ }catch(e){if(routeId===version){board.hidden=false;board.innerHTML='<p class="emptyJobs">'+esc(e.message)+' <a href="#login">Account →</a></p>'}}
+}
+async function start(){
+ if(location.protocol!=='file:')try{account=(await api('session')).user;online=true}catch{}
+ if(account){scope='u-'+account.id+'-';mine=[];short=store.get('pf-short',[]);heroD=null;
+  if(account.role==='seeker'){
+   try{const {profile}=await api('profile');if(profile)mine=[profile]}catch(e){toast(e.message)}
+  }
+ }
+ if(account?.role==='seeker'&&sessionStorage.getItem('pendingListing')){selectedJob=sessionStorage.getItem('pendingListing');sessionStorage.removeItem('pendingListing')}
+ vault=await openVault();
+ let saved;
+ try{
+  if(!account)mine=await restore('pf-mine',[]);
+  heroD=await restore('pf-hero3',null);
+  saved=await restore('pf-draft4',null);
+ }catch{toast('Could not read saved profiles. Reopen this page before editing.');return}
+ if(saved?.roles){draft=Object.assign(blankDraft(),saved);delete draft.props;delete draft.hold}
+ else if(account?.role==='seeker'){
+  const own=mine[0];draft.name=account.name;
+  if(own){
+   draft={...draft,...own,roles:own.exp,awards:own.awards||[],edu:own.edu.map(e=>({...e,awards:e.awards.join('; ')})),projects:own.projects.map(j=>({...j,ref:j.title}))};
+   heroD=own.hero;delete draft.hero;
+  }
+ }
+ normalizePath(draft);
+ mine=mine.filter(p=>p&&p.edu);
+ renderFilters();buildDeck();renderDeck();updShort();addEventListener('hashchange',route);route();
+}
+start();
+}
+</script>
+</body>
+</html>

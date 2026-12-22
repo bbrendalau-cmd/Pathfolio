@@ -1,0 +1,11 @@
+{
+  "name": "pathfolio",
+  "private": true,
+  "description": "Pathfolio portfolios, job search and hiring",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node server.js",
+    "build": "node build-export.js",
+    "test": "node tests/castles.cjs && node tests/props.cjs && node tests/avatar.cjs && node tests/hiring.cjs"
+  }
+}

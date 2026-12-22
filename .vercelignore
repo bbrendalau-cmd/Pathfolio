@@ -1,0 +1,8 @@
+.env*
+server.js
+build-export.js
+README.md
+.data/
+tests/
+accounts.js
+*.command

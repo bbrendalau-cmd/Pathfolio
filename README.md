@@ -1,0 +1,56 @@
+# Pathfolio
+
+## Team setup
+
+Clone this repository and use Node.js 24. Run `npm start` from the project folder and open http://127.0.0.1:4173. There are no npm dependencies to install. Each developer uses their own local database and browser drafts. Leave AI disabled or configure your own key in a local `.env` file using `.env.example`.
+
+Create a branch for your changes. Run `npm run build` to refresh the downloadable portfolio template and `npm test` before opening a pull request. Keep credentials and private user data out of commits.
+
+## Start on a Mac
+
+1. Unzip the folder. Double-click **Pathfolio.command** inside it. The launcher looks for Node.js on your PATH and can also use the Node runtime bundled with the ChatGPT desktop app. If needed, install Node.js 24.
+2. For AI images, enter an OpenAI API key at the hidden Terminal prompt. Press Return to skip AI. The launcher keeps a typed key in the server process for this run. Keep it private. Never put the key in your portfolio, browser form or a shared ZIP.
+3. Your browser opens automatically. If needed, open [Pathfolio on this computer](http://127.0.0.1:4173). Keep Terminal running. Control-C stops the server.
+
+The development preview provided with this project uses port 4174 and its own database. The unzipped app starts with a separate database. Use the same installation and URL each time to keep your profiles and drafts together.
+
+### Terminal alternative
+
+Use Node.js 22.13 or later with built-in SQLite. No dependency installation is needed. In the Pathfolio folder run the following command.
+
+```sh
+node server.js
+```
+
+The default host is 127.0.0.1 and port is 4173. To change the port use `PORT=4180 node server.js`. Opening index.html directly supports browsing only some features. Use the server for accounts, applications, AI and the photo depth tool.
+
+## Try both roles
+
+- **Employer** — Choose Log in → Employer → Create an account. Post an opening in My openings. Each job has its own applications. Review applicants, swipe left to shortlist and open the journey, or swipe right to pass. Use the status filter to revisit decisions. Close or reopen the job from My openings.
+- **Job seeker** — Use a different email to create a Job seeker account. Open Create your card, fill out the steps below and publish. Find jobs searches titles, companies, locations, descriptions and skills. Use the employment type filter, swipe left to save and see details, or swipe right to pass. The buttons and arrow keys also work. Use Undo swipe for the last choice. Open a job posted directly on Pathfolio, select Apply with profile and confirm the employer and role. The employer receives the portfolio as it was when you applied, including the contact email if you added one. Updating your portfolio leaves earlier applications unchanged.
+- **Guest** — Use the links at the top to browse Discover and Find jobs. Ten curated LinkedIn listings open on LinkedIn for applications. The summaries are snapshots and availability can change. Six fictional student cards accompany Brenda’s profile. Guest drafts, saves and shortlists stay in that browser. Sign in first to build a portfolio for applications. To switch roles, select Account → Log out.
+
+## Create a profile
+
+1. Add skills, languages and personality traits. Generate creates editable notes. A local vocabulary handles previews and provides a fallback if the text model is unavailable. With AI enabled, Generate sends those fields to OpenAI. Check what the notes say about you before publishing.
+2. In Avatar, upload a well-lit portrait. Pathfolio automatically picks up to two distinct props from Step 1. Skills take priority, followed by personality traits. For example, cutting hair and crochet select scissors and yarn with a hook. Use Edit Step 1 to update the choices. New props appear in the next generated image. Editing the text does not start a paid image request. The default outfit is a white blouse with the first two buttons open. The default expression and hair come from your photo.
+3. **Generate avatar** sends a resized copy of the portrait, the supplied style template and selected options to OpenAI through the server. The returned illustration becomes the avatar. The original upload is held in page memory for this step. The server does not save it to the account. The sample portrait is the illustration supplied by Brenda. Her source photo is excluded from the distribution.
+4. Without a key, use the example, import an illustration or expand **Use these settings in ChatGPT** to download the template and copy the prompt. Attach your photo first and the template second, then import your result. **Photo depth effect only** is a separate local tool that retains photographic detail. Publishing that option shares a front view of the photo with the portfolio.
+5. Fill in Cover & path and add projects. Include contact details only if you want employers to receive them. In **Step 03**, add your schools first. Use **Journey castle** under each experience and award. Select a school to place an experience or award in that castle. The first three experiences get individual houses on the school grounds. Additional roles appear in the details panel. Click a house to visit it. Brenda’s GovTech internship and Chinese tutoring each have a house at Temasek Polytechnic. Choose **Work** for the career stage or **Cover only** to keep an entry off the map. The cover shows the first three entries in each category. Leave unknown dates blank. Check your choices with **Preview castle journey**.
+6. Preview the journey and publish. Your account portfolio is available to you and shared with each employer when you apply. **Download portfolio** exports a view-only HTML file including the avatar, journey, projects, notes and any contact details. Open in a full browser and review before sharing.
+
+## Explore
+
+Select **Flip me** for the employer notes. Scroll to Projects, hover over a cover or choose a case study. The arrows and horizontal swipe move through images. Click a photo to enlarge it. A left swipe on a candidate opens the castle journey. Pick a stage, use the arrow keys or select Map to see all islands. Click the ground to move the character, drag to pan and use the zoom controls. Escape returns from a project or journey. The 3D view needs WebGL and includes a simpler fallback.
+
+## Server settings and storage
+
+For persistent settings, copy .env.example to .env in this folder and edit the private copy. The server loads it at startup. Restart after changes. The server reads img/avatar-template.png for each new image request. The image model defaults to gpt-image-2.6-sunburst using the [image edit API](https://developers.openai.com/api/reference/resources/images/methods/edit/). The text model defaults to gpt-6-luna. Both can be changed in .env. Image edits require a model supporting two image inputs and opaque WebP output. AI calls can incur API charges. A configured key only enables the buttons. Successful generation also requires model access and available API credit.
+
+ACCESS_CODE optionally gates both AI actions. MAX_PER_DAY is an in-memory limit per IP for avatar requests that resets on restart. Accounts, jobs, application snapshots and decisions live in .data/pathfolio.sqlite by default. PATHFOLIO_DATA can point to a private persistent folder. Keep the database and .env out of any shared copy. Drafts and local media use browser storage, which has size limits. Save an export before clearing site data.
+
+This is a local single-server app. Static hosting alone cannot run the account and hiring service. Before inviting public users, arrange persistent hosting, HTTPS with SECURE_COOKIES=1, verified identities, account recovery, abuse prevention, spending controls, backups and a data retention policy. The prototype has no email verification or delivery, password recovery or live third-party job feed.
+
+## Development
+
+Run `node tests/avatar.cjs` for mocked OpenAI requests and `node tests/hiring.cjs` for an isolated SQLite account and application flow. The tests make no paid API calls. Run `node build-export.js ../Brenda-Pathfolio.html` after changing the profile renderer, styles, fonts, journey or project assets. This regenerates portfolio-template.js and the standalone example. Font licences are bundled in fonts/. The original project supplied the Three.js, Delaunator and MediaPipe files in mp/.

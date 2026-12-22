@@ -1,0 +1,16 @@
+.env
+.vercel
+node_modules
+.data/
+.env.*
+!.env.example
+.DS_Store
+*.sqlite*
+*.db
+*.pem
+*.key
+*.log
+
+# Unused legacy portraits
+/img/brenda.png
+/img/brenda-avatar.webp
