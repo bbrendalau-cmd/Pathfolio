@@ -161,15 +161,36 @@ P.matchLabel=type=>`<span class="matchLabel">${mark(type)}${labels[type]}</span>
 P.html=function(per,brenda,featureCount=0){
  if(!per?.items?.length)return '';
  let s=0,k=0;
- const say=[[20,15,-8],[80,16,7],[10,37,-6],[88,36,6]];
+ const matched=per.items.some(it=>it.match);
+ const greetings=per.items.filter(it=>it.t==='say').length;
+ const rows=per.items.length-greetings-Number(per.items.some(it=>it.icon==='brain'))>6?4:3;
+ const start=greetings>2?47:36;
+ const say=matched?[[19,16,-8],[81,16,7],[19,29,-6],[81,29,6]]:[[20,15,-8],[80,16,7],[10,37,-6],[88,36,6]];
  const icons=[[92,46],[6,57],[91,68],[12,81],[85,84],[28,90],[69,91],[50,94]];
+ // Use separate lanes for larger matches. Keep space for the language bubbles above.
+ if(matched){
+  icons.length=0;
+  for(let row=0;row<rows;row++){
+   const y=start+(88-start)*row/(rows-1);
+   icons.push([89,y],[11,y]);
+  }
+ }
  const hits=brenda?{smile:[41,44],scissors:[12,62],yarn:[90,68]}:{};
- hits.brain=[49,7];
+ hits.brain=[matched?50:49,matched?10:7];
+ if(matched&&brenda){
+  // Leave the two physical prop hotspots free of floating badges.
+  for(const key of ['scissors','yarn']){
+   if(!per.items.some(it=>it.icon===key))continue;
+   const [x,y]=hits[key];
+   const closest=icons.reduce((best,pos)=>Math.hypot(pos[0]-x,pos[1]-y)<Math.hypot(best[0]-x,best[1]-y)?pos:best);
+   icons.splice(icons.indexOf(closest),1);
+  }
+ }
  // Reserve each physical hotspot once. If the card is crowded, show
  // matching icons first. Flip me keeps the complete list in profile order.
  const crowded=per.items.filter(it=>it.t!=='say').length>icons.length;
  const order=it=>(it.t==='say'?0:2)+(crowded&&!it.match?1:0);
- return '<div class="persona">'+[...per.items].sort((a,b)=>order(a)-order(b)).map((it,n)=>{
+ return '<div class="persona'+(matched?' spaced'+(rows===4?' dense':''):'')+'">'+[...per.items].sort((a,b)=>order(a)-order(b)).map((it,n)=>{
  const speech=it.t==='say',icon=speech?null:P.itemIcon(it),fixed=hits[icon];
  const hot=fixed&&icon!=='brain';
  if(fixed)delete hits[icon];
@@ -181,7 +202,7 @@ P.html=function(per,brenda,featureCount=0){
  const visual=hot?'<span class="plus">+</span>':speech?'<span class="bub">'+esc(it.text)+'</span>':'<span class="ico">'+P.icon(icon)+'</span>';
  const label=match?labels[match.type]+' · '+esc(match.why):esc(it.note);
  const tip=match?`<b>${title}</b>${P.matchLabel(match.type)}<span class="matchWhy">${esc(match.why)}</span>`:`<b>${title}</b>${esc(it.note)}`;
- return `<button class="pi ${hot?'hot '+(icon==='smile'?'mouth':''):''} ${x>65?'east':x<35?'west':''} ${y<25?'high':''} ${match?'matched':''} ${match||featured?'shine':''}" style="left:${x}%;top:${y}%;--anchor:${x}cqw;--r:${r||0}deg;animation-delay:${-n*.65}s" aria-label="${title} — ${label}">${visual}${match?mark(match.type):''}<span class="tip">${tip}</span></button>`
+ return `<button class="pi ${hot?'hot '+(icon==='smile'?'mouth':''):''} ${x>65?'east':x<35?'west':''} ${y<25?'high':''} ${match?'matched':''} ${match||featured?'shine':''}" style="left:${x}%;top:${y}%;--anchor:${x}cqw;--level:${y}cqh;--r:${r||0}deg;animation-delay:${-n*.65}s" aria-label="${title} — ${label}">${visual}${match?mark(match.type):''}<span class="tip">${tip}</span></button>`
  }).join('')+'</div>';
 };
 P.notes=function(per){if(!per||!per.notes||!per.notes.length)return'';return `<ul class="pnotes">${per.notes.map(n=>`<li><b>${esc(n.k)}</b> ${esc(n.v)}</li>`).join('')}</ul>`};
