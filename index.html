@@ -1419,7 +1419,7 @@ async function loadJobs(id){
  const comparison=jobComparison();
  board.innerHTML=`<header class="jobHeading">
  <h1>Find jobs<span>.</span></h1>
- <nav class="jobModes" aria-label="Job lists"><button data-mode="browse">Explore</button><a class="menuEntry" href="#jobs/overview">Overview</a><button data-mode="saved">Saved</button><button data-mode="applied">Applied</button></nav>
+ <nav class="jobModes" aria-label="Job lists"><button data-mode="browse">Explore</button><button data-mode="saved">Saved</button><button data-mode="applied">Applied</button></nav>
  <div class="jobControls">
  <button data-do="undoJob" title="Undo swipe" aria-label="Undo swipe">↶</button>
  <button id="jobSearchBtn" aria-label="Search jobs" title="Search jobs" aria-expanded="${!!query}" aria-controls="jobSearchBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.1"/><path d="m16 16 5 5"/></svg></button>
@@ -1507,9 +1507,7 @@ function openRole(id,demo=false){
  $('.roleIdentity h1')?.focus({preventScroll:true});
  if(demo)RoleStreet.open(jobSearchById(id),store,backToJobs)
 }
-let fromMenu=false;
 function backToJobs(){
- if(fromMenu){fromMenu=false;selectedJob=null;navTo('jobs/overview');return}
  selectedJob=null;renderJobs();scrollTo(0,0);
  $('.jobModes [aria-pressed=true]')?.focus({preventScroll:true})
 }
@@ -1710,15 +1708,13 @@ board.onclick=async e=>{
 };
 
 function showOverview(page,id){
- const isJobs=page==='jobs',applicants=page==='review';
+ const applicants=page==='review';
  const path=applicants?'review/'+id:page;
- const entries=isJobs?jobs.filter(j=>j.active!==false):applicants?review.people:all();
- const status=p=>isJobs?(applied.includes(p.id)?'Applied':statusMap[p.id]==='saved'?'Saved':statusMap[p.id]==='passed'?'Passed':''):
-   applicants?({new:'New',liked:'Shortlisted',passed:'Passed'}[p.decision]||'New'):short.includes(p.id)?'Shortlisted':'';
+ const entries=applicants?review.people:all();
+ const status=p=>applicants?({new:'New',liked:'Shortlisted',passed:'Passed'}[p.decision]||'New'):short.includes(p.id)?'Shortlisted':'';
  Overview.show({
   path,entries,status,esc,hydrate,faceHTML,jobTitle:applicants?review.job.title:'',
   choose(p,action){
-   if(isJobs){fromMenu=true;openRole(p.id,action==='demo');return}
    if(applicants){review.mode='all';$('#reviewBar select').value='all'}
    filter='All';renderFilters();buildDeck();
    idx=Math.max(0,deck.findIndex(person=>person.id===p.id));
@@ -1728,7 +1724,7 @@ function showOverview(page,id){
  })
 }
 async function route(){
- Overview.close();fromMenu=false;
+ Overview.close();
  RoleStreet.close();
  foldMenus();const version=++routeId;
  if(J)closeJourney();if(!$('#pm').hidden)closeProject();$('#drawer').hidden=true;
@@ -1752,6 +1748,9 @@ async function route(){
   if(v==='create'){renderBuilder();renderPrev()}
   if(v==='login')rolePage();
   if(v==='jobs'){
+   if(id==='overview'){
+    history.replaceState(null,'','#jobs');selectedJob=null;workMode='browse'
+   }
    await loadJobs(version);
    if(id&&routeId===version&&jobSearchById(id)){
     history.replaceState(null,'','#jobs');openRole(id,true)
@@ -1759,7 +1758,7 @@ async function route(){
   }
   if(v==='hiring')await hiring(version);
   if(v==='review')await loadReview(id,version);
-  if(version===routeId&&((id==='overview'&&['jobs','discover'].includes(v))||(v==='review'&&section==='overview'&&review)))showOverview(v,id)
+  if(version===routeId&&((id==='overview'&&v==='discover')||(v==='review'&&section==='overview'&&review)))showOverview(v,id)
  }catch(e){if(routeId===version){board.hidden=false;board.innerHTML='<p class="emptyJobs">'+esc(e.message)+' <a href="#login">Account →</a></p>'}}
 }
 async function start(){

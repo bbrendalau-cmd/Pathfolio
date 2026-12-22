@@ -52,9 +52,7 @@ The extension uses activeTab and scripting on click and requests local host acce
 
 Avatar initials and geometric project covers are rendered locally. Existing cards can use **Create a monogram avatar** in Avatar and **Generate missing project covers** in Projects. Roles with dates entirely within one school's timeline go to that school. Other roles go to Work. Generated projects follow matching awards or schools, then Work or the last available stage.
 
-## Browse the overviews
-
-In **Find jobs → Overview**, the [job menu](http://127.0.0.1:4173/#jobs/overview) shows every active opening, including roles you saved or passed. Search by role, company or skill, or filter by employment type. Choose a hot dog for the description or select **Try demo** for the interactive town. Use the arrows to cycle through featured roles. The icons in the floating toolbar open search and switch between grid and list views.
+## Browse candidates and applicants
 
 In **Discover → Candidate overview**, the [candidate gallery](http://127.0.0.1:4173/#discover/overview) shows the profiles available in Discover. Select a portrait to see a portfolio, or choose **Journey** to explore the candidate’s path. Opening a profile here leaves its shortlist status unchanged.
 
