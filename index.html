@@ -377,7 +377,7 @@ const SEED=[
   edu:[{type:'primary',school:'CHIJ Our Lady of Good Counsel',course:'',from:2012,to:2017,awards:['Art Club captain']},{type:'secondary',school:'CHIJ Secondary (Toa Payoh)',course:'O-Levels',from:2018,to:2021,awards:['Edusave Certificate of Academic Achievement']},{type:'poly',school:'Nanyang Polytechnic',course:'Diploma in Design (Interaction)',from:2022,to:2025,awards:["Director's List, AY2023/24",'1st place, Design for Good hackathon']}],
   exp:[{role:'UX design intern',org:'Kopi Labs',from:2024,to:2024,desc:'Redesigned a food-ordering app’s onboarding; tested with 12 users.'},{role:'Freelance illustrator',org:'Self-employed',from:2022,to:null,desc:'3 picture-book covers, 40+ event posters.'}],
   projects:[{title:'Kopi Labs onboarding redesign',badge:'Internship',where:'Kopi Labs · 2024',summary:'A clearer first-time ordering flow, tested with 12 users.'},{title:'Picture-book covers',badge:'Freelance',where:'Self-employed',summary:'Three illustrated covers for independent authors.'}]},
- {id:'s2',sample:1,field:'Tech',name:'Arjun Nair',course:'Diploma in Information Technology',level:'Graduate of Temasek Polytechnic',email:'arjun.nair@example.com',hero:{kind:'clay',style:'short'},scene:'forest',personaIn:{skills:'Python, Reading',languages:'Tamil, Malay',traits:'Thoughtful',expr:'calm'},
+ {id:'s2',sample:1,field:'Tech',name:'Arjun Nair',course:'Diploma in Information Technology',level:'Graduate of Temasek Polytechnic',email:'arjun.nair@example.com',hero:{kind:'clay',style:'short'},scene:'forest',personaIn:{skills:'Python, Machine learning, Automation, Testing, Chatbots, Data analysis, Reading',languages:'Tamil, Malay',traits:'Thoughtful',expr:'calm'},
   edu:[{type:'primary',school:'Anchor Green Primary School',course:'',from:2011,to:2016,awards:[]},{type:'secondary',school:'Bukit Panjang Government High School',course:'O-Levels',from:2017,to:2020,awards:['National Robotics Competition finalist']},{type:'poly',school:'Temasek Polytechnic',course:'Diploma in Information Technology',from:2021,to:2024,awards:["Director's List (2 years)",'Gold, campus data hackathon']}],
   exp:[{role:'Software engineering intern',org:'Harbour Cloud',from:2023,to:2023,desc:'Cut a reporting job from 40 to 6 minutes.'},{role:'Peer tutor, programming',org:'Temasek Polytechnic',from:2022,to:2024,desc:'Tutored 20+ first-years in Python.'}],
   projects:[{title:'Reporting job speed-up',badge:'Internship',where:'Harbour Cloud · 2023',summary:'From 40 minutes to 6.'}]},
@@ -1081,7 +1081,7 @@ const previewSaves={};
 function previewApplicants(job){
  return job.ids.map(id=>{
   const sample=SEED.find(p=>p.id===id);
-  return {...sample,persona:Persona.local(sample.personaIn),decision:previewDecisions.get(job.id+'/'+id)||'new'}
+  return {...sample,persona:personaOf(sample),decision:previewDecisions.get(job.id+'/'+id)||'new'}
  })
 }
 let workMode='browse',jobs=[],statusMap={},applied=[],query='',contract='',lastJob=null,selectedJob=null,jobBusy=false,routeId=0;
@@ -1180,11 +1180,18 @@ function chooseRole(role){
  setView(role);menuAccount('login');board.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(role===b.dataset.role)));
  $('#roleIntro').textContent=role==='seeker'?'Build your portfolio, save roles and apply with your projects.':'Post an opening and explore the school journeys and projects of each applicant.'
 }
+const employeeSample=SEED.find(p=>p.id==='s2');
+const sampleIcons={Automation:'wrench',Testing:'flask',Chatbots:'mic'};
+for(const item of personaOf(employeeSample).items){
+ if(Object.hasOwn(sampleIcons,item.label))item.icon=sampleIcons[item.label]
+}
 function jobComparison(){
  const usable=per=>per?.items?.some(it=>!it.mood&&/[\p{L}\p{N}]/u.test(it.lang||it.label||''));
  if(usable(mine[0]?.persona))return {source:'Published profile',persona:mine[0].persona};
  if(usable(draft.persona))return {source:'Draft profile',persona:draft.persona};
- return null
+ // The sample is a read-only comparison. Never add it to the user's profile or draft.
+ if(account?.role==='seeker'||mine.length||draft.skills?.trim()||draft.traits?.trim()||draft.languages?.trim())return null;
+ return {source:'Sample profile · '+employeeSample.name,persona:personaOf(employeeSample),sample:true}
 }
 function matchSummary(job){
  const {matched,total,byDescription}=job.coverage;
@@ -1193,18 +1200,23 @@ function matchSummary(job){
 function jobBadge(job){
  if(!job.coverage)return '';
  const {percent}=job.coverage;
- return `<span class="jobMatch" title="${esc(matchSummary(job))}"><i aria-hidden="true" style="--coverage:${percent}%"></i>${percent}% match</span>`
+ return `<span class="jobMatch" title="${esc(matchSummary(job))}"><i aria-hidden="true" style="--coverage:${percent}%"></i>${percent}% ${job.coverage.sample?'sample ':''}match</span>`
 }
 async function loadJobs(id){
  const result=online?await api('jobs'):{jobs:[],states:[],applied:[]};if(id!==routeId)return;
  jobs=[...result.jobs,...linkedRoles,...(result.archived||[])];if(!jobSearchById(selectedJob))selectedJob=null;statusMap=account?.role==='employer'?previewSaves:account?Object.fromEntries(result.states.map(v=>[v.job,v.state])):store.get('guestJobs',{});applied=result.applied;
+ const comparison=jobComparison();
  board.innerHTML=`<div class="boardTop"><div><h1>Find jobs<span>.</span></h1></div><div class="switch"><button data-mode="browse">Explore</button><button data-mode="saved">Saved</button><button data-mode="applied">Applied</button></div></div>
  ${account?.role==='employer'?'<p class="viewNote">Employee preview · Saves last until you reload. Use an employee account to build a portfolio or apply.</p>':''}
+ ${comparison?.sample?`<a class="employeeSample" href="#discover/${employeeSample.id}">
+ ${faceHTML(employeeSample)}
+ <span><strong>${esc(employeeSample.name)}</strong> · Sample employee<br><small>Job matches use this fictional profile.</small></span>
+ <span class="sampleLink">View profile ↗</span></a>`:''}
  <div class="jobTools"><input id="query" type="search" aria-label="Search jobs" placeholder="Search job titles, companies or skills" value="${esc(query)}"><div class="typeBox"><button id="contract" title="Employment type" class="fold" aria-controls="typeLinks" aria-expanded="false"><i></i><span>${contract||'All types'}</span></button><div id="typeLinks" class="glassList" hidden><small>Employment type</small>${jobChoices()}</div></div><button class="linkBtn" data-do="undoJob">Undo swipe</button></div>
  <div id="jobArea"></div>`;
- const comparison=jobComparison();
+ if(comparison?.sample)hydrate(board);
  for(const job of jobs){
-  job.coverage=comparison?{...matchSkills.coverage(comparison.persona,job),source:comparison.source}:null;
+  job.coverage=comparison?{...matchSkills.coverage(comparison.persona,job),source:comparison.source,sample:comparison.sample}:null;
  }
  $('#query').oninput=e=>{query=e.target.value;selectedJob=null;renderJobs()};
  $('#typeLinks').onclick=e=>{
@@ -1419,6 +1431,9 @@ async function route(){
  $$('.menu a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0);
  try{
+  if(v==='discover'&&id===employeeSample.id){
+   filter='All';renderFilters();buildDeck();idx=deck.indexOf(employeeSample);renderDeck()
+  }
   if(v==='create'){renderBuilder();renderPrev()}
   if(v==='login')rolePage();
   if(v==='jobs')await loadJobs(version);

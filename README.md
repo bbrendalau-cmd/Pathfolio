@@ -43,7 +43,7 @@ Use the **Employee** and **Employer** buttons in the header. Employee opens job 
 
 ## Skill percentages in Find jobs
 
-Cards and job descriptions show the percentage of distinct listed skills that match your published profile or draft. Jobs without a skills list show the percentage of your profile skills mentioned in the description. The comparison counts direct matches and common aliases. Percentages appear only when the profile or draft contains skills, languages or traits. These percentages describe skill overlap only.
+Cards and job descriptions show the percentage of distinct listed skills that match your published profile or draft. Jobs without a skills list show the percentage of your profile skills mentioned in the description. The comparison counts direct matches and common aliases. Guests without their own skills and employers previewing the employee view can explore matches using Arjun Nair’s fictional profile. Select **View profile** to see his portfolio. The sample cannot be submitted as an application. These percentages describe skill overlap only.
 
 ## Skill matches in applicant review
 
