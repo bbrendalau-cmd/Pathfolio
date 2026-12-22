@@ -39,6 +39,10 @@ The default host is 127.0.0.1 and port is 4173. To change the port use `PORT=418
 5. Fill in Cover & path and add projects. Include contact details only if you want employers to receive them. In **Step 03**, add your schools first. Use **Journey castle** under each experience and award. Select a school to place an experience or award in that castle. The first three experiences get individual houses on the school grounds. Additional roles appear in the details panel. Click a house to visit it. Brenda’s GovTech internship and Chinese tutoring each have a house at Temasek Polytechnic. Choose **Work** for the career stage or **Cover only** to keep an entry off the map. The cover shows the first three entries in each category. Leave unknown dates blank. Check your choices with **Preview castle journey**.
 6. Preview the journey and publish. Your account portfolio is available to you and shared with each employer when you apply. **Download portfolio** exports a view-only HTML file including the avatar, journey, projects, notes and any contact details. Open in a full browser and review before sharing.
 
+## Skill percentages in Find jobs
+
+Cards and job descriptions show the percentage of distinct listed skills that match your published profile or draft. Jobs without a skills list show the percentage of your profile skills mentioned in the description. The comparison counts direct matches and common aliases. Open **Matching against** to see the skills in use or try a temporary list. When no profile skills are available, the site labels the sample comparison. These percentages describe skill overlap only.
+
 ## Skill matches in applicant review
 
 Open **My openings → Review applicants**. A white glow with a checkmark means a published skill or language appears in the opening’s skills or description, including common aliases. A sparkle marks a possible transferable skill. For example, running can suggest determination for a job that involves debugging. Hover, focus or tap an icon to read the connection. Press Escape or tap again to dismiss it. **Flip me** also shows the applicant’s own notes.

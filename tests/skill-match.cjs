@@ -50,3 +50,17 @@ const escaped=P.html(matchSkills(original,{description:'Use Python <img src="oop
 assert.doesNotMatch(escaped,/<img/);
 assert.match(escaped,/&lt;img/);
 console.log('Direct matches, transferable skills, running props, escaping and isolation passed.');
+
+const coverage=matchSkills.coverage;
+const profile=P.local({skills:'PowerApps, ML, Running',languages:'Chinese'});
+assert.deepEqual(coverage(profile,{skills:'PowerApps, Machine learning, Automation, ML'}),{
+ total:3,matched:['PowerApps','Machine learning'],byDescription:false,percent:67
+});
+assert.equal(coverage(profile,{skills:'Python, Java'}).percent,0);
+assert.equal(coverage(profile,{skills:'Chinese, ML'}).percent,100);
+assert.equal(coverage(profile,{skills:'Determination',description:'Meet project deadlines.'}).percent,0);
+assert.equal(coverage(profile,{description:'Use PowerApps and machine learning.'}).percent,50);
+assert.equal(coverage(profile,{skills:'Optimistic'}).percent,0);
+assert.equal(coverage(original,{skills:'JS, Python programming'}).percent,100);
+assert.equal(coverage(null,{description:'Testing'}).percent,null);
+console.log('Job coverage, aliases, duplicate tags, languages and description fallback passed.');

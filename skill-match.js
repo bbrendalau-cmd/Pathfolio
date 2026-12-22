@@ -1,5 +1,5 @@
-// Explain why a published item might matter for one opening. Only the employer
-// review uses these annotations. No saved profile, ranking or decision changes.
+// Employer review explanations and job-seeker skill comparisons.
+// No saved profile, ranking or decision changes.
 (function(){
 const aliases=[
  ['javascript','js'],['typescript','ts'],['node.js','nodejs','node js'],['react','react.js','reactjs'],
@@ -110,7 +110,7 @@ function matchSkills(persona,job){
   const label=normalise(item.t==='say'?item.lang:item.label);
   if(!label)return null;
   // Some generated labels add a qualifier to a programming language.
-  const name=label.replace(/^(python|java|javascript|typescript|sql|c\+\+|c#) (?:programming|development|coding|queries)$/,'$1');
+  const name=skillKey(label);
   const terms=aliases.find(group=>group.includes(name))||[name];
   const matches=entry=>terms.some(term=>mentions(entry.text,term));
   const skill=skills.find(matches)?.original;
@@ -130,6 +130,36 @@ function matchSkills(persona,job){
  }
  return {...persona,items:persona.items.map(item=>({...item,match:explain(item)}))}
 }
+// Job-seeker comparison only. A possible transferable strength is not a
+// confirmed skill. Count each distinct requirement once, including aliases.
+function skillKey(value){
+ const label=normalise(value).replace(/^(python|java|javascript|typescript|sql|c\+\+|c#) (?:programming|development|coding|queries)$/,'$1');
+ return aliases.find(group=>group.includes(label))?.[0]||label
+}
+matchSkills.skillKey=skillKey;
+matchSkills.coverage=function(persona,job){
+ const items=(persona?.items||[]).filter(it=>!it.mood);
+ const known=new Map();
+ for(const item of items){
+  const key=skillKey(item.t==='say'?item.lang:item.label);
+  if(key)known.set(key,item)
+ }
+ const listed=new Map();
+ for(const label of String(job.skills||'').split(/[,;\n]/)){
+  const key=skillKey(label);
+  if(key&&!listed.has(key))listed.set(key,label.trim())
+ }
+ const byDescription=!listed.size;
+ const total=listed.size||known.size;
+ let matched;
+ if(byDescription){
+  const view=matchSkills({items:[...known.values()]},job);
+  matched=view.items.filter(it=>it.match?.type==='direct').map(it=>it.lang||it.label)
+ }else{
+  matched=[...listed].filter(([key])=>known.has(key)).map(([,label])=>label)
+ }
+ return {total,matched,byDescription,percent:total?Math.round(100*matched.length/total):null}
+};
 if(typeof module!=='undefined')module.exports=matchSkills;
 else window.matchSkills=matchSkills;
 })();
