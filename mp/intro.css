@@ -2,11 +2,11 @@
 body:has(#v-intro:not([hidden])) .top{display:none}
 #v-intro{
   width:88%;max-width:1480px;min-height:100svh;margin:auto;
-  display:grid;grid-template-rows:auto 1fr auto;
+  display:grid;grid-template-rows:auto 1fr;
   --accent:#ab4638;--rule:#d7c8bd;
 }
 #v-intro a{color:inherit;text-decoration:none}
-.intro-bar,.intro-controls,.intro-bar nav,.intro-steps,.intro-arrows{
+.intro-bar,.intro-bar nav{
   display:flex;align-items:center;justify-content:space-between;
 }
 .intro-bar{padding:clamp(15px,3vh,40px) 0}
@@ -14,12 +14,10 @@ body:has(#v-intro:not([hidden])) .top{display:none}
 .intro-bar nav{gap:2.4vw;font-size:clamp(15px,1.2vw,20px);font-weight:500}
 .intro-bar nav a{display:flex;align-items:center;gap:10px;min-height:44px}
 .intro-bar nav a:last-child{border:1px solid var(--rule);border-radius:50px;padding:0 20px}
-.intro-bar nav span{font:20px Arial}
-#v-intro .intro-bar nav a:hover,#v-intro .intro-steps a:hover{color:var(--accent);border-color:currentColor}
-.intro-stage{display:grid;align-items:center}
-.intro-stage section{
+#v-intro .intro-bar nav a:hover{color:var(--accent);border-color:currentColor}
+.intro-stage{
   display:grid;grid-template-columns:51% 49%;align-items:center;
-  padding:24px 0;animation:intro-in .38s ease-out;
+  padding:24px 0 8svh;animation:intro-in .38s ease-out;
 }
 @keyframes intro-in{from{opacity:0;transform:translateY(10px)}}
 .intro-label{
@@ -28,11 +26,10 @@ body:has(#v-intro:not([hidden])) .top{display:none}
 }
 .intro-label:before{content:"";width:42px;height:2px;background:currentColor}
 .intro-copy h1{
-  margin:.22em 0 .32em -.045em;font-size:clamp(64px,min(7.65vw,13.5svh),130px);
+  margin:.22em 0 .32em -.045em;font-size:clamp(56px,min(6.65vw,11.7svh),116px);
   line-height:1.02;letter-spacing:-.035em;word-spacing:.035em;font-weight:500;
 }
 .intro-copy h1 em{font:italic .99em/.98 "Bodoni Moda",Georgia,serif;letter-spacing:-.045em;color:var(--accent)}
-:is([data-slide=problem],[data-slide=solution]) h1{font-size:clamp(56px,min(6.65vw,11.7svh),116px)}
 .intro-copy h1+p{
   font-size:clamp(18px,min(1.69vw,3svh),27px);max-width:23em;
   line-height:1.44;color:#60534d;text-wrap:pretty;
@@ -91,55 +88,9 @@ body:has(#v-intro:not([hidden])) .top{display:none}
 .intro-tag svg{width:1.3em;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .intro-stack .intro-tag{top:68%;right:0;background:var(--ink);color:white}
 .intro-stack .intro-tag svg{stroke:#ffbeaa}
-/* Full, uncropped captures from the public site. */
-.intro-stage section:has(.intro-screens){grid-template-columns:43% 55%;gap:2%}
-.intro-stage section:has(.intro-screens) h1{font-size:min(6vw,11svh,100px)}
-.intro-screens{width:min(100%,86svh);justify-self:center}
-.intro-screens a{
-  display:block;border-radius:1.2vw;overflow:hidden;border:1px solid var(--rule);
-  box-shadow:0 18px 36px -14px #53332042;
-}
-.intro-screens a:hover{outline:2px solid var(--accent);outline-offset:3px}
-.intro-screens img{display:block;width:100%;aspect-ratio:40/27}
-.intro-screens div{display:flex;justify-content:center;gap:8px;margin-top:clamp(12px,3vh,28px)}
-.intro-screens button{
-  min-height:42px;padding:0 1em;background:none;border:1px solid var(--rule);
-  border-radius:30px;font-size:clamp(14px,1.14vw,19px);font-weight:500;
-}
-.intro-screens button:hover{border-color:var(--accent)}
-.intro-screens button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
-@media(max-width:720px){
-  .intro-stage section:has(.intro-screens){grid-template-columns:1fr;gap:18px}
-  .intro-stage section:has(.intro-screens) h1{font-size:min(12.1vw,7svh,64px)}
-  .intro-screens{width:min(100%,42svh)}
-  .intro-screens div{margin-top:10px;gap:5px}
-  .intro-screens button{font-size:clamp(12px,3.5vw,16px);padding:0 .7em;min-height:36px;white-space:nowrap}
-}
-@media(max-width:720px) and (max-height:650px){
-  .intro-stage section:has(.intro-screens){gap:9px}
-  .intro-screens{width:38svh;max-width:100%}
-  .intro-screens div{margin:6px -22px 0}
-}
-.intro-controls{padding:clamp(16px,3svh,38px) 0;border-top:1px solid var(--rule)}
-.intro-steps{gap:1.35vw}
-#v-intro .intro-steps a{
-  display:flex;align-items:center;gap:10px;font-weight:500;font-size:clamp(15px,1.25vw,21px);
-  min-height:44px;color:var(--soft);
-}
-.intro-steps a+a:before{content:"";width:clamp(24px,5.4vw,90px);height:1px;background:var(--rule);margin-right:1vw}
-.intro-steps span{font:italic 1.05em "Bodoni Moda",serif}
-#v-intro .intro-steps [aria-current]{color:var(--accent)}
-.intro-arrows{gap:12px}
-.intro-arrows button{
-  display:grid;place-items:center;width:clamp(46px,4vw,64px);aspect-ratio:1;
-  border-radius:50%;font:26px/1 Arial;background:transparent;border:1px solid currentColor;
-}
-.intro-arrows button:disabled{opacity:.28;cursor:default}
-.intro-arrows button:enabled:hover{color:white;background:var(--ink)}
 @media(max-width:950px){
   #v-intro{width:91%}
-  .intro-copy h1{font-size:7.8vw}
-  :is([data-slide=problem],[data-slide=solution]) h1{font-size:6.9vw}
+  .intro-copy h1{font-size:6.9vw}
   .intro-copy h1+p{max-width:95%}
 }
 @media(max-width:720px){
@@ -147,62 +98,49 @@ body:has(#v-intro:not([hidden])) .top{display:none}
   .intro-bar .logo{font-size:clamp(28px,8vw,42px)}
   .intro-bar nav{font-size:13px;gap:3vw}
   .intro-bar nav a:last-child{min-height:38px;padding:0 10px;gap:4px}
-  .intro-bar nav span{font-size:16px}
-  .intro-stage section{grid-template-columns:1fr;gap:34px;padding:10px 0 18px}
+  .intro-stage{grid-template-columns:1fr;gap:16px;padding:10px 0 18px}
   .intro-art{width:min(84vw,35svh,360px)}
-  .intro-stage [data-slide=problem]{gap:16px}
   .intro-stack{width:min(84vw,32svh,360px)}
   .intro-copy{text-align:center}
   .intro-label{justify-content:center;font-size:11px}
   .intro-label:before{display:none}
-  .intro-copy h1{font-size:min(13.8vw,8svh,76px);margin:.2em 0 .3em}
-  :is([data-slide=problem],[data-slide=solution]) h1{font-size:min(12.1vw,7.3svh,64px)}
+  .intro-copy h1{font-size:min(12.1vw,7.3svh,64px);margin:.2em 0 .3em}
   .intro-copy h1+p{max-width:25em;margin:auto;font-size:clamp(16px,4.25vw,19px);text-wrap:balance}
   #v-intro .intro-copy a{margin-top:18px;padding:.72em 1.25em;font-size:16px}
   .intro-tag{font-size:max(3.55cqw,11px)}
-  .intro-controls{padding:10px 0}
-  #v-intro .intro-steps a{font-size:13px;flex-direction:column;gap:0;padding:0 5px;justify-content:center}
-  .intro-steps a+a:before{display:none}
-  .intro-arrows{gap:6px}
-  .intro-arrows button{width:44px;font-size:22px}
 }
 @media(max-width:370px){
   .intro-bar nav a:last-child{padding:0 6px}
-  .intro-bar nav span{display:none}
-  .intro-steps{gap:0}
-  #v-intro .intro-steps a{font-size:11px;padding:0 3px}
 }
 
 @media(min-width:721px) and (max-height:740px){
-  .intro-bar,.intro-controls{padding:12px 0}
-  .intro-stage section{padding:18px 0}
+  .intro-bar{padding:12px 0}
+  .intro-stage{padding:18px 0}
   .intro-art{width:min(94%,62svh)}
   #v-intro .intro-copy a{margin-top:20px}
 }
 @media(max-width:720px) and (max-height:750px){
-  .intro-stage section{gap:22px;padding:4px 0 10px}
+  .intro-stage{gap:22px;padding:4px 0 10px}
   .intro-bar{padding:8px 0}
   .intro-art{width:min(80vw,33svh)}
   .intro-copy h1+p{font-size:15px}
   .intro-stack{width:min(72vw,30svh)}
   #v-intro .intro-copy a{margin-top:12px}
-  .intro-controls{padding:6px 0}
 }
 @media(max-width:720px) and (max-height:650px){
   .intro-label{display:none}
   .intro-copy h1{margin:0 0 .2em}
   .intro-copy h1+p{line-height:1.3}
-  .intro-stage section{gap:16px}
-  .intro-stage [data-slide=problem]{gap:8px}
+  .intro-stage{gap:8px}
   .intro-stack{width:min(72vw,27svh)}
 }
 @media(min-width:721px) and (max-height:510px){
   .intro-screens{width:min(100%,78svh)}
-  .intro-bar,.intro-controls{padding:5px 0}
+  .intro-bar{padding:5px 0}
   .intro-bar .logo{font-size:36px}
-  .intro-stage section{padding:6px 0}
+  .intro-stage{padding:6px 0}
   .intro-label{display:none}
-  .intro-copy h1,.intro-stage [data-slide] h1{font-size:min(6.4vw,11svh);margin:0 0 .25em}
+  .intro-copy h1{font-size:min(6.4vw,11svh);margin:0 0 .25em}
   .intro-copy h1+p{font-size:16px;line-height:1.3}
   #v-intro .intro-copy a{font-size:16px;padding:.6em 1.2em;margin-top:12px}
   .intro-tag{font-size:max(11px,3.55cqw)}

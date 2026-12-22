@@ -185,24 +185,22 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <linearGradient id="pineWool" x2=".2" y2="1"><stop stop-color="#0f4835"/><stop offset=".48" stop-color="#23805a"/><stop offset="1" stop-color="#063125"/></linearGradient>
  </defs>
 </svg>
-<main id="v-intro" aria-label="About Pathfolio" aria-roledescription="slideshow">
+<main id="v-intro" aria-label="About Pathfolio">
   <header class="intro-bar">
     <a class="logo" href="#intro">Pathfolio<img alt="" src="img/star.svg"></a>
     <nav aria-label="Explore Pathfolio">
       <a href="#jobs">Find jobs</a>
-      <a href="#discover">Skip to Discover <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
-  <div class="intro-stage" aria-live="polite">
-    <section data-slide="problem" aria-label="1 of 3" aria-roledescription="slide">
+  <section class="intro-stage">
       <div class="intro-copy">
         <p class="intro-label">The problem · Résumé overload</p>
         <h1>200 résumés.<br><em>One opening.</em></h1>
         <p>By résumé 87, you’re skimming. The same templates, buzzwords and lists of skills blur together.
           <strong>What if that “Generative AI” bullet you skipped was Brenda’s award-winning project?</strong>
         </p>
-        <a href="#intro/solution">Meet Brenda <span aria-hidden="true">→</span></a>
+        <a href="#discover">Discover candidates <span aria-hidden="true">→</span></a>
       </div>
       <div class="intro-art intro-stack" role="img" aria-label="Three example résumés in the same format. Each lists creativity and generative AI. Brenda’s is number 87 of 200.">
         <div class="intro-sheet">
@@ -224,56 +222,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
           87 of 200
         </span>
       </div>
-    </section>
-    <section data-slide="solution" aria-label="2 of 3" aria-roledescription="slide" hidden>
-      <div class="intro-copy">
-        <p class="intro-label">For employers</p>
-        <h1>Like or pass?<br><em>Try a swipe.</em></h1>
-        <p>Open Brenda’s card. Swipe right to pass, or left to like her and zoom into her journey. Explore the project that won her a silver award.</p>
-        <a href="#intro/impact">See the candidate view <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="intro-screens">
-        <a href="#discover/brenda" aria-label="Open Brenda’s candidate card in Discover">
-          <img src="img/intro/brenda.webp" alt="Brenda’s Discover card with Like and Pass controls">
-          <img src="img/intro/journey.webp" alt="Brenda’s Temasek Polytechnic island with her internship, smart card project and silver award" hidden>
-        </a>
-        <div role="group" aria-label="Employer screenshots">
-          <button aria-pressed="true">Candidate card</button>
-          <button aria-pressed="false">Journey map</button>
-        </div>
-      </div>
-    </section>
-    <section data-slide="impact" aria-label="3 of 3" aria-roledescription="slide" hidden>
-      <div class="intro-copy">
-        <p class="intro-label">For candidates</p>
-        <h1>Your virtual<br><em>career fair.</em></h1>
-        <p>Choose a role, visit a booth and try a short test before you apply. As an AI Trainer, how would you teach a team to answer customer emails?</p>
-        <a href="#jobs">Explore all roles <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="intro-screens">
-        <a href="#jobs/linkedin-4399894425" aria-label="Try the AI Trainer role demo">
-          <img src="img/intro/town.webp" alt="AI Trainer town with nine practice stations to visit">
-          <img src="img/intro/quiz.webp" alt="The Retail studio challenge asks which AI lesson would help a team handle delayed deliveries" hidden>
-        </a>
-        <div role="group" aria-label="Candidate screenshots">
-          <button aria-pressed="true">Role booths</button>
-          <button aria-pressed="false">Sample challenge</button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <nav class="intro-controls" aria-label="Slide navigation">
-    <div class="intro-steps">
-      <a href="#intro" aria-current="step"><span>01</span> Problem</a>
-      <a href="#intro/solution"><span>02</span> Employers</a>
-      <a href="#intro/impact"><span>03</span> Candidates</a>
-    </div>
-    <div class="intro-arrows">
-      <button type="button" aria-label="Previous slide" disabled>←</button>
-      <button type="button" aria-label="Next slide">→</button>
-    </div>
-  </nav>
+  </section>
 </main>
 
 <link rel="stylesheet" href="mp/street.css">
@@ -1846,43 +1795,13 @@ function showOverview(page,id){
  })
 }
 const routeParts=()=>(location.hash.slice(1)||'intro').split('/');
-const intro=$('#v-intro'),slides=$$('[data-slide]'),steps=$$('.intro-steps a');
-const [previousSlide,nextSlide]=$$('.intro-arrows button');
+const intro=$('#v-intro');
 // Offline exports keep the standalone header.
 $('.top .logo').href='#intro';
-for(const gallery of $$('.intro-screens')){
- const images=gallery.querySelectorAll('img'),buttons=gallery.querySelectorAll('button');
- buttons.forEach((button,index)=>button.onclick=()=>{
-  buttons.forEach((option,i)=>{
-   option.setAttribute('aria-pressed',String(i===index));
-   images[i].hidden=i!==index
-  })
- })
-}
-function showSlide(name){
- const current=Math.max(0,slides.findIndex(slide=>slide.dataset.slide===name));
- const focus=document.activeElement;
- slides.forEach((slide,i)=>{
-  slide.hidden=i!==current;
-  if(i===current)steps[i].setAttribute('aria-current','step');
-  else steps[i].removeAttribute('aria-current')
- });
- previousSlide.disabled=current===0;
- nextSlide.disabled=current===slides.length-1;
- if(focus.closest('.intro-copy')&&!slides[current].contains(focus))slides[current].querySelector('a').focus({preventScroll:true});
- if(focus.matches('.intro-arrows button:disabled'))steps[current].focus({preventScroll:true})
-}
-function moveSlide(offset){
- const current=slides.findIndex(slide=>!slide.hidden);
- const target=steps[current+offset];
- if(target)location.hash=target.hash
-}
-previousSlide.onclick=()=>moveSlide(-1);
-nextSlide.onclick=()=>moveSlide(1);
 addEventListener('keydown',e=>{
- if(intro.hidden||e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented)return;
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-  e.preventDefault();moveSlide(e.key==='ArrowLeft'?-1:1)
+ if(!intro.hidden&&e.key==='ArrowRight'&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.defaultPrevented){
+  e.preventDefault();
+  location.hash='discover'
  }
 });
 let touchStart;
@@ -1890,7 +1809,7 @@ intro.addEventListener('touchstart',e=>{touchStart=e.touches.length===1?e.touche
 intro.addEventListener('touchend',e=>{
  if(!touchStart)return;
  const dx=e.changedTouches[0].clientX-touchStart.clientX,dy=e.changedTouches[0].clientY-touchStart.clientY;
- if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)moveSlide(dx<0?1:-1);
+ if(dx < -60&&-dx>Math.abs(dy)*1.5)location.hash='discover';
  touchStart=null
 });
 
@@ -1916,7 +1835,6 @@ async function route(){
  $$('.menu a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0);
  try{
-  if(v==='intro')showSlide(id);
   if(v==='discover'&&(id===employeeSample.id||id===BRENDA.id)){
    filter='All';renderFilters();buildDeck();idx=Math.max(0,deck.findIndex(p=>p.id===id));renderDeck()
   }
@@ -1937,11 +1855,10 @@ async function route(){
  }catch(e){if(routeId===version){board.hidden=false;board.innerHTML='<p class="emptyJobs">'+esc(e.message)+' <a href="#login">Account →</a></p>'}}
 }
 async function start(){
- // Keep slide navigation separate from candidate decisions while restoring the session.
+ // Keep intro navigation separate from candidate decisions while restoring the session.
  $('#v-discover').hidden=true;
- const [page,slide]=routeParts();
+ const [page]=routeParts();
  intro.hidden=page!=='intro';
- if(!intro.hidden)showSlide(slide);
  if(!staticSite)try{account=(await api('session')).user;online=true}catch{}
  setView(account?.role||(store.get('preferredView','seeker')==='employer'?'employer':'seeker'));
  if(account){scope='u-'+account.id+'-';mine=[];short=store.get('pf-short',[]);heroD=null;

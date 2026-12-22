@@ -20,7 +20,7 @@ Use Node.js 22.13 or later with built-in SQLite. Node.js 24 is recommended. Star
 npm start
 ```
 
-Open [Pathfolio](http://127.0.0.1:4173/). The three slides, sample portfolios, applicant review and role demos work without an account or API key. There are no npm dependencies to install.
+Open [Pathfolio](http://127.0.0.1:4173/). The introduction, sample portfolios, applicant review and role demos work without an account or API key. There are no npm dependencies to install.
 
 On macOS, you can also double-click **Pathfolio.command**. Press Return at the optional key prompt to skip AI. The launcher opens your browser and keeps any key you enter in the server process for that session. Leave Terminal running and press Control-C to stop.
 
@@ -36,21 +36,18 @@ Use HTTPS or localhost with an internet connection. After permission, the browse
 
 ## Hackathon walkthrough
 
-The 200 applications are an illustrative hiring scenario. Advance at your own pace with the arrow keys, on-screen controls or a horizontal swipe. Select the Pathfolio logo to replay the opening. The links below use the default local server.
+Open [the problem statement](http://127.0.0.1:4173/#intro) and give the audience a moment to read the three résumés. The 200 applications are an illustrative hiring scenario.
 
-| Slide | What to say |
-| --- | --- |
-| [01 · Problem](http://127.0.0.1:4173/#intro) | “Imagine 200 applications for one internship. How many times can you read the same list of skills before you start skimming? You just passed résumé 87. Let me show you what you missed.” |
-| [02 · Employers](http://127.0.0.1:4173/#intro/solution) | “Here’s Brenda again. Swipe left to like her and zoom into her journey. At Temasek Polytechnic, that ‘Generative AI’ bullet becomes a butterfly-shaped chip. Swipe right to pass and meet the next candidate.” |
-| [03 · Candidates](http://127.0.0.1:4173/#intro/impact) | “Now imagine you’re the candidate. Walk into a virtual career fair, pick a booth and try the job. Could you teach an AI lesson, check a floor plan or plan a project?” |
+> Imagine 200 applications for one internship. How many times can you read the same list of skills before you start skimming? You just passed résumé 87. Let me show you what you missed.
 
-**Demo the employer view.** Select **Meet Brenda**. Switch between **Candidate card** and **Journey map** to present the screenshots. Click the screenshot to open Brenda’s live profile. Choose **Like → Temasek Polytechnic** to zoom into her journey. Like adds Brenda to the shortlist. Pass shows the next candidate.
+Select **Discover candidates**, press → or swipe left to reveal the live [Discover](http://127.0.0.1:4173/#discover) page. Select the Pathfolio logo to return to the opening.
 
-**Demo the candidate view.** Select **See the candidate view**. Switch between **Role booths** and **Sample challenge** for screenshots from the AI Trainer demo. Click the screenshot, then **Stations → Retail studio** to try the question. Practice stays separate from applications. Choose **Explore all roles** on slide 3 to try another job.
+1. **Employer demo** — Open **Candidate overview** and select Brenda. Choose **Like → Temasek Polytechnic** to explore her smart card project. Like adds Brenda to the shortlist. Pass shows the next candidate.
+2. **Candidate demo** — Switch to **Employee** and open the [AI Trainer role](http://127.0.0.1:4173/#jobs/linkedin-4399894425). Choose **Stations → Retail studio** to try a short challenge. Practice stays separate from applications.
 
 ## Explore hiring and job search
 
-**Skip to Discover** opens the candidate deck. **Find jobs** opens job search. Inside the app, switch between **Employee** and **Employer** in the header. Switching views keeps your account and permissions. To test both account types, use different email addresses and switch with **Account → Log out**.
+**Discover candidates** opens the candidate deck. **Find jobs** opens job search. Inside the app, switch between **Employee** and **Employer** in the header. Switching views keeps your account and permissions. To test both account types, use different email addresses and switch with **Account → Log out**.
 
 ### Employer
 
