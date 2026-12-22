@@ -1281,7 +1281,7 @@ async function makeAvatar(){
  if(r.status===401&&j.needCode){aiState='code';renderBuilder();toast(j.error);setTimeout(()=>$('#cd')?.focus(),50);return}
  if(!r.ok||!j.image){renderBuilder();toast(j.error||'Something went wrong. Try again.');return}
  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);
-  heroD={kind:'img',src:enc(c),ai:1,face:{cx:.5,fy:.3}};aiState='';heroDone(saveHero(),j.left!=null?`Avatar ready. ${j.left} remaining today.`:'Avatar ready.')};img.onerror=()=>toast('The avatar could not be decoded. Try again.');img.src=j.image;
+  heroD={kind:'img',src:enc(c),ai:1,face:{cx:.5,fy:.3}};aiState='';heroDone(saveHero(),'Avatar ready.')};img.onerror=()=>toast('The avatar could not be decoded. Try again.');img.src=j.image;
 }
 async function generate(){
  if(busy||!window.Persona)return;busy=true;renderBuilder();

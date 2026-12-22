@@ -2,11 +2,9 @@
    Turns the student's photo into an avatar with OpenAI's image edit endpoint and returns { image: <data URL> }.
    Your OpenAI key stays here on the server (environment variable OPENAI_API_KEY); the page never sees it.
    The prompt is built only from the fixed choices in avatar-prompt.js, so nobody can send their own prompt. */
-const crypto = require('crypto');
 const { build } = require('../avatar-prompt.js');
 
 const reference=()=>'data:image/png;base64,'+require('node:fs').readFileSync(require('node:path').join(__dirname,'../img/avatar-template.png')).toString('base64');
-const used = new Map(); // best-effort daily count per visitor; your OpenAI spending limit is the real cap
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -27,16 +25,7 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'Upload a JPG, PNG or WebP photo (it is resized for you).' });
   }
 
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'anon';
-  const who = crypto.createHash('sha256').update(ip + (process.env.OPENAI_API_KEY || '').slice(-6)).digest('hex').slice(0, 32);
-  const day = new Date().toISOString().slice(0, 10);
-  const max = Number(process.env.MAX_PER_DAY || 5);
-  const count = used.get(who + day) || 0;
-  if (count >= max) return res.status(429).json({ error: `You have made ${max} avatar${max === 1 ? "" : "s"} today. Try again tomorrow.` });
-
   const prompt = build(body.options || {});
-  used.set(who+day,count+1);
-  let success=false;
   try {
     const r = await fetch('https://api.openai.com/v1/images/edits', {
       method: 'POST',
@@ -61,9 +50,8 @@ module.exports = async (req, res) => {
     }
     const b64 = j && j.data && j.data[0] && j.data[0].b64_json;
     if (!b64) return res.status(502).json({ error: 'No image came back. Try again.' });
-    success=true;
-    return res.status(200).json({ image: 'data:image/webp;base64,' + b64, left: Math.max(0, max - count - 1) });
+    return res.status(200).json({ image: 'data:image/webp;base64,' + b64 });
   } catch (e) {
     return res.status(502).json({ error: 'Could not reach the image service. Try again in a moment.' });
-  } finally { if(!success)used.set(who+day,Math.max(0,(used.get(who+day)||1)-1)); }
+  }
 };

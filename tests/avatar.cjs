@@ -26,7 +26,11 @@ async function request(name,data,code){
  assert.equal(template.readUInt32BE(16),1144);assert.equal(b.background,'opaque');
  assert.match(b.prompt,/image 2/);assert.match(b.images[1].image_url,/^data:image\/png;base64,/);return {ok:true,json:async()=>({data:[{b64_json:'YWJj'}]})}
  };
- assert.equal((await request('avatar',{photo:'data:image/jpeg;base64,YWJj',options:{holds:['scissors','yarn']}},'testing')).v.image,'data:image/webp;base64,YWJj');
+ for(let i=0;i<10;i++){
+  const result=await request('avatar',{photo:'data:image/jpeg;base64,YWJj',options:{holds:['scissors','yarn']}},'testing');
+  assert.equal(result.n,200);
+  assert.deepEqual(result.v,{image:'data:image/webp;base64,YWJj'});
+ }
  assert.equal((await request('persona',{skills:'cutting hair'},'testing')).v.items[0].icon,'scissors');
  console.log('Passed simulated API request, response, access and missing-key tests.');
 })();

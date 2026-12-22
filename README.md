@@ -106,7 +106,7 @@ Copy [.env.example](.env.example) to `.env` for local settings and restart the s
 | `OPENAI_API_KEY` | Enables optional server-side generation. Calls can incur charges and require model access and credit. |
 | `OPENAI_IMAGE_MODEL`, `IMAGE_QUALITY` | Avatar defaults are `gpt-image-2.6-sunburst` and `medium`. The model must support two input images and opaque WebP output. |
 | `OPENAI_TEXT_MODEL` | Overrides the defaults for profile notes (`gpt-6-luna`) and role exercises (`gpt-4.1-mini`). |
-| `ACCESS_CODE`, `MAX_PER_DAY` | Optional code for all three AI actions. The avatar limit defaults to five requests per IP per day and resets on server restart. |
+| `ACCESS_CODE` | Optional code for all three AI actions. Pathfolio does not cap avatar requests. |
 
 Generating notes sends skills, languages, traits and expression settings to OpenAI. Avatar generation sends a resized portrait, style template, props and appearance settings. The server does not store the original portrait on the account. Generating role exercises sends the job title, description and skills. Playing a published demo makes no AI calls.
 
