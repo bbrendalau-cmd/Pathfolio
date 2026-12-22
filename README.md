@@ -52,6 +52,20 @@ The extension uses activeTab and scripting on click and requests local host acce
 
 Avatar initials and geometric project covers are rendered locally. Existing cards can use **Create a monogram avatar** in Avatar and **Generate missing project covers** in Projects. Roles with dates entirely within one school's timeline go to that school. Other roles go to Work. Generated projects follow matching awards or schools, then Work or the last available stage.
 
+## Browse the overviews
+
+In **Find jobs → Overview**, the [job menu](http://127.0.0.1:4173/#jobs/overview) shows every active opening, including roles you saved or passed. Search by role, company or skill, or filter by employment type. Choose a hot dog for the description or select **Try demo** for the interactive town. Use the arrows to cycle through featured roles. The icons in the floating toolbar open search and switch between grid and list views.
+
+In **Discover → Candidate overview**, the [candidate gallery](http://127.0.0.1:4173/#discover/overview) shows the profiles available in Discover. Select a portrait to see a portfolio, or choose **Journey** to explore the candidate’s path. Opening a profile here leaves its shortlist status unchanged.
+
+To see the applicants for one opening, use **My openings → Review applicants → Applicant overview**. Filter by decision or search within that opening. The employer preview uses sample profiles.
+
+## Try a role
+
+Select **View role** in Find Jobs or open the [AI Trainer town](http://127.0.0.1:4173/#jobs/linkedin-4399894425) as a guest or job seeker. Choose a building, open Stations, or use Start shift. The AI Trainer example covers nine tasks. Try routing sample messages in Module lab, fielding questions in Live workshop and adjusting the stock threshold in Case studio. Role details opens the job description and application options. Practice progress stays in this browser and is separate from applications.
+
+Employers can paste duties or import a .txt or .md description with up to 3,000 characters in **Post a job**. Use one duty per line. **Preview town** builds a local example with up to nine stations. **Generate with AI** sends the job title, description and skills to OpenAI using the server key and can incur charges. It uses OPENAI_TEXT_MODEL if configured and otherwise defaults to gpt-4.1-mini. Check the simulated tasks before publishing. Changes to those fields clear the generated exercises. Regenerate to use the revised brief. Candidates can play published demos without any API calls.
+
 ## Create a profile
 
 1. Add skills, languages and personality traits. Generate creates editable notes. A local vocabulary handles previews and provides a fallback if the text model is unavailable. With AI enabled, Generate sends those fields to OpenAI. Check what the notes say about you before publishing.
@@ -79,7 +93,7 @@ Select **Flip me** for the employer notes. Scroll to Projects, hover over a cove
 
 For persistent settings, copy .env.example to .env in this folder and edit the private copy. The server loads it at startup. Restart after changes. The server reads img/avatar-template.png for each new image request. The image model defaults to gpt-image-2.6-sunburst using the [image edit API](https://developers.openai.com/api/reference/resources/images/methods/edit/). The text model defaults to gpt-6-luna. Both can be changed in .env. Image edits require a model supporting two image inputs and opaque WebP output. AI calls can incur API charges. A configured key only enables the buttons. Successful generation also requires model access and available API credit.
 
-ACCESS_CODE optionally gates both AI actions. MAX_PER_DAY is an in-memory limit per IP for avatar requests that resets on restart. Accounts, jobs, application snapshots and decisions live in .data/pathfolio.sqlite by default. PATHFOLIO_DATA can point to a private persistent folder. Keep the database and .env out of any shared copy. Drafts and local media use browser storage, which has size limits. Save an export before clearing site data.
+ACCESS_CODE optionally gates avatar, profile note and role simulation generation. MAX_PER_DAY is an in-memory limit per IP for avatar requests that resets on restart. Accounts, jobs, application snapshots and decisions live in .data/pathfolio.sqlite by default. PATHFOLIO_DATA can point to a private persistent folder. Keep the database and .env out of any shared copy. Drafts and local media use browser storage, which has size limits. Save an export before clearing site data.
 
 This is a local single-server app. Static hosting alone cannot run the account and hiring service. Before inviting public users, arrange persistent hosting, HTTPS with SECURE_COOKIES=1, verified identities, account recovery, abuse prevention, spending controls, backups and a data retention policy. The prototype has no email verification or delivery, password recovery or live third-party job feed.
 

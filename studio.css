@@ -115,70 +115,114 @@ button:disabled{opacity:.46;cursor:default}
 .menu .glassList a[aria-current=page]:before{display:none}
 .menu .glassList a:is([aria-current=page],:hover,:focus-visible),.glassList button:is([aria-pressed=true],:hover,:focus-visible){color:#ffc1af;padding-left:7px}
 .references img{object-fit:contain}
-.jobPage{background:#1e1e1f}.jobPage #v-board{color:#fff;--ink:#fff;--soft:#d5d2d0;--line:#ffffff29;--rose:#f4b69e}
+/* Find jobs */
+.jobPage{background:#1c1c1e}
+.jobPage #v-board{color:#fff;--ink:#fff;--soft:#d5d2d0;--line:#ffffff29;--rose:#ffb8a6;--surface:#1c1c1e;border:0;padding-top:0;margin-top:clamp(18px,3.6vh,42px)}
 .jobPage .logo,.jobPage #shortBtn{color:#fff}
 .jobPage #shortBtn:hover{background:#444}
-.jobPage #v-board{padding-top:22px;margin-top:20px}
-.jobPage #v-board h1{font:clamp(38px,4.2vw,74px)/1 ArchivoBlack,sans-serif;letter-spacing:-.065em;margin:0}
-.jobPage h1 span{color:#ffb8a6}
-.jobPage .boardTop{margin-bottom:20px}
-.jobPage #v-board .switch{background:#39393a}
-.jobPage .switch button[aria-pressed=true]{color:#181818}
-.jobPage #v-board #query{color:white;background:#ffffff0c;border:1px solid #ffffff30;padding:12px 18px}
+.jobHeading{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;margin-bottom:22px}
+.jobPage #v-board .jobHeading h1{font:clamp(34px,3.4vw,64px)/1 ArchivoBlack,sans-serif;letter-spacing:-.065em;margin:0}
+.jobHeading h1 span{color:var(--rose)}
+.jobModes,.jobControls{display:flex;gap:10px;align-items:center}
+.jobModes{gap:clamp(18px,2vw,40px)}
+.jobModes button,.jobControls>button,#jobSearchBox button{border:0;background:none;padding:0;min-height:42px}
+.jobModes button{color:#c6c3c1;position:relative;font-size:17px}
+.jobModes button:after{content:'';position:absolute;bottom:4px;left:0;right:0;background:var(--rose);height:2px;transform:scaleX(0);transition:transform .25s}
+.jobModes button:is([aria-pressed=true],:hover){color:white}
+.jobModes button:is([aria-pressed=true],:hover):after{transform:scaleX(1)}
+.jobControls{justify-self:end;gap:6px}
+.jobControls>button,#jobSearchBox button{width:42px;font:25px/1 Arial;border-radius:50%;display:grid;place-items:center}
+.jobControls>button:hover:not(:disabled),.jobControls>button[aria-expanded=true]{background:#ffffff18}
+.jobControls svg,.jobFloat svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#contract{border-radius:30px;background:#ffffff12;border:1px solid #ffffff26;min-height:42px;padding:0 16px;white-space:nowrap;font-size:15px}
+#contract i{order:1;width:16px}
+#contract:is(:hover,[aria-expanded=true]){background:#ffffff25}
+#jobSearchBox{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.jobPage #v-board #query{color:white;background:#ffffff0c;border:1px solid #ffffff30;padding:12px 18px;color-scheme:dark}
 .jobPage #query::placeholder{color:#c6c4c4}
-.jobPage .jobTools{grid-template-columns:1fr minmax(175px,20%) auto}
-#contract{width:100%;height:100%;background:#39393b;justify-content:space-between}
-#contract i{order:1}
-.jobSheet{position:relative;min-height:clamp(390px,51svh,680px);border-radius:22px;overflow:hidden;display:grid;align-items:end;text-align:center;background:#28282a;isolation:isolate;animation:pin .5s}
-.jobSheet:not(.fullJob){touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.jobSheet{position:relative;min-height:clamp(375px,calc(100svh - 330px),690px);border-radius:24px;overflow:hidden;display:grid;align-items:end;text-align:center;background:#28282a;isolation:isolate;animation:pin .5s;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .rolePhoto,.roleTile img{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
-.rolePhoto{object-position:center 35%}
-.jobSheet:after,.roleTile:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#00000006 5%,#1010123d 32%,#161618c4 64%,#141416fa 98%);z-index:-1}
+.rolePhoto{object-position:center 40%}
+.jobSheet:after,.roleTile:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#05050908 0%,#10101255 27%,#0b0b10cf 68%,#0e0e12f5 100%);z-index:-1}
 .jobSheet:hover img,.roleTile:hover img{transform:scale(1.045)}
-.jobCopy{padding:clamp(105px,17vh,250px) 4% 30px;overflow-wrap:anywhere}
-.jobFlags,.jobTags{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
-.jobFlags span,.jobTags span{background:#2d2b2bbd;backdrop-filter:blur(16px);border:1px solid #ffffff40;border-radius:6px;padding:4px 11px;font-size:13px;color:#fff}
-.jobFlags span:first-child{color:#ffceb8}
-.jobPage #v-board .jobCopy h2{font:clamp(38px,4.6vw,86px)/.99 ArchivoBlack,sans-serif;margin:14px auto 10px;letter-spacing:-.06em;max-width:22ch;text-wrap:balance;text-shadow:0 3px 20px #0004}
-.jobCopy p{font-size:clamp(15px,1.35vw,22px);text-shadow:0 2px 6px #000}
-.readRole{display:inline-flex;align-items:center;justify-content:center;gap:16px;border:0;border-radius:7px;color:#171717;background:white;text-decoration:none;font-weight:600;font-size:15px;padding:11px 24px;transition:.3s;min-width:145px}
-.jobCopy .readRole{margin-top:18px}
-.readRole:hover{background:#ffd1bf;transform:translateY(-3px)}
+.jobCopy{padding:clamp(70px,12vh,205px) 4% clamp(22px,3.8vh,52px);overflow-wrap:anywhere;text-shadow:0 2px 14px #0007}
+.jobCompany{font-size:clamp(15px,1.25vw,21px);font-weight:550;text-wrap:balance}
+.jobPage #v-board .jobCopy h2{font:clamp(36px,4vw,76px)/1 ArchivoBlack,sans-serif;margin:12px auto 16px;letter-spacing:-.057em;max-width:26ch;text-wrap:balance}
+.jobBrief{font-size:clamp(16px,1.28vw,21px);line-height:1.42;color:#f5f3f1;max-width:65ch;text-wrap:balance;margin:auto}
+.readRole,.roleCTA{display:inline-flex;align-items:center;justify-content:center;gap:15px;border:0;border-radius:40px;color:#171717;background:#fff;text-decoration:none;font-weight:600;font-size:16px;line-height:1.25;padding:13px 24px;transition:.25s;min-height:48px;margin-top:21px}
+.readRole span,.roleCTA span{font:21px/1 Arial;transition:transform .25s}
+.readRole:hover,.roleCTA:hover{background:#ffd1bf;transform:translateY(-2px)}
+.readRole:hover span,.roleCTA:hover span{transform:translate(2px,-2px)}
 .jobPage #jobArea .actions{border:0;margin:0;padding:16px 0 0;background:none}
-.jobPage .actions .act b{font:24px ArchivoBlack,sans-serif;letter-spacing:-.05em}
+.jobPage .actions .act small{color:#cec6c2}
 .jobPage .actions .act:hover .ar{background:white;color:#171717}
-.jobPage .jobHint{font-size:14px;margin-top:0;color:#b6b6b6}
-.roleInfo,.moreRoles{border-top:1px solid var(--line);margin-top:28px;padding:26px 0}
-.roleInfo{display:grid;grid-template-columns:1.65fr 1fr;gap:8%}
-.roleInfo h3,.moreRoles h3{font:clamp(21px,2vw,30px)/1.16 ArchivoBlack,sans-serif;letter-spacing:-.045em;margin:0 0 15px}
-.roleInfo p{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere;font-size:17px;color:#e1dfda;margin-bottom:26px}
-.roleInfo .originNote{color:#bcbaba;font-size:14px}
-.jobTags{justify-content:start}.jobTags span{font-size:14px;padding:7px 12px}
-.roleTiles{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
-.roleTile{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(200px,18vw,340px);background:#282829;display:flex;flex-direction:column;align-items:start;justify-content:end;color:white;text-align:left;padding:clamp(18px,2vw,36px);border:none;border-radius:14px;gap:8px;overflow-wrap:anywhere}
-.roleTile span{font-size:14px}.roleTile b{font:clamp(22px,2.1vw,40px)/1 ArchivoBlack;letter-spacing:-.05em}
+.jobPage .actions .act.like:hover .ar{background:var(--rose)}
+.jobPage #jobArea .actions .like{flex-wrap:nowrap}
+.moreRoles{margin-top:clamp(38px,5vw,80px)}
+.moreRoles h3,.jobPage #v-board .roleBody h2{font:clamp(23px,2.1vw,36px)/1.1 ArchivoBlack,sans-serif;letter-spacing:-.05em;margin:0 0 18px}
+.roleTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.roleTile{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(242px,21vw,380px);background:#282829;display:flex;flex-direction:column;align-items:start;justify-content:end;color:white;text-align:left;padding:clamp(18px,2vw,36px);border:none;border-radius:18px;gap:8px;overflow-wrap:anywhere}
+.roleTile span{font-size:15px}.roleTile b{font:clamp(22px,2.1vw,40px)/1.05 ArchivoBlack,sans-serif;letter-spacing:-.05em}
 .roleTile:hover b{color:#ffcebe}
-@media(max-width:790px){
-.jobPage .jobTools{grid-template-columns:1fr auto}
-#typeLinks{left:0;right:auto;width:min(300px,87vw)}
-.jobPage .boardTop{gap:14px}
-.jobPage #v-board .switch button{padding:8px 14px}
-.jobPage #v-board .jobCopy h2{font-size:clamp(28px,7vw,43px)}
-.roleInfo,.roleTiles{grid-template-columns:1fr;gap:16px}
-.jobCopy{padding:125px 5% 25px}.jobSheet{min-height:385px}
-.jobPage #jobArea .actions .act b{font-size:20px}
-.jobPage #jobArea .actions .act small{display:none}
-.top .menu:has(.flyNav){gap:8px}.top:has(.flyNav) .logo{font-size:clamp(32px,8vw,48px)}
-.menu .fold{padding:0 12px;min-height:39px}.menu .fold span{display:none}
-.menu #shortBtn{padding:0 9px;white-space:nowrap;min-height:39px}
-}
-@media(max-width:380px){.menu #shortBtn svg{display:none}}
+.roleTile .tileIntro{color:#e4e1df;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 
-.jobPage .drawer{color:#2b2523}.jobPage .logo{color:#fff}
-.jobPage .actions .act small{color:#c5bcb9}
-.jobPage #jobArea .act{color:white}
+/* Full-page role profile */
+.jobPage:has(.roleProfile) :is(.top,.jobHeading,#jobSearchBox,.employeeSample,.viewNote){display:none}
+.jobPage #v-board:has(.roleProfile){width:100%;max-width:none;margin:0;padding:0}
+.roleProfile{overflow-wrap:anywhere;padding-bottom:70px;animation:unfold .42s ease-out}
+.jobFloat{position:fixed;top:clamp(18px,2.6vw,38px);width:46px;height:46px;border-radius:50%;border:1px solid #ffffff35;color:white;background:#15151b85;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 6px 25px #0002;display:grid;place-items:center;z-index:4;transition:background .25s}
+.returnJobs{left:clamp(16px,3vw,60px)}.markJob{right:clamp(16px,3vw,60px)}
+.jobFloat:hover{background:#111}.markJob[aria-pressed=true]{color:#ffb8a6}.markJob[aria-pressed=true] svg{fill:currentColor}
+.roleHero{min-height:clamp(500px,68svh,800px);position:relative;isolation:isolate;display:grid;align-items:end;text-align:center;padding:clamp(180px,29vh,390px) 5% clamp(38px,6svh,84px);overflow:hidden}
+.roleHero .rolePhoto{object-position:50% 35%;animation:roleZoom 1.1s cubic-bezier(.22,.66,.15,1)}
+@keyframes roleZoom{from{transform:scale(1.06)}}
+.roleHero:before,.roleHero:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}
+.roleHero:before{inset:40% 0 0;backdrop-filter:blur(21px);-webkit-backdrop-filter:blur(21px);mask-image:linear-gradient(transparent,#000);-webkit-mask-image:linear-gradient(transparent,#000)}
+.roleHero:after{background:linear-gradient(180deg,#08080c15 10%,#13131722 26%,#14141799 54%,#1c1c1ee3 82%,var(--surface) 100%)}
+.roleIdentity{animation:rise .65s .08s backwards}
+.jobPage #v-board .roleIdentity h1{font:clamp(43px,5.25vw,100px)/.99 ArchivoBlack,sans-serif;letter-spacing:-.052em;text-wrap:balance;max-width:24ch;margin:0 auto 17px;outline:none;text-shadow:0 4px 28px #0005}
+.roleIdentity p{font-size:clamp(17px,1.5vw,25px);text-wrap:balance;color:#f5f2ef}
+.roleBody{width:min(90%,1300px);margin:0 auto}
+.roleBody p{font-size:clamp(17px,1.32vw,22px);line-height:1.55;white-space:pre-wrap;color:#d8d6d5}
+.roleIntro{max-width:83ch}
+.roleOverview:has(.skillStrip){display:grid;grid-template-columns:1fr 1fr;gap:7%}
+.roleColumns{display:grid;grid-template-columns:1fr 1fr;gap:7%;margin-top:44px}
+.skillStrip{margin:0}
+.skillStrip ul{display:flex;flex-wrap:wrap;gap:10px;padding:0;list-style:none}
+.skillStrip li{border-radius:28px;padding:10px 20px;background:#ffffff10;color:#ffceb9;font-size:16px}
+.roleBody .originNote{margin-top:36px;font-size:14px;color:#b5b2b1}
+.roleBody .roleTiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.roleBody .roleTile b{font-size:clamp(22px,1.7vw,32px)}
+@media(max-width:960px){
+ .jobHeading{grid-template-columns:1fr auto;margin-bottom:15px;gap:10px}
+ .jobModes{grid-row:2;grid-column:1/-1;justify-content:center;gap:26px}
+ .jobSheet{min-height:clamp(390px,51svh,620px)}
+ .jobCopy{padding:100px 5% 28px}
+ .roleBody .roleTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .jobPage #v-board{margin-top:19px}
+ .jobPage #v-board .jobHeading h1{font-size:clamp(24px,7vw,34px)}
+ #contract{padding:0 11px;font-size:14px;gap:7px;min-height:38px}
+ .jobControls{gap:1px}.jobControls>button{width:35px}
+ .jobPage #v-board .jobCopy h2{font-size:clamp(26px,6.8vw,38px);margin:10px auto 12px}
+ .jobCopy{padding:90px 5% 21px}
+ .jobBrief,.jobCompany{font-size:15px}
+ .jobSheet{border-radius:18px}
+ .jobPage #jobArea .actions{padding-top:12px}
+ .roleOverview:has(.skillStrip),.roleColumns,.roleTiles,.roleBody .roleTiles{grid-template-columns:1fr;gap:26px}
+ .roleColumns{margin-top:26px}
+ .roleHero{padding:180px 6% 36px;min-height:54svh}
+ .jobPage #v-board .roleIdentity h1{font-size:clamp(32px,8.5vw,50px)}
+ .roleBody{width:88%}
+ .jobFloat{width:42px;height:42px}
+ .skillStrip li{font-size:14px;padding:8px 13px}
+ .menu #shortBtn{padding:0 9px;white-space:nowrap;min-height:39px}
+}
+@media(max-width:380px){.menu #shortBtn svg{display:none}.jobControls>button:disabled{display:none}.jobHeading{gap:4px}.jobPage #jobArea .mid .it{font-size:15px}}
+.jobPage .drawer{color:#2b2523}
 .top .menu .glassList a{font-size:21px}
-@media(max-width:515px){.top .menu #shortBtn{position:static}.top .menu .fold{min-width:43px}.jobPage #v-board .boardTop{gap:12px}.jobPage #v-board h1{font-size:34px}}
+@media(max-width:515px){.top .menu #shortBtn{position:static}.top .menu .fold{min-width:43px}.jobPage #v-board .boardTop{gap:12px}}
 @media(max-width:370px){.top:has(.flyNav) .logo{font-size:28px}.top .menu #shortBtn{padding:0 6px}}
 
 /* Direct navigation */
@@ -278,8 +322,9 @@ button:disabled{opacity:.46;cursor:default}
 }
 .jobMatch i{width:19px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#8cf3bf var(--coverage),#52605c 0);mask:radial-gradient(circle,transparent 44%,black 48%)}
 .roleTile:has(.jobMatch){padding-top:70px}
-.roleInfo .coverageInfo{font-size:15px;margin:-6px 0 18px;color:#d4d9d6}
-.jobTags .covered{color:#a3f4cb;border-color:#54876d;background:#193c2b}
+.skillStrip .jobMatch{position:static;margin:0 8px 6px 0;vertical-align:middle}
+.skillStrip .coverageInfo{font-size:15px;margin:-6px 0 18px;color:#d4d9d6}
+.skillStrip .covered{color:#a3f4cb;border-color:#54876d;background:#193c2b}
 
 /* Employee and employer navigation */
 #viewSwitch{justify-self:end;display:flex;padding:4px;background:#ece3db;border-radius:28px;gap:2px}
