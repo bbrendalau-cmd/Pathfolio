@@ -41,8 +41,12 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <a href="#jobs" id="findNav" data-v="jobs">Find jobs</a>
     <a id="makeNav" href="#create" data-v="create">Create your card</a>
     <a id="accountNav" href="#login" data-v="login">Log in</a>
+   <button id="shortBtn" aria-label="Open shortlist"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21C-7 9 5-2 12 6c7-8 19 3 0 15Z"/></svg><span class="shortLabel">Shortlist</span> <span id="shortN">0</span></button>
    </div>
-   <button id="shortBtn"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21C-7 9 5-2 12 6c7-8 19 3 0 15Z"/></svg>Shortlist <span id="shortN">0</span></button>
+   <div id="viewSwitch" role="group" aria-label="Choose view">
+    <button data-view="seeker" aria-pressed="true">Employee</button>
+    <button data-view="employer" aria-pressed="false">Employer</button>
+   </div>
   </nav>
 </header>
 
@@ -510,7 +514,7 @@ function buildDeck(){deck=review?review.people.filter(p=>review.mode==='all'||p.
 function renderDeck(){
  const el=$('#deck');
  if(review&&!deck.length){
-  el.innerHTML='<div class="empty"><div><h2>'+(review.people.length?'No matching applicants.':'No applications yet.')+'</h2><p>'+(review.people.length?'Choose another review status.':'New applications will appear here.')+'</p><a class="tbtn" href="#hiring">← My openings</a></div></div>';
+  el.innerHTML='<div class="empty"><div><h2>'+(review.people.length?'No matching applicants.':'No applications yet.')+'</h2><p>'+(review.people.length?'Choose another review status.':'New applications will appear here.')+'</p><a class="tbtn" href="#hiring">← '+(review.preview?'Employer preview':'My openings')+'</a></div></div>';
   $('#actions').style.visibility='hidden';renderProjects(null);return
  }
  if(idx>=deck.length){el.innerHTML=`<div class="empty"><div><h2>${review?'No more applicants here.':"That’s everyone."}</h2><p class="tag" style="margin:0 auto 22px">You’ve shortlisted ${short.length} ${short.length===1?'person':'people'}.</p><button class="tbtn" id="again">Start over</button><button class="tbtn" id="openShort2">Open shortlist</button></div></div>`;
@@ -1066,6 +1070,20 @@ async function publish(){
 // Accounts, job discovery and the employer inbox
 const board=$('#v-board');
 let account=null,online=false,review=null,roleChoice='seeker',joining=false;
+let activeView='seeker';
+const previewJobs=[
+ {id:'demo-software',title:'Software Engineering Intern',skills:'Python, SQL, JavaScript',description:'Debug software, analyse data and work with a team to test new features.',ids:['s2','s6','s5']},
+ {id:'demo-design',title:'Product Designer',skills:'Illustration, Creative, Public speaking',description:'Present design ideas to clients and refine layouts using feedback from user research.',ids:['s1','s3']},
+ {id:'demo-coach',title:'Sports Coach',skills:'Coaching, Football, Running',description:'Lead training sessions, teach students and coordinate events with the team.',ids:['s4','s3']}
+];
+const previewDecisions=new Map();
+const previewSaves={};
+function previewApplicants(job){
+ return job.ids.map(id=>{
+  const sample=SEED.find(p=>p.id===id);
+  return {...sample,persona:Persona.local(sample.personaIn),decision:previewDecisions.get(job.id+'/'+id)||'new'}
+ })
+}
 let workMode='browse',jobs=[],statusMap={},applied=[],query='',contract='',lastJob=null,selectedJob=null,jobBusy=false,routeId=0;
 const linkedRoles=[
  ['4497972210','chat','Internship','AI Solutions & Knowledge Management Intern (EWTD)','Skills & Workforce Development Agency (SWDA)','Chatbots, Knowledge management, AI evaluation',
@@ -1147,10 +1165,10 @@ async function api(action,body={}){
 }
 function rolePage(){
  if(account){
- board.innerHTML=`<div class="authPage"><div><span class="eb">Signed in · ${account.role==='seeker'?'Job seeker':'Employer'}</span><h1>${esc(account.name)}</h1><p>${esc(account.email)}</p></div><div class="accountLinks">${account.role==='employer'?'<a href="#hiring">Manage jobs and applicants ↗</a>':'<a href="#jobs">Find jobs ↗</a><a href="#create">Edit my profile ↗</a>'}<button data-do="logout">Log out</button></div></div>`;return
+ board.innerHTML=`<div class="authPage"><div><span class="eb">Signed in · ${account.role==='seeker'?'Employee':'Employer'}</span><h1>${esc(account.name)}</h1><p>${esc(account.email)}</p></div><div class="accountLinks">${account.role==='employer'?'<a href="#hiring">Manage jobs and applicants ↗</a>':'<a href="#jobs">Find jobs ↗</a><a href="#create">Edit my profile ↗</a>'}<button data-do="logout">Log out</button></div></div>`;return
  }
  board.innerHTML=`<div class="authPage"><div class="authIntro"><span class="eb">Pathfolio / Account</span><h1>${joining?'Join Pathfolio.':'Welcome back.'}</h1><p id="roleIntro"></p><img src="img/brenda-studio.png" alt=""></div>
- <form id="accountForm"><h2>${joining?'Create an account':'Log in'}</h2><fieldset><legend>I’m here as a</legend><div class="switch"><button type="button" data-role="seeker">Job seeker</button><button type="button" data-role="employer">Employer</button></div></fieldset>
+ <form id="accountForm"><h2>${joining?'Create an account':'Log in'}</h2><fieldset><legend>Account type</legend><div class="switch"><button type="button" data-role="seeker">Employee</button><button type="button" data-role="employer">Employer</button></div></fieldset>
  ${joining?'<label>Name or organisation<input name="name" autocomplete="name" maxlength="100" required></label>':''}
  <label>Email<input name="email" type="email" required autocomplete="email"></label>
  <label>Password<input name="password" type="password" required minlength="10" maxlength="200" autocomplete="${joining?'new-password':'current-password'}" placeholder="At least 10 characters"></label>
@@ -1159,7 +1177,7 @@ function rolePage(){
  chooseRole(roleChoice);
 }
 function chooseRole(role){
- roleChoice=role;board.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(role===b.dataset.role)));
+ setView(role);menuAccount('login');board.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(role===b.dataset.role)));
  $('#roleIntro').textContent=role==='seeker'?'Build your portfolio, save roles and apply with your projects.':'Post an opening and explore the school journeys and projects of each applicant.'
 }
 function jobComparison(){
@@ -1179,8 +1197,9 @@ function jobBadge(job){
 }
 async function loadJobs(id){
  const result=online?await api('jobs'):{jobs:[],states:[],applied:[]};if(id!==routeId)return;
- jobs=[...result.jobs,...linkedRoles,...(result.archived||[])];if(!jobSearchById(selectedJob))selectedJob=null;statusMap=account?Object.fromEntries(result.states.map(v=>[v.job,v.state])):store.get('guestJobs',{});applied=result.applied;
+ jobs=[...result.jobs,...linkedRoles,...(result.archived||[])];if(!jobSearchById(selectedJob))selectedJob=null;statusMap=account?.role==='employer'?previewSaves:account?Object.fromEntries(result.states.map(v=>[v.job,v.state])):store.get('guestJobs',{});applied=result.applied;
  board.innerHTML=`<div class="boardTop"><div><h1>Find jobs<span>.</span></h1></div><div class="switch"><button data-mode="browse">Explore</button><button data-mode="saved">Saved</button><button data-mode="applied">Applied</button></div></div>
+ ${account?.role==='employer'?'<p class="viewNote">Employee preview · Saves last until you reload. Use an employee account to build a portfolio or apply.</p>':''}
  <div class="jobTools"><input id="query" type="search" aria-label="Search jobs" placeholder="Search job titles, companies or skills" value="${esc(query)}"><div class="typeBox"><button id="contract" title="Employment type" class="fold" aria-controls="typeLinks" aria-expanded="false"><i></i><span>${contract||'All types'}</span></button><div id="typeLinks" class="glassList" hidden><small>Employment type</small>${jobChoices()}</div></div><button class="linkBtn" data-do="undoJob">Undo swipe</button></div>
  <div id="jobArea"></div>`;
  const comparison=jobComparison();
@@ -1252,7 +1271,7 @@ async function remember(id,state){
 async function swipeJob(save){
  if(jobBusy||selectedJob||workMode!=='browse')return;
  const j=jobList()[0];if(!j||!$('#jobArea'))return;
- if(account?.role==='employer')return toast('Use a job seeker account to save positions.');
+
  const sheet=$('.jobSheet');jobBusy=true;
  try{
   await remember(j.id,save?'saved':'passed');lastJob=j.id;
@@ -1265,10 +1284,21 @@ addEventListener('keydown',e=>{if(!$('#drawer').hidden||$('.fold[aria-expanded=t
  if(e.key==='Escape'&&selectedJob){selectedJob=null;renderJobs()}
 });
 async function hiring(id){
- if(account?.role!=='employer'){roleChoice='employer';return rolePage()}
- const data=await api('mine');if(id!==routeId)return;
- board.innerHTML=`<div class="boardTop"><div><span class="eb">Employer / ${esc(account.name)}</span><h1>My openings</h1></div><button class="solid" data-do="post">+ Post a job</button></div>
- ${data.jobs.length?data.jobs.map(j=>`<div class="listing"><div><small>${j.active?'Open':'Closed'} · ${esc(j.company)}</small><b>${esc(j.title)}</b><span>${j.total} ${j.total===1?'applicant':'applicants'} · ${j.liked} shortlisted</span></div><div><button class="linkBtn" data-toggle="${j.id}" data-active="${j.active}">${j.active?'Close':'Reopen'}</button><button class="solid" data-review="${j.id}">Review applicants →</button></div></div>`).join(''):'<div class="emptyJobs"><h2>Post your first opening</h2><p>Applications will appear here, grouped by job.</p></div>'}`
+ const preview=account?.role!=='employer';
+ const openings=preview?previewJobs.map(job=>{
+  const people=previewApplicants(job);
+  return {...job,total:people.length,liked:people.filter(p=>p.decision==='liked').length}
+ }):(await api('mine')).jobs;
+ if(id!==routeId)return;
+ const heading=preview?'Employer preview':'My openings';
+ const action=preview?(account?'Manage account':'Log in to post a job'):'+ Post a job';
+ board.innerHTML=`<div class="boardTop"><div><h1>${heading}</h1></div>
+ <button class="solid" data-do="${preview?'employerLogin':'post'}">${action}</button></div>
+ ${preview?`<p class="viewNote">Explore fictional applicants and try shortlisting. Preview decisions reset on reload. ${account?'Use an employer account to manage real openings.':''}</p>`:`<p class="viewNote">${esc(account.name)}</p>`}
+ ${openings.length?openings.map(j=>`<div class="listing"><div><small>${preview?'Example opening':(j.active?'Open':'Closed')+' · '+esc(j.company)}</small>
+ <b>${esc(j.title)}</b><span>${j.total} ${j.total===1?'applicant':'applicants'} · ${j.liked} shortlisted</span></div>
+ <div>${preview?'':`<button class="linkBtn" data-toggle="${j.id}" data-active="${j.active}">${j.active?'Close':'Reopen'}</button>`}
+ <button class="solid" data-review="${j.id}">Review applicants →</button></div></div>`).join(''):'<div class="emptyJobs"><h2>Post your first opening</h2><p>Applications will appear here, grouped by job.</p></div>'}`
 }
 function postForm(){
  board.innerHTML=`<form id="jobForm"><span class="eb">Employer / New opening</span><h2>Post a job</h2><div class="two"><label>Job title<input name="title" maxlength="100" required></label><label>Company<input name="company" value="${esc(account.name)}" maxlength="100" required></label>
@@ -1279,12 +1309,14 @@ function postForm(){
  <p class="error" role="alert"></p><div class="jobFoot"><button class="linkBtn" type="button" data-do="cancel">Cancel</button><button class="solid">Post on Pathfolio →</button></div></form>`
 }
 async function loadReview(id,version){
- if(account?.role!=='employer'){roleChoice='employer';location.hash='login';return}
- const data=await api('review',{id});if(version!==routeId)return;
+ const demo=previewJobs.find(job=>job.id===id);
+ if(!demo&&account?.role!=='employer'){location.hash='hiring';return}
+ const data=demo?{job:demo,people:previewApplicants(demo),preview:true}:await api('review',{id});
+ if(version!==routeId)return;
  const people=data.people.map(p=>({...p,persona:matchSkills(p.persona,data.job)}));
  review={...data,mode:'all',people};
  $('#v-discover').hidden=false;$('#filters').parentNode.hidden=true;
- $('#reviewBar').hidden=false;$('#reviewBar').innerHTML=`<a href="#hiring">← My openings</a><div class="reviewTitle"><b>${esc(data.job.title)}</b>
+ $('#reviewBar').hidden=false;$('#reviewBar').innerHTML=`<a href="#hiring">← ${demo?'Employer preview':'My openings'}</a><div class="reviewTitle"><b>${esc(data.job.title)}</b>
  <div class="matchKey">${Persona.matchLabel("direct")}${Persona.matchLabel("transfer")}</div></div><select aria-label="Review status"><option value="all">All applicants (${data.people.length})</option><option value="new">New</option><option value="liked">Shortlisted</option><option value="passed">Passed</option></select>`;
  $('#reviewBar select').onchange=e=>{review.mode=e.target.value;reviewDeck()};
  reviewDeck();
@@ -1295,14 +1327,30 @@ function reviewDeck(){
 async function decide(p,state){
  if(!review)return;
  const r=review;
- try{await api('decide',{id:r.job.id,person:p.id,state});if(review===r){p.decision=state;short=r.people.filter(v=>v.decision==='liked').map(v=>v.id);updShort()}}
+ try{
+  if(r.preview)previewDecisions.set(r.job.id+'/'+p.id,state);
+  else await api('decide',{id:r.job.id,person:p.id,state});
+  if(review===r){p.decision=state;short=r.people.filter(v=>v.decision==='liked').map(v=>v.id);updShort()}}
  catch(err){toast(err.message);if(r===review)reviewDeck()}
 }
-function menuAccount(){
- const employer=account?.role==='employer';
+function setView(role){
+ activeView=role;roleChoice=role;
+ if(!account)store.set('preferredView',role);
+ $$('#viewSwitch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===role)))
+}
+$('#viewSwitch').onclick=e=>{
+ const button=e.target.closest('[data-view]');if(!button||flying||jobBusy)return;
+ const role=button.dataset.view;
+ if(role===activeView&&location.hash&&!location.hash.startsWith('#discover'))return;
+ setView(role);
+ navTo(role==='employer'?'hiring':'jobs')
+};
+function menuAccount(page){
+ const employer=activeView==='employer';
+ $('#shortBtn').hidden=!['discover','review'].includes(page);
  $('#accountNav').textContent=account?'Account':'Log in';
  $('#findNav').textContent=employer?'My openings':'Find jobs';$('#findNav').href=employer?'#hiring':'#jobs';$('#findNav').dataset.v=employer?'hiring':'jobs';
- $('#makeNav').hidden=employer
+ $('#makeNav').hidden=employer||account?.role==='employer'
 }
 function navTo(hash){if(location.hash==='#'+hash)route();else location.hash=hash}
 board.onsubmit=async e=>{
@@ -1326,15 +1374,16 @@ board.onclick=async e=>{
   if(d.review)return navTo('review/'+d.review);
   if(d.toggle){await api('toggle',{id:d.toggle,active:d.active!=='true'});return navTo('hiring')}
   switch(d.do){
-   case 'logout': await api('logout');history.replaceState(null,'','#login');location.reload();break;
+   case 'logout': await api('logout');scope='';store.set('preferredView',activeView);history.replaceState(null,'','#login');location.reload();break;
    case 'switchForm': joining=!joining;rolePage();break;
+   case 'employerLogin':roleChoice='employer';joining=false;navTo('login');break;
    case 'post':postForm();break;
    case 'cancel':navTo('hiring');break;
    case 'backJobs':selectedJob=null;renderJobs();scrollTo(0,0);break;
    case 'saveJob':return swipeJob(true);
    case 'passJob':return swipeJob(false);
    case 'saveToggle':
-    if(account?.role==='employer')return toast('Use a job seeker account to save positions.');
+
     await remember(selectedJob,statusMap[selectedJob]==='saved'?'new':'saved');renderJobs();break;
    case 'undoJob':
     if(lastJob){await remember(lastJob,'new');lastJob=null;selectedJob=null;workMode='browse';renderJobs()}break;
@@ -1342,6 +1391,7 @@ board.onclick=async e=>{
     if(workMode==='browse')for(const j of jobs)if(statusMap[j.id]==='passed')await remember(j.id,'new');
     selectedJob=null;query='';contract='';workMode='browse';navTo('jobs');break;
    case 'apply':{
+    if(account?.role==='employer')return toast('Sign in with an employee account to apply.');
     if(!account){sessionStorage.setItem('pendingListing',selectedJob);roleChoice='seeker';joining=false;location.hash='login';return}
     const {profile}=await api('profile');
     if(!profile){await remember(selectedJob,'saved');toast('Job saved. Publish your profile before applying.');location.hash='create';return}
@@ -1361,9 +1411,11 @@ async function route(){
  $('#reviewBar').hidden=true;$('#filters').parentNode.hidden=false;
  const [key,id]=location.hash.slice(1).split('/');
  let v=['discover','create','jobs','login','hiring','review'].includes(key)?key:'discover';
- if(account?.role==='employer'&&['create','jobs'].includes(v))v='hiring';
+ if(account?.role==='employer'&&v==='create')v='hiring';
+ if(['hiring','review'].includes(v))setView('employer');
+ if(['jobs','create'].includes(v))setView('seeker');
  $('#v-discover').hidden=v!=='discover';$('#v-create').hidden=v!=='create';board.hidden=['discover','create','review'].includes(v);
- document.body.classList.toggle('jobPage',v==='jobs');board.innerHTML='';menuAccount();
+ document.body.classList.toggle('jobPage',v==='jobs');board.innerHTML='';menuAccount(v);
  $$('.menu a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0);
  try{
@@ -1376,6 +1428,7 @@ async function route(){
 }
 async function start(){
  if(location.protocol!=='file:')try{account=(await api('session')).user;online=true}catch{}
+ setView(account?.role||(store.get('preferredView','seeker')==='employer'?'employer':'seeker'));
  if(account){scope='u-'+account.id+'-';mine=[];short=store.get('pf-short',[]);heroD=null;
   if(account.role==='seeker'){
    try{const {profile}=await api('profile');if(profile)mine=[profile]}catch(e){toast(e.message)}

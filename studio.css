@@ -280,3 +280,32 @@ button:disabled{opacity:.46;cursor:default}
 .roleTile:has(.jobMatch){padding-top:70px}
 .roleInfo .coverageInfo{font-size:15px;margin:-6px 0 18px;color:#d4d9d6}
 .jobTags .covered{color:#a3f4cb;border-color:#54876d;background:#193c2b}
+
+/* Employee and employer navigation */
+#viewSwitch{justify-self:end;display:flex;padding:4px;background:#ece3db;border-radius:28px;gap:2px}
+#viewSwitch button{min-height:36px;padding:0 14px;font-size:14px;font-weight:500;border:0;color:#52443e;transition:background .2s,color .2s}
+#viewSwitch button[aria-pressed=true]{background:#302825;color:white}
+.jobPage #viewSwitch{background:#39393a}
+.jobPage #viewSwitch button{color:white}
+.jobPage #viewSwitch button:hover{background:#545456}
+.jobPage #viewSwitch button[aria-pressed=true]{background:#faf6f1;color:#302825}
+.viewNote{font-size:16px;color:var(--soft);margin:0 0 22px;line-height:1.5}
+.listing>div:last-child{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.listing .solid{margin-left:0}
+@media(max-width:1220px){
+ .top:has(#pageLinks){grid-template-columns:1fr auto;gap:10px}
+ #viewSwitch{grid-column:2;grid-row:1}
+ #pageLinks{grid-column:1/-1;grid-row:2;gap:4px}
+}
+@media(max-width:660px){
+ #viewSwitch button{padding:0 10px;min-height:32px;font-size:13px}
+ .top .menu #shortBtn{padding:0 8px;gap:4px}
+ #shortBtn .shortLabel{display:none}
+ #pageLinks{justify-content:space-between;gap:0;flex-wrap:wrap}
+ #pageLinks a{padding-inline:1vw}
+}
+@media(max-width:390px){
+ .top:has(#pageLinks) .logo{font-size:29px}
+ #viewSwitch button{padding:0 7px;font-size:12px}
+ .top .menu #shortBtn{padding:0 5px}
+}
