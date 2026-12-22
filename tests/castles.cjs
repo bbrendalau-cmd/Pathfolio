@@ -83,3 +83,19 @@ console.log('Castle placement, legacy drafts, awards, projects and bridge routes
 assert.doesNotMatch(html,/Edit Brenda.s profile|useBrenda/);
 const auto=stagesOf({edu:[],exp:[{role:'Developer',castle:'work'}],projects:[{title:'Map',autoPath:true}]});
 assert.deepEqual(auto[0].projects,[0]);
+
+// A saved copy of the featured card supersedes the gallery copy.
+const gallery=new Function('BRENDA','store',[
+ section('const SEED=', 'const nowLine='),
+ 'return {all,DANIEL,setMine:items=>{mine=items}}'
+].join('\n'))(BRENDA,{get:()=>[]});
+const featured=gallery.DANIEL;
+assert.equal(gallery.all().length,8);
+assert.equal(gallery.all()[0].hero.src,'img/daniel-navy.webp');
+for(const asset of [featured.hero.src,...featured.projects.map(p=>p.img)]){
+ assert.ok(fs.existsSync(path.join(__dirname,'..',asset)),asset);
+}
+gallery.setMine([{...featured,id:'me-1'}]);
+assert.equal(gallery.all().length,8);
+assert.equal(gallery.all()[0].id,'me-1');
+assert.equal(gallery.all()[1].id,'brenda');
