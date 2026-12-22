@@ -95,3 +95,28 @@ for(const a of cells.keys())for(const b of cells.keys()){
  assert.equal(last,b)
 }
 console.log('Castle placement, legacy drafts, awards, projects and bridge routes passed.');
+
+// A saved copy of the featured card supersedes the gallery copy.
+const gallery=new Function('BRENDA','store',[
+ section('const SEED=', 'const nowLine='),
+ 'return {all,DANIEL,setMine:items=>{mine=items}}'
+].join('\n'))(BRENDA,{get:()=>[]});
+const featured=gallery.DANIEL;
+assert.equal(gallery.all().length,8);
+assert.equal(gallery.all()[0].hero.src,'img/daniel-navy.webp');
+for(const asset of [featured.hero.src,...featured.projects.map(p=>p.img)]){
+ assert.ok(fs.existsSync(path.join(__dirname,'..',asset)),asset);
+}
+gallery.setMine([{...featured,id:'me-1'}]);
+assert.equal(gallery.all().length,8);
+assert.equal(gallery.all()[0].id,'me-1');
+assert.equal(gallery.all()[1].id,'brenda');
+
+for(const person of gallery.all()){
+ const rows=highlightRows(stagesOf(person),person);
+ assert.match(rows,/class="jHighlight"/,person.name);
+ assert.doesNotMatch(rows,/My decision|undefined/);
+}
+assert.match(highlightRows(stagesOf(featured),featured),/HR report automation/);
+assert.match(highlightRows(stagesOf(featured),featured),/Standard Chartered Bank/);
+assert.equal(storyHTML({decision:'legacy'}),'');

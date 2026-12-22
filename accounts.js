@@ -25,10 +25,10 @@ function asset(v){
 }
 function cleanProfile(p,uid){
  const fields=(a,ks)=>Object.fromEntries(ks.split(' ').map(k=>[k,str(a?.[k],800)]));
- const edu=arr(p.edu,14).map(a=>({...fields(a,'school course decision outcome lesson'),cid:str(a.cid,64),type:['primary','secondary','poly','jc','ite','uni'].includes(a.type)?a.type:'uni',from:year(a.from),to:year(a.to),awards:arr(a.awards).map(v=>str(v,400))}));
+ const edu=arr(p.edu,14).map(a=>({...fields(a,'school course outcome lesson'),cid:str(a.cid,64),type:['primary','secondary','poly','jc','ite','uni'].includes(a.type)?a.type:'uni',from:year(a.from),to:year(a.to),awards:arr(a.awards).map(v=>str(v,400))}));
  const targets=new Set(['cover','work',...edu.filter(e=>e.cid).flatMap(e=>['school:'+e.cid,'side:'+e.cid])]);
  const placement=v=>targets.has(v)?v:'cover';
- const roles=arr(p.exp).map(a=>({...fields(a,'role org desc decision outcome lesson'),castle:a.castle?placement(a.castle):undefined,from:year(a.from),to:year(a.to)}));
+ const roles=arr(p.exp).map(a=>({...fields(a,'role org desc outcome lesson'),castle:a.castle?placement(a.castle):undefined,from:year(a.from),to:year(a.to)}));
  const hero=p.hero||{};
  let h={kind:'clay',style:'short'};
  if(hero.kind==='img'&&asset(hero.src))h={kind:'img',src:hero.src,ai:!!hero.ai};
