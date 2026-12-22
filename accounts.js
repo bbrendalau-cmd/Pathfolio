@@ -39,7 +39,7 @@ function cleanProfile(p,uid){
  awards:Array.isArray(p.awards)?arr(p.awards).map(v=>str(v,400)):undefined,
  edu,awardCastles:Array.isArray(p.awardCastles)?arr(p.awardCastles).map(placement):undefined,
  persona:{items:arr(p.persona?.items,12).filter(a=>a.t==='say'||/^[a-z]{1,15}$/.test(a.icon)&&!Object.hasOwn(Object.prototype,a.icon)).map(a=>fields(a,'t icon label note lang text')),notes:arr(p.persona?.notes,10).map(a=>fields(a,'k v'))},
- projects:arr(p.projects).map(a=>({...fields(a,'title badge where summary cap'),img:asset(a.img),gallery:arr(a.gallery).map(g=>({src:asset(g.src),cap:str(g.cap,600)})),tags:arr(a.tags).map(t=>str(t)),body:arr(a.body).map(t=>str(t,3000)),meta:arr(a.meta).map(m=>[str(m[0]),str(m[1],500)])}))};
+ projects:arr(p.projects).map(a=>({...fields(a,'title badge where summary cap'),img:asset(a.img),autoPath:!!a.autoPath,gallery:arr(a.gallery).map(g=>({src:asset(g.src),cap:str(g.cap,600)})),tags:arr(a.tags).map(t=>str(t)),body:arr(a.body).map(t=>str(t,3000)),meta:arr(a.meta).map(m=>[str(m[0]),str(m[1],500)])}))};
 }
 const jobData=j=>({id:j.id,active:!!j.active,...JSON.parse(j.info)});
 module.exports=async function(req,res){

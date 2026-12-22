@@ -21,7 +21,7 @@ http.createServer(async(req,res)=>{
   }catch(e){console.error('Request rejected',e.code||e.name);if(!res.headersSent)res.status(400).json({error:'Could not process that request.'})}return
  }
  const file=name==='/'?'index.html':name.slice(1);
- if(!/^(index\.html|design\.css|studio\.css|journey\.css|import\/(?:reader|profile|dialog|lib\/(?:fflate|pdf(?:\.worker)?\.min))\.mjs|(?:profile-link|avatar3d|avatar-prompt|persona-prompt|persona|portfolio-template|castle)\.js|(?:fonts|mp|img)\/[A-Za-z0-9_./-]+)$/.test(file)||file.includes('..')||!types[path.extname(file)])return res.status(404).end();
+ if(!/^(index\.html|design\.css|studio\.css|journey\.css|import\/(?:reader|profile|dialog|art|linkedin|lib\/(?:fflate|pdf(?:\.worker)?\.min))\.mjs|(?:profile-link|avatar3d|avatar-prompt|persona-prompt|persona|portfolio-template|castle)\.js|(?:fonts|mp|img)\/[A-Za-z0-9_./-]+)$/.test(file)||file.includes('..')||!types[path.extname(file)])return res.status(404).end();
  const stream=fs.createReadStream(path.join(__dirname,file));stream.on('error',()=>res.status(404).end());
  res.setHeader('Content-Type',types[path.extname(file)]);stream.pipe(res)
 }).listen(port,host,()=>{

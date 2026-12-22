@@ -80,3 +80,6 @@ for(const a of cells.keys())for(const b of cells.keys()){
  assert.equal(last,b)
 }
 console.log('Castle placement, legacy drafts, awards, projects and bridge routes passed.');
+assert.doesNotMatch(html,/Edit Brenda.s profile|useBrenda/);
+const auto=stagesOf({edu:[],exp:[{role:'Developer',castle:'work'}],projects:[{title:'Map',autoPath:true}]});
+assert.deepEqual(auto[0].projects,[0]);

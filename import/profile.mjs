@@ -61,7 +61,8 @@ function timeline(lines, education, linkedIn) {
   return groups.map(lines => {
     const range = dates(lines.join(' '));
     const parts = lines.map(stripDates).filter(Boolean);
-    const first = splitTitle(parts.shift() || '');
+    const heading = parts.shift() || '';
+    const first = heading.includes('|') ? heading.split(/\s*\|\s*/) : splitTitle(heading);
     if (education) {
       const all = first.concat(parts);
       const school = all.splice(Math.max(0, all.findIndex(s => schoolPattern.test(s))), 1)[0];
@@ -166,16 +167,23 @@ export function suggestions(draft, data) {
 
 export function merge(draft, selected) {
   const result = structuredClone(draft);
+  const newRoles = [];
   for (const {id,value,limit} of selected) {
     if (identity[id]) {
       if (id==='edu') result.edu = result.edu.filter(e => e.school || e.course || e.from || e.to ||
         [...result.roles,...result.awards].some(r => r.castle?.endsWith(':'+e.cid)));
       if (id==='roles') result.roles = result.roles.filter(r => r.role || r.org || r.desc || r.from || r.to || r.castle!=='cover');
       if (result[id].length >= limit) throw Error('Too many entries. Select fewer rows for ' + labels[id] + '.');
-      result[id].push(id==='edu' ? {...value,cid:crypto.randomUUID()} : value);
+      const item=id==='edu' ? {...value,cid:crypto.randomUUID()} : {...value};
+      result[id].push(item);
+      if(id==='roles') newRoles.push(item);
     } else if (Array.isArray(value)) {
       result[id] = [draft[id].trim(),...value].filter(Boolean).join(id==='skills' ? '\n' : ', ');
     } else result[id] = value;
+  }
+  for (const r of newRoles) {
+    const schools=result.edu.filter(e=>e.school && +e.from && +e.to && +r.from>=+e.from && +r.to && +r.to<=+e.to);
+    if (schools.length===1) r.castle='school:'+schools[0].cid;
   }
   if (selected.some(row => row.id==='edu')) result.edu.sort((a,b) => Number(a.from||0)-Number(b.from||0));
   return result;

@@ -69,3 +69,23 @@ await assert.rejects(readFile(new File([' '],'x.txt')),/readable/);
 await assert.rejects(readFile(new File(['x'.repeat(80001)],'x.txt')),/80,000/);
 await assert.rejects(readFile({size:6*1024*1024}),/5 MB/);
 console.log('Profile extraction, draft merging, LinkedIn URLs and file validation passed.');
+
+const {linkedinText}=await import('../import/linkedin.mjs');
+const copy=linkedinText([
+  'Sam Tan','Add section','About','Creative engineer','TECHNICAL STACK',
+  '• Automation: Python, SQL','SELECTED WORK','• Developed a reporting dashboard using SQL',
+  'Activity','Ignore this post','Experience','Example Ltd','Full-time · 4 yrs','Singapore',
+  'Engineer, Data','Sep 2023 - Present · 3 yrs','Intern','Jan 2021 - Dec 2022',
+  'Education','City University','Computer Science','2019 – 2022','Profile language','Ignore suggestions'
+].join('\n'));
+assert.doesNotMatch(copy,/Ignore/);
+const imported=parse(copy);
+assert.equal(imported.roles[0].role,'Engineer, Data');
+assert.equal(imported.roles[1].org,'Example Ltd');
+assert.equal(imported.projects.length,1);
+assert.equal(imported.skills,'Python\nSQL');
+const built=merge(draft,suggestions(draft,imported).filter(r=>r.checked));
+assert.equal(built.roles[0].castle,'work');
+assert.equal(built.roles[1].castle,'school:'+built.edu[0].cid);
+assert.equal(imported.roles[1].castle,'work');
+console.log('LinkedIn grouped roles and journey placement passed.');

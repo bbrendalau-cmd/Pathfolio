@@ -234,7 +234,7 @@ pre.code{background:var(--ink);color:#F6EEE9;border-radius:14px;padding:14px;fon
     <h1 style="margin-top:14px"><span>Show employers</span><em>the real you.</em></h1>
     <p>Choose what your avatar says about you, then add your school journey and projects.</p>
   </div></div>
-  <div class="switches"><button id="openImport">Import résumé or LinkedIn ↗</button><button id="fresh">New profile</button><button id="useBrenda">Edit Brenda’s profile</button><button onclick="document.getElementById('restoreFile').click()">Restore download</button><input id="restoreFile" type="file" accept=".html" hidden></div><div class="steps" id="steps"></div>
+  <div class="switches"><button id="openImport">Import résumé or LinkedIn ↗</button><button id="fresh">New profile</button><button onclick="document.getElementById('restoreFile').click()">Restore download</button><input id="restoreFile" type="file" accept=".html" hidden></div><div class="steps" id="steps"></div>
   <section class="pane" id="builder"></section>
  </div><aside class="prev" id="prev"></aside></div>
 
@@ -246,6 +246,8 @@ pre.code{background:var(--ink);color:#F6EEE9;border-radius:14px;padding:14px;fon
  <h2 id="importTitle" tabindex="-1">Import your profile</h2>
  <section id="importSource">
   <p>Your file stays in this browser. Choose what to save to your draft before you publish.</p>
+  <button id="pasteLinkedIn" class="importAction">Import copied LinkedIn profile</button>
+  <small>Copy the text of your LinkedIn profile first. For one-click import from LinkedIn, load the Send to Pathfolio extension from the linkedin-extension folder in Chrome.</small>
   <label for="resume">Résumé or LinkedIn profile PDF</label>
   <input type="file" id="resume" accept=".pdf,.docx,.txt">
   <small>PDF, DOCX or TXT · up to 5 MB · selectable text only</small>
@@ -261,9 +263,11 @@ pre.code{background:var(--ink);color:#F6EEE9;border-radius:14px;padding:14px;fon
   <p>Check the details before adding them. Existing entries stay in place. Contact details will be visible on your journey if selected.</p>
   <div id="importRows"></div>
   <label id="refreshNotes"><input type="checkbox" id="replaceNotes"> Regenerate avatar badges and notes, replacing current edits</label>
+  <label id="covers"><input type="checkbox" id="generateCovers" checked> Generate covers for new projects</label>
+  <small id="pathNote">Your journey uses the schools and jobs you select. Check their placement in Cover &amp; path.</small>
   <div id="starter">
    <img id="starterPreview" width="72" height="96" alt="Starter avatar preview">
-   <label for="starterStyle">Starter avatar</label>
+   <label for="starterStyle">Personalized avatar</label>
    <select id="starterStyle"><option value="short">Short hair</option><option value="curly">Curly hair</option><option value="long">Long hair</option><option value="bun">Bun</option><option value="buzz">Buzz cut</option><option value="hijab">Hijab</option><option value="">Skip avatar</option></select>
    <small>You can change this in Avatar.</small>
   </div>
@@ -637,6 +641,7 @@ function stagesOf(p){
   let match=st.find(s=>s.awards.some(a=>j.badge&&a.toLowerCase().includes(j.badge.toLowerCase())))||
    schools.find(s=>s.school&&j.where?.toLowerCase().includes(s.school.toLowerCase()));
   if(!match&&j.where?.startsWith('NUS'))match=schools.find(s=>s.type==='uni');
+  if(!match&&j.autoPath)match=st.includes(work)?work:st.at(-1);
   if(match)match.projects.push(i)
  });
  return st
@@ -834,7 +839,7 @@ function pathData(d){
 const asProfile=d=>({id:'preview',field:d.field,name:d.name.trim()||'Your Name',course:d.course.trim(),level:d.level.trim(),email:d.email.trim(),linkedin:linkedInProfile(d.linkedin),scene:'cafe',
  hero:heroD||{kind:"clay",style:"short"},persona:d.persona,
  ...pathData(d),
- projects:d.projects.filter(j=>String(j.title).trim()).map(j=>{const full=BRENDA.projects.find(x=>x.title===j.ref);return{...(full&&full.title===j.title?full:{}),title:j.title,badge:j.badge,where:j.where,summary:j.summary,img:j.img}})});
+ projects:d.projects.filter(j=>String(j.title).trim()).map(j=>{const full=BRENDA.projects.find(x=>x.title===j.ref);return{...(full&&full.title===j.title?full:{}),title:j.title,badge:j.badge,where:j.where,summary:j.summary,img:j.img,autoPath:!!j.autoPath}})});
 const promptBox=(id,title,text,extra='')=>`<div class="prompt"><header><b>${title}</b><span class="acts">${extra}<button class="cp" data-copy="${id}">Copy</button></span></header><textarea id="${id}" readonly aria-label="${esc(title)}">${esc(text)}</textarea></div>`;
 const opts=(path,list,cur)=>`<div class="opts">${list.map(([k,v])=>`<button data-set="${path}" data-v="${k}" aria-pressed="${cur===k}">${v}</button>`).join('')}</div>`;
 const nextBtn=()=>`<div class="nav2">${step>1?`<button class="act like" data-step="${step-1}"><span class="ar">←</span><b>Back</b></button>`:'<span></span>'}${step<STEPS.length?`<button class="act pass" data-step="${step+1}"><small>${STEPS[step]}</small><b>Next</b><span class="ar">→</span></button>`:''}</div>`;
@@ -868,7 +873,7 @@ $('#openImport').onclick=async()=>{
   openImport({draft,hero:heroD,apply:(result,avatar)=>{
    draft=result;saveDraft();
    if(avatar){heroD=avatar;saveHero().then(ok=>{if(!ok)toast('Avatar could not be saved on this device.')})}
-   step=1;renderBuilder();renderPrev();$('#steps').scrollIntoView({block:'start'});
+   step=draft.name?5:1;renderBuilder();renderPrev();$('#steps').scrollIntoView({block:'start'});
    toast('Draft updated. Review each step before publishing.');
   }});
  }catch{toast('Open Pathfolio on the local server to import your profile.')}
@@ -901,6 +906,7 @@ function renderBuilder(){
   <div class="ups" style="margin-top:22px"><label class="up" for="still"><span class="th"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><b>Already have an avatar?</b><small>Upload it · white background removed</small></span></label><input type="file" id="still" accept="image/*" hidden>
   <label class="up" for="ph1"><span class="th"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><b>Photo depth effect only</b><small>Keeps the original photo. No illustration or skill props.</small></span></label><input type="file" id="ph1" accept="image/*" hidden></div>
   ${is3d?`<div class="row"><span class="eb">Finish</span>${opts('finish',[['photo','Photo-real render'],['clay','Clay sculpture']],heroD.finish||'photo')}</div><div class="two"><div class="f"><label for="lk">Render smoothness</label><input id="lk" type="range" min="0" max="1" step=".05" value="${heroD.look??.7}" ${heroD.finish==='clay'?'disabled':''} style="accent-color:#2B2523"></div><div class="f"><label for="dp">Depth</label><input id="dp" type="range" min=".4" max="1.6" step=".05" value="${heroD.ds??1}" style="accent-color:#2B2523"></div></div>`:''}
+  <button class="add" id="monogram">Create a monogram avatar · local</button>
   ${heroD?'<button class="add" id="clearHero">Remove my avatar</button>':''}
   <details class="q"><summary>Have a short head-turn video of your avatar? Make it follow the cursor</summary>
    <label class="up" for="clip" style="max-width:420px;margin-top:14px"><span class="th"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v6l5-3z" fill="currentColor"/></svg></span><span><b>Upload the video</b><small>MP4, about 8 seconds, looking left then right</small></span></label><input type="file" id="clip" accept="video/*" hidden>
@@ -923,6 +929,7 @@ function renderBuilder(){
   <button class="add" data-add="awards">+ Add an award</button>
   <button class="add" id="previewPath">Preview castle journey ↗</button>`;
  if(step===4)h=`<span class="eb">Step 04</span><h2>Projects</h2><p class="sub">Choose a landscape cover for each project. A 3:2 image fits the gallery best.</p>
+  ${d.projects.some(j=>j.title.trim()&&!j.img)?'<button class="add" id="fillCovers">Generate missing project covers</button>':''}
   <div class="projectEditor">${d.projects.map((j,i)=>`<article class="lr projectEntry">
    <label class="coverUpload ${j.img?'filled':''}">
     <input type="file" id="pi${i}" data-pimg="${i}" accept="image/*" aria-label="Upload cover for project ${i+1}">
@@ -952,6 +959,27 @@ function renderBuilder(){
   readImg(e,img=>{project.img=thumb(img,1200);saveDraft();renderBuilder()})
  });
  if(heroD&&heroD.kind==='sprite')$$('[data-mk]').forEach(el=>sprStyle(el,heroD,heroD[el.dataset.mk]));
+ const artButton=$('#fillCovers');
+ if(artButton)artButton.onclick=async()=>{
+  try{
+   const {cover}=await import('./import/art.mjs');
+   if(d!==draft)return;
+   d.projects.forEach((j,i)=>{if(j.title.trim()&&!j.img){j.img=cover(j,i);j.autoPath=true}});
+   saveDraft();renderBuilder();toast('Covers added. Select a cover to replace it.');
+  }catch{toast('Could not create covers. Check the local server.')}
+ };
+ const mono=$('#monogram');
+ if(mono)mono.onclick=async()=>{
+  if(busy)return;
+  if(heroD&&!confirm('Replace the current avatar with a local illustration using your initials?'))return;
+  const previous=heroD;
+  try{
+   const {portrait}=await import('./import/art.mjs');
+   const src=await portrait('short',d.name);
+   if(d!==draft||heroD!==previous||busy)return;
+   heroD={kind:'img',src};heroDone(saveHero(),'Monogram avatar ready.');
+  }catch{toast('Could not create this avatar. Check the local server.')}
+ };
  const ch=$('#clearHero');if(ch)ch.onclick=()=>{heroD=null;saveHero();renderBuilder();renderPrev()};
  const g=$('#gen');if(g)g.onclick=generate;
  if(step===3)$('#previewPath').onclick=()=>openJourney(asProfile(draft));
@@ -1071,12 +1099,12 @@ $('#builder').addEventListener('input',e=>{
  saveDraft();
 });
 $('#steps').addEventListener('click',e=>{const t=e.target.closest('[data-step]');if(t){step=+t.dataset.step;renderBuilder();renderPrev()}});
-function resetEditor(isBrenda){
+function resetEditor(){
  if(busy)return;
  if((draft.name||draft.skills||heroD||draft.languages||draft.projects.length||draft.edu.some(e=>e.school))&&!confirm("Replace this draft? Saved profiles will stay in Discover."))return;
- draft=isBrenda?brendaDraft():emptyDraft();heroD=isBrenda?structuredClone(BRENDA.hero):null;step=isBrenda?3:1;photoAI=null;aiState='';saveDraft();saveHero();renderBuilder();renderPrev();
+ draft=emptyDraft();heroD=null;step=1;photoAI=null;aiState='';saveDraft();saveHero();renderBuilder();renderPrev();
 }
-$('#fresh').onclick=()=>resetEditor(false);$('#useBrenda').onclick=()=>resetEditor(true);
+$('#fresh').onclick=resetEditor;
 $('#restoreFile').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';
  if(!file||busy)return;
@@ -1093,7 +1121,7 @@ $('#restoreFile').onchange=async e=>{
   const d={...emptyDraft(),...clean(p,'name course level email field'),linkedin:linkedInProfile(p.linkedin),persona:Persona.clean(p.persona),
    awards:(p.awards||[]).map(str),awardCastles:(p.awardCastles||[]).map(str),roles:p.exp.map(a=>({...clean(a,'role org desc castle'),...dates(a)})),
    edu:p.edu.map(a=>({...clean(a,'school course type cid'),...dates(a),awards:a.awards.map(str).join('; ')})),
-   projects:p.projects.map(a=>({...clean(a,'title badge where summary'),ref:str(a.title),img:image(a.img)}))};
+   projects:p.projects.map(a=>({...clean(a,'title badge where summary'),ref:str(a.title),img:image(a.img),autoPath:!!a.autoPath}))};
   const h=p.hero;
   if(h?.kind!=='img'||!image(h.src))throw Error();
   if(!confirm('Restore '+d.name+' and the avatar from this download? This replaces the current draft. Published profiles are kept.'))return;

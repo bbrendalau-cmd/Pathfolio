@@ -40,6 +40,16 @@ Select the details to keep and choose **Add to draft**. Email and LinkedIn are u
 
 Import runs in the browser without an API key. Only the selected draft details and avatar are saved. The source file and pasted text are not uploaded. Publishing, applying, and using AI later share the relevant fields as described below.
 
+### One-click import in Chrome
+
+1. Start Pathfolio at http://127.0.0.1:4173. Open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select the repository's `linkedin-extension` folder. Pin **Send to Pathfolio**.
+2. Open your own English LinkedIn profile at www.linkedin.com/in/… and scroll to load the sections you want. Expand any shortened descriptions. Click the extension once. It opens a new local review tab. If you see an exclamation mark, hover over the extension for guidance.
+3. Review the suggested fields. LinkedIn groups some jobs by company, and layout changes or collapsed sections may cause missing or misclassified details. Check project titles derived from Selected Work. Save only the entries you want.
+
+The extension uses activeTab and scripting on click and requests local host access for the handoff. Only run it with a trusted Pathfolio server at the default address. It reads rendered text, keeps selected sections in memory, and fills the local review form. It does not request credentials, access cookies, or publish. For a setup-free alternative, copy your profile text and choose **Import copied LinkedIn profile** inside the import dialog.
+
+Avatar initials and geometric project covers are rendered locally. Existing cards can use **Create a monogram avatar** in Avatar and **Generate missing project covers** in Projects. Roles with dates entirely within one school's timeline go to that school. Other roles go to Work. Generated projects follow matching awards or schools, then Work or the last available stage.
+
 ## Create a profile
 
 1. Add skills, languages and personality traits. Generate creates editable notes. A local vocabulary handles previews and provides a fallback if the text model is unavailable. With AI enabled, Generate sends those fields to OpenAI. Check what the notes say about you before publishing.
