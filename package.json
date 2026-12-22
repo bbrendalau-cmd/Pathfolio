@@ -6,6 +6,6 @@
   "scripts": {
     "start": "node server.js",
     "build": "node build-export.js",
-    "test": "node tests/castles.cjs && node tests/props.cjs && node tests/skill-match.cjs && node tests/avatar.cjs && node tests/head-gestures.cjs && node tests/hiring.cjs && node tests/import.mjs"
+    "test": "node tests/castles.cjs && node tests/props.cjs && node tests/skill-match.cjs && node tests/avatar.cjs && node tests/hand-swipes.cjs && node tests/hiring.cjs && node tests/import.mjs"
   }
 }
