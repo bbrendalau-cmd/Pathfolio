@@ -61,7 +61,7 @@ P.propIcon=function(key){
 const KW=[[/\bhair|barber|salon|stylist/i,'scissors'],[/crochet|knit|yarn|sew|embroider|craft/i,'yarn'],[/creativ|imaginat|design think/i,'brain'],[/idea|innovat|invent/i,'bulb'],[/optimis|cheer|positive|happy/i,'smile'],[/energ|sunny|outgoing/i,'sun'],[/care|empath|kind|volunteer/i,'heart'],[/code|program|python|java|software|develop/i,'code'],[/data|analy|excel|sql|business analyst|chart/i,'chart'],[/\bai\b|machine learn|tech|computer/i,'laptop'],[/paint|draw|\bart\b|illustrat|design/i,'palette'],[/photo/i,'camera'],[/speak|present|pitch|host|debate|mc\b/i,'mic'],[/music|\bsing\b|piano|guitar|violin|band/i,'music'],[/read|book|literat/i,'book'],[/writ|journal|blog|poem/i,'pen'],[/cook|bak|chef|food/i,'whisk'],[/football|soccer|basketball|sport|badminton|netball/i,'ball'],[/gym|fitness|lift/i,'dumbbell'],[/garden|plant|grow/i,'plant'],[/game|gaming/i,'game'],[/fix|repair|mechan|build/i,'wrench'],[/\blab|science|chemis|biolog/i,'flask'],[/team|lead|collab/i,'people'],[/teach|tutor|coach|mentor/i,'teach'],[/video|film|edit/i,'film'],[/travel|global|culture/i,'globe']];
 const HELLO={chinese:['你好！','Chinese'],mandarin:['你好！','Mandarin'],indonesian:['Selamat datang!','Indonesian'],malay:['Selamat datang!','Malay'],hokkien:['Lí hó!','Hokkien'],cantonese:['你好！','Cantonese'],teochew:['Lṳ̄ hó!','Teochew'],tamil:['வணக்கம்!','Tamil'],hindi:['नमस्ते!','Hindi'],japanese:['こんにちは！','Japanese'],korean:['안녕하세요!','Korean'],french:['Bonjour !','French'],spanish:['¡Hola!','Spanish'],german:['Hallo!','German'],thai:['สวัสดี!','Thai'],vietnamese:['Xin chào!','Vietnamese'],tagalog:['Kumusta!','Tagalog'],filipino:['Kumusta!','Filipino'],english:['Hello!','English'],arabic:['مرحبا!','Arabic'],burmese:['မင်္ဂလာပါ!','Burmese']};
 const HANDS=new Set(['scissors','yarn','palette','whisk','wrench','camera','pen']);
-const MOOD={warm:['smile','Optimistic','I stay positive when things get hard.'],laugh:['sun','Upbeat','I bring energy and laughter to a team.'],calm:['plant','Calm','I stay steady under pressure.'],confident:['mic','Confident','I speak up and take the lead.'],focused:['bulb','Focused','I go deep on problems until they are solved.']};
+const MOOD={warm:['smile','Optimistic','Stays positive through setbacks.'],laugh:['sun','Upbeat','Brings energy to team projects.'],calm:['plant','Calm','Stays calm under pressure.'],confident:['mic','Confident','Speaks up and takes the lead.'],focused:['bulb','Focused','Works through difficult problems.']};
 const split=s=>String(s||'').split(/[\n,;、，]+|\s+(?:and|&)\s+/i).map(x=>x.trim()).filter(Boolean);
 // Connect each proposed object to a typed skill or trait, never to the default
 // facial expression or a greeting. Language bubbles remain on the profile.
@@ -122,14 +122,14 @@ P.local=function(inp){
   if(labels.has(key))return false;
   labels.add(key);return true
  }
- split(inp.skills).filter(unique).forEach(sk=>{const k=identify(sk)?.icon||'bulb';items.push({t:'icon',icon:k,label:sk[0].toUpperCase()+sk.slice(1),note:k==='scissors'?'I use steady hands and check small details as I cut.':k==='yarn'?'I can follow a pattern, spot a missed stitch and fix it.':HANDS.has(k)?"This skill takes patience and precise hand movements." :`${sk[0].toUpperCase()+sk.slice(1)} is one of my strengths.`})});
- split(inp.traits).filter(unique).forEach(tr=>{const k=identify(tr)?.icon||'heart';items.push({t:'icon',icon:k,label:tr[0].toUpperCase()+tr.slice(1),note:k==='brain'?'I enjoy finding new ways to solve problems.':`People describe me as ${tr.toLowerCase()}.`})});
- const langs=[];split(inp.languages).forEach(l=>{const h=HELLO[l.toLowerCase()];if(h&&l.toLowerCase()!=='english'){items.push({t:'say',text:h[0],lang:h[1],note:`I speak ${h[1]}.`});langs.push(h[1])}});
+ split(inp.skills).filter(unique).forEach(sk=>{const k=identify(sk)?.icon||'bulb';items.push({t:'icon',icon:k,label:sk[0].toUpperCase()+sk.slice(1),note:k==='scissors'?'Haircutting requires precision and attention to detail.':k==='yarn'?'Crochet involves following patterns and correcting missed stitches.':HANDS.has(k)?"This skill takes patience and precise hand movements." :`Listed skill · ${sk}`})});
+ split(inp.traits).filter(unique).forEach(tr=>{const k=identify(tr)?.icon||'heart';items.push({t:'icon',icon:k,label:tr[0].toUpperCase()+tr.slice(1),note:k==='brain'?'Explores different ways to solve problems.':`Personal trait · ${tr}`})});
+ const langs=[];split(inp.languages).forEach(l=>{const h=HELLO[l.toLowerCase()];if(h&&l.toLowerCase()!=='english'){items.push({t:'say',text:h[0],lang:h[1],note:`Speaks ${h[1]}.`});langs.push(h[1])}});
  const md=MOOD[inp.expr||'warm']||MOOD.warm;if(!items.some(i=>i.icon===md[0]))items.push({t:'icon',icon:md[0],label:md[1],note:md[2],mood:1});
  const hands=items.filter(i=>i.t==='icon'&&HANDS.has(i.icon)).map(i=>i.label.toLowerCase());
  const notes=[];
- if(hands.length)notes.push({k:hands.map(h=>h[0].toUpperCase()+h.slice(1)).join(' & '),v:`I’ve developed patience and fine motor control through ${hands.length>1?'these skills':'this skill'}.`});
- if(langs.length)notes.push({k:'Greetings',v:`I speak ${langs.length>1?langs.slice(0,-1).join(', ')+' and '+langs.slice(-1):langs[0]}, so I connect with more people.`});
+ if(hands.length)notes.push({k:hands.map(h=>h[0].toUpperCase()+h.slice(1)).join(' & '),v:`Hands-on practice develops patience and fine motor control.`});
+ if(langs.length)notes.push({k:'Greetings',v:`Speaks ${langs.length>1?langs.slice(0,-1).join(', ')+' and '+langs.slice(-1):langs[0]}.`});
  items.filter(i=>i.t==='icon'&&!HANDS.has(i.icon)).slice(0,2).forEach(i=>notes.push({k:i.label,v:i.note}));
  return{items,notes:notes.slice(0,4),by:'local'};
 };

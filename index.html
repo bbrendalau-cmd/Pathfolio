@@ -999,8 +999,8 @@ const brendaDraft=()=>normalizePath({...emptyDraft(),id:'brenda',name:BRENDA.nam
 const blankDraft=emptyDraft;
 let draft=blankDraft(),step=1,photo=null,photoAI=null,aiState='',heroD=null,busy=false,keyBg=true;
 const staticSite=location.hostname.endsWith('.chatgpt.site')||location.protocol==='file:';
-let aiEnabled=false,codeRequired=false,oldStudio=false;
-if(!staticSite)fetch('/api/status').then(r=>r.json()).then(v=>{aiEnabled=!!v.enabled;oldStudio=aiEnabled&&!v.autoProps;codeRequired=!!v.code;if(!$('#v-create').hidden&&![1,2].includes(step))return;if(!$('#v-create').hidden&&!$('#builder :focus'))renderBuilder()}).catch(()=>{});
+let aiEnabled=false,codeRequired=false;
+if(!staticSite)fetch('/api/status').then(r=>r.json()).then(v=>{aiEnabled=!!v.enabled;codeRequired=!!v.code;if(!$('#v-create').hidden&&![1,2].includes(step))return;if(!$('#v-create').hidden&&!$('#builder :focus'))renderBuilder()}).catch(()=>{});
 const STEPS=['Skills & personality','Avatar','Cover & path','Projects','Publish'];
 // Store image-heavy records separately from small browser preferences.
 let vault;
@@ -1111,10 +1111,10 @@ function propPreview(d,plan){
   const name=item.object.replace(/^an? /,'');
   return `<li>${Persona.propIcon(item.key)}<div><small>${esc(item.source)}</small><b>${esc(name[0].toUpperCase()+name.slice(1))}</b></div></li>`
  }).join('');
- const message=plan.length?'Your next avatar will use these props. Skills come first, then personality traits.':
+ const message=plan.length?'':
   entered?'No close match yet. Try Generate in Step 1 for AI suggestions, or describe a specific activity.':'Add skills or personality traits in Step 1 to give your avatar up to two props.';
  return `<section class="autoProps"><div><span class="eb">Props from your profile</span><button data-step="1" type="button">Edit Step 1 ↗</button></div>
- ${rows?`<ul>${rows}</ul>`:''}<p>${message}</p></section>`
+ ${rows?`<ul>${rows}</ul>`:`<p>${message}</p>`}</section>`
 }
 function fitNotes(){document.querySelectorAll('#builder .entryRow textarea,#builder .noteRow textarea').forEach(grow)}
 addEventListener('resize',fitNotes);
@@ -1150,16 +1150,15 @@ function renderBuilder(){
  if(step===2){const AP=window.AvatarPrompt,av=d.av,plan=Persona.props(d),holds=plan.map(o=>o.key);
   const grp=(k,title)=>`<div class="row"><span class="eb">${title}</span><div class="opts">${Object.entries(AP.LABELS[k]).map(([v,l])=>`<button data-av="${k}" data-v="${v}" aria-pressed="${av[k]===v}">${l}</button>`).join('')}</div></div>`;
   h=`<span class="eb">Step 02</span><h2>Your avatar</h2>
- <p class="sub">${aiEnabled?'Choose a clear portrait. Pathfolio uses your face and expression, the template’s 3D style and props based on Step 1.':'Preview your portrait beside the 3D style template. Your photo stays in this tab. To create the avatar in ChatGPT, attach both images with the prompt below.'}</p>
+ <p class="sub">Upload a clear portrait.</p>
  <div class="references"><label for="pha">${photoAI?`<img alt="Your portrait" src="${photoAI}">`:'<span>＋</span>'}<b>${photoAI?'Change photo':'Upload photo'}</b></label><a href="img/avatar-template.png" target="_blank" rel="noopener" aria-label="View full-size style template"><img src="img/avatar-template.png" alt="3D avatar style reference"><b>Style template ↗</b></a><div><img src="img/brenda-studio.png" alt="Example avatar with skills"><b>Example result</b></div></div>
  <input type="file" id="pha" accept="image/jpeg,image/png,image/webp" hidden>
  ${photoAI?`<div class="refTools"><a href="${photoAI}" download="Portrait.jpg">Download portrait</a><button type="button" id="clearPortrait">Remove photo</button></div>`:''}
  ${propPreview(d,plan)}
  <details class="q" open><summary>Outfit and expression</summary>${grp('outfit','Outfit')}${grp('tie','Tie')}${grp('hair','Hair')}${grp('expr','Expression')}${grp('glasses','Glasses')}</details>
  ${codeField}
- <p class="tip" ${online?'':'hidden'}>${aiEnabled?'Generate sends your portrait, the style template, matching props and your appearance settings to OpenAI. The original portrait stays out of your public portfolio.':'AI generation is off. Set OPENAI_API_KEY on the server and restart it to enable the two-image generator. You can still use the example or import a finished avatar.'}</p>
- ${oldStudio?'<p class="tip" role="status">Restart Pathfolio.command once and reload to use the sharper template and new props. The running server still has the previous version.</p>':''}
- <div class="avButtons"><button class="solid" id="mk" ${online?'':'hidden'} ${busy||!aiEnabled?'disabled':''}>${busy?'Generating…':heroD?.ai?'Generate again':'Generate avatar'} ✦</button><button class="linkBtn" id="sample">Use Brenda’s avatar</button><button class="linkBtn" id="sampleDaniel">Use Daniel’s avatar</button></div>
+ ${aiEnabled?'<p class="tip">Generating sends your photo, template and settings to OpenAI. Your original photo stays off your card.</p>':''}
+ <div class="avButtons"><button class="solid" id="mk" ${aiEnabled?'':'hidden'} ${busy||!aiEnabled?'disabled':''}>${busy?'Generating…':heroD?.ai?'Generate again':'Generate avatar'} ✦</button><button class="linkBtn" id="sample">Use Brenda’s avatar</button><button class="linkBtn" id="sampleDaniel">Use Daniel’s avatar</button></div>
  <div class="prog" id="prog" hidden><i></i></div><p class="tip" id="progT" hidden></p>
  <details class="q" ${aiEnabled?'':'open'}><summary>Use these settings in ChatGPT</summary><div class="prompt"><header><a class="cp" href="img/avatar-template.png" download="Avatar-Template.png">Download template</a><button class="cp" id="cpf">Copy prompt</button></header><p class="tip" style="padding:0 15px">Attach your portrait first, then the template. Upload the generated result below.</p><textarea id="pf" readonly aria-label="Avatar prompt">${esc(AP.build({...av,holds}))}</textarea></div></details>
   <div class="ups" style="margin-top:22px"><label class="up" for="still"><span class="th"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><b>Already have an avatar?</b><small>Upload it · white background removed</small></span></label><input type="file" id="still" accept="image/*" hidden>
@@ -1273,7 +1272,7 @@ async function downloadProfile(p){
 async function makeAvatar(){
  if(busy)return;if(!photoAI){toast('Upload a photo of yourself first.');$('#pha')?.click();return}
  const holds=Persona.props(draft).map(o=>o.key);
- busy=true;renderBuilder();const t0=Date.now(),tick=setInterval(()=>prog(Math.min(.92,(Date.now()-t0)/60000),'Drawing your avatar… this can take up to a minute.'),400);
+ busy=true;renderBuilder();const t0=Date.now(),tick=setInterval(()=>prog(Math.min(.92,(Date.now()-t0)/60000),'Generating avatar…'),400);
  let r,j=null;
  try{r=await fetch('/api/avatar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({photo:photoAI,options:{...draft.av,holds},code:draft.code})});
   if((r.headers.get('content-type')||'').includes('json'))j=await r.json()}catch(e){r=null}
@@ -1282,7 +1281,7 @@ async function makeAvatar(){
  if(r.status===401&&j.needCode){aiState='code';renderBuilder();toast(j.error);setTimeout(()=>$('#cd')?.focus(),50);return}
  if(!r.ok||!j.image){renderBuilder();toast(j.error||'Something went wrong. Try again.');return}
  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);
-  heroD={kind:'img',src:enc(c),ai:1,face:{cx:.5,fy:.3}};aiState='';heroDone(saveHero(),j.left!=null?`Here you are. ${j.left} more tries today.`:'Here you are.')};img.onerror=()=>toast('The avatar could not be decoded. Try again.');img.src=j.image;
+  heroD={kind:'img',src:enc(c),ai:1,face:{cx:.5,fy:.3}};aiState='';heroDone(saveHero(),j.left!=null?`Avatar ready. ${j.left} remaining today.`:'Avatar ready.')};img.onerror=()=>toast('The avatar could not be decoded. Try again.');img.src=j.image;
 }
 async function generate(){
  if(busy||!window.Persona)return;busy=true;renderBuilder();
