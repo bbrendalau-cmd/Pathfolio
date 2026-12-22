@@ -41,9 +41,9 @@ The default host is 127.0.0.1 and port is 4173. To change the port use `PORT=418
 
 ## Skill matches in applicant review
 
-Open **My openings → Review applicants**. A green glow with a checkmark means a published skill or language appears in the opening’s skills or description, including common aliases. A sparkle marks a possible transferable skill. For example, running can suggest determination for a job that involves debugging. Hover, focus or tap an icon to read the connection. Press Escape or tap again to dismiss it. **Flip me** also shows the applicant’s own notes.
+Open **My openings → Review applicants**. A white glow with a checkmark means a published skill or language appears in the opening’s skills or description, including common aliases. A sparkle marks a possible transferable skill. For example, running can suggest determination for a job that involves debugging. Hover, focus or tap an icon to read the connection. Press Escape or tap again to dismiss it. **Flip me** also shows the applicant’s own notes.
 
-These suggestions use local keyword rules and can miss context. Treat them as interview prompts. They never change an applicant’s status or order. Discover and downloaded portfolios stay independent of the opening.
+These suggestions use local keyword rules and can miss context. Treat them as interview prompts. They never change an applicant’s status or order. Discover highlights the first two skills or traits for emphasis. Only applicant review shows job matches.
 
 ## Explore
 

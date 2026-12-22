@@ -403,7 +403,7 @@ const roleLines=p=>(p.roles||p.exp||[]).filter(r=>r.role).slice(0,3);
 const awardLines=p=>(p.awards||[...p.edu].sort((a,b)=>(b.to??NOW)-(a.to??NOW)).flatMap(e=>e.awards)).filter(Boolean).slice(0,3);
 const personaOf=p=>p.persona||(p.personaIn&&window.Persona?(p.persona=Persona.local(p.personaIn)):null);
 function awardHTML(s){const parts=String(s).split('|').map(x=>x.trim()).filter(Boolean);if(parts.length<2){const m=String(s).split(',');return `<b>${esc(m[0])}</b>${m.length>1?`<small>${esc(m.slice(1).join(',').trim())}</small>`:''}`}return `<b>${esc(parts[0])}</b><small>${esc(parts.slice(1).join(' · '))}</small>`}
-function cardHTML(p,behind,num){
+function cardHTML(p,behind,num,featureCount=0){
  const nm=String(p.name||'Your Name').trim(),per=personaOf(p),roles=roleLines(p),aw=awardLines(p);
  const brenda=p.hero?.src==='img/brenda-studio.png';
  return `<article class="card${behind?' behind':''}" ${behind?'inert':''} data-id="${esc(p.id)}" aria-label="${esc(nm)}">
@@ -416,7 +416,7 @@ function cardHTML(p,behind,num){
  ${p.sample?'<p class="smp">Fictional sample profile</p>':''}</section>
  <section class="c-mid"><div class="stage ${brenda?'brenda':''}">
  <div class="orbit"></div><i class="glint g1"></i><i class="glint g2"></i><i class="glint g3s"></i>
- <div class="hero">${heroHTML(p)}</div>${Persona.html(per,brenda)}</div>
+ <div class="hero">${heroHTML(p)}</div>${Persona.html(per,brenda,featureCount)}</div>
  ${per?.items.length?'<button class="behindAvatar"><img src="img/star.svg" alt="">Flip me <span>↻</span></button>':''}</section>
  <section class="c-right">
  ${roles.length?`<span class="eb">Experience</span><ul class="lines">${roles.map(r=>`<li>${esc(r.role)}${r.org?`<small>${esc(r.org)}</small>`:''}</li>`).join('')}</ul>`:''}
@@ -516,7 +516,9 @@ function renderDeck(){
  if(idx>=deck.length){el.innerHTML=`<div class="empty"><div><h2>${review?'No more applicants here.':"That’s everyone."}</h2><p class="tag" style="margin:0 auto 22px">You’ve shortlisted ${short.length} ${short.length===1?'person':'people'}.</p><button class="tbtn" id="again">Start over</button><button class="tbtn" id="openShort2">Open shortlist</button></div></div>`;
   $('#again').onclick=()=>{buildDeck();renderDeck()};$('#openShort2').onclick=openDrawer;$('#actions').style.visibility='hidden';if(hist.length){const undo=document.createElement('button');undo.className='tbtn';undo.textContent='Undo pass';undo.onclick=()=>{idx=hist.pop();if(review)decide(deck[idx],'new');renderDeck()};el.querySelector('.empty div').append(undo)}renderProjects(null);return}
  $('#actions').style.visibility='';
- el.innerHTML=(deck[idx+1]?cardHTML(deck[idx+1],true,idx+2):'')+cardHTML(deck[idx],false,idx+1);
+ // Discover highlights two profile items. Applicant review highlights only job matches.
+ const featureCount=review?0:2;
+ el.innerHTML=(deck[idx+1]?cardHTML(deck[idx+1],true,idx+2,featureCount):'')+cardHTML(deck[idx],false,idx+1,featureCount);
  $('#counter').textContent=`${pad(idx+1)} / ${pad(deck.length)}`;$('#progress').innerHTML=deck.map((_,i)=>`<i class="${i===idx?'current':''}"></i>`).join('');$('#btnUndo').hidden=!hist.length;
 hydrate(el);bindDrag(el.querySelector('.card:not(.behind)'));renderProjects(deck[idx]);
 }

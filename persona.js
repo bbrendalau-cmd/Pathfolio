@@ -158,7 +158,7 @@ function mark(type){
  return `<svg class="matchMark" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">${path}</svg>`
 }
 P.matchLabel=type=>`<span class="matchLabel">${mark(type)}${labels[type]}</span>`;
-P.html=function(per,brenda){
+P.html=function(per,brenda,featureCount=0){
  if(!per?.items?.length)return '';
  let s=0,k=0;
  const say=[[20,15,-8],[80,16,7],[10,37,-6],[88,36,6]];
@@ -176,10 +176,12 @@ P.html=function(per,brenda){
  const pos=fixed||(speech&&s<say.length?say[s++]:icons[k++]);
  if(!pos)return '';
  const [x,y,r]=pos,title=esc(it.lang||it.label),match=it.match;
+ const featured=!speech&&!it.mood&&featureCount>0;
+ if(featured)featureCount--;
  const visual=hot?'<span class="plus">+</span>':speech?'<span class="bub">'+esc(it.text)+'</span>':'<span class="ico">'+P.icon(icon)+'</span>';
  const label=match?labels[match.type]+' · '+esc(match.why):esc(it.note);
  const tip=match?`<b>${title}</b>${P.matchLabel(match.type)}<span class="matchWhy">${esc(match.why)}</span>`:`<b>${title}</b>${esc(it.note)}`;
- return `<button class="pi ${hot?'hot '+(icon==='smile'?'mouth':''):''} ${x>65?'east':x<35?'west':''} ${y<25?'high':''} ${match?'matched':''}" style="left:${x}%;top:${y}%;--anchor:${x}cqw;--r:${r||0}deg;animation-delay:${-n*.65}s" aria-label="${title} — ${label}">${visual}${match?mark(match.type):''}<span class="tip">${tip}</span></button>`
+ return `<button class="pi ${hot?'hot '+(icon==='smile'?'mouth':''):''} ${x>65?'east':x<35?'west':''} ${y<25?'high':''} ${match?'matched':''} ${match||featured?'shine':''}" style="left:${x}%;top:${y}%;--anchor:${x}cqw;--r:${r||0}deg;animation-delay:${-n*.65}s" aria-label="${title} — ${label}">${visual}${match?mark(match.type):''}<span class="tip">${tip}</span></button>`
  }).join('')+'</div>';
 };
 P.notes=function(per){if(!per||!per.notes||!per.notes.length)return'';return `<ul class="pnotes">${per.notes.map(n=>`<li><b>${esc(n.k)}</b> ${esc(n.v)}</li>`).join('')}</ul>`};
