@@ -1,0 +1,65 @@
+.preferences{display:flex;align-items:center;justify-self:end;gap:10px}
+.top .menu .christmasToggle,.intro-bar nav .christmasToggle{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;
+ padding:0 13px;border:1px solid #bfb8a9;background:#fffcf5;color:#195039;
+ border-radius:30px;font-size:14px;font-weight:550
+}
+.christmasToggle svg{width:20px;height:20px}
+.top .menu .christmasToggle:is(:hover,[aria-pressed=true]),.intro-bar nav .christmasToggle:is(:hover,[aria-pressed=true]){
+ background:#a91e34;color:white;border-color:#a91e34
+}
+@media(max-width:1380px){
+ .top .menu .christmasToggle,.intro-bar nav .christmasToggle{width:38px;padding:0;flex:none}
+ .top .christmasToggle span,.intro-bar nav .christmasToggle span{display:none}
+}
+@media(max-width:660px){
+ .preferences{gap:4px}
+ .intro-bar nav{gap:5px}
+ .top .menu .christmasToggle,.intro-bar nav .christmasToggle{width:32px;min-height:32px}
+}
+@media(max-width:370px){
+ .top:has(#pageLinks) a.logo,.intro-bar a.logo{font-size:25px}
+ .intro-bar nav{font-size:11px;gap:3px}
+ .intro-bar nav a:last-child{padding:0 4px}
+ .intro-bar nav .christmasToggle{width:28px}
+}
+
+html.christmas{
+ --ink:#103e32;--bg:#faf9ef;--line:#c5d5c7;--rose:#ad2034;--fill:#e5eee5;
+ --soft:#355749;--mute:#506658;
+}
+.christmas body:not(.jobPage){
+ background:radial-gradient(ellipse at 50% 0,#d9ecdf,transparent 62vh),var(--bg)
+}
+.christmas body:not(.jobPage):before{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background:radial-gradient(circle,#fff 2px,transparent 3px) 0 0/97px 113px,
+ radial-gradient(circle,#fff 1px,transparent 2px) 10px 30px/61px 79px;
+ mask-image:linear-gradient(#000,transparent 85vh)
+}
+.christmas .top,.christmas .intro-bar{position:relative}
+.intro-bar nav .christmasToggle span{font:inherit}
+.christmas #v-intro{--accent:var(--rose);--rule:#95af9e}
+.christmas .jobPage{background:#092f27}
+.christmas .jobPage #v-board{--surface:#092f27;--rose:#ffbcae}
+.christmas .jobPage #viewSwitch button:hover{background:#104c39;color:white}
+.christmas #overview{--base:#e9f2e9;--ink:#103e32;--glass:#103e32e6}
+.christmas #viewSwitch{background:#e4eee6}
+.christmas #viewSwitch button{color:var(--ink)}
+.christmas #pageLinks a[aria-current=page],.christmas #viewSwitch button[aria-pressed=true],.christmas #journey #jBack{background:#104c39;color:white}
+.christmas #progress .current,.christmas #journey #jSteps [aria-current=step]{background:var(--rose)}
+.christmas .orbit{
+ background:radial-gradient(ellipse,#fffcf8 20%,#f5ddab55 65%,transparent 70%);
+ border:1px solid #cca459;box-shadow:0 0 0 6px #fff8,0 0 0 7px #cca45966
+}
+.christmas .orbit:before,.christmas .orbit:after{
+ content:"";position:absolute;width:6%;aspect-ratio:1;border-radius:50%;left:14%;top:9%;
+ background:radial-gradient(circle at 35% 27%,#fff6d5,#dea141 32%,#ab6520 78%);box-shadow:0 3px 7px #77301626
+}
+.christmas .orbit:after{left:94%;top:30%;width:8%;background:radial-gradient(circle at 35% 27%,#ffd2a4,#dc3545 32%,#8d1427 78%)}
+.christmas .hero:has(.studioImage){mix-blend-mode:normal}
+.costume,#overview svg.costume{
+ position:absolute;bottom:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible;
+ fill:initial;stroke:none;filter:drop-shadow(0 3px 3px #40110938)
+}
+.christmas #overview .ov-photo{height:84%;object-fit:contain;object-position:center bottom}

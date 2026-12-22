@@ -43,9 +43,11 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <a id="accountNav" href="#login" data-v="login">Log in</a>
    <button id="shortBtn" aria-label="Open shortlist"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21C-7 9 5-2 12 6c7-8 19 3 0 15Z"/></svg><span class="shortLabel">Shortlist</span> <span id="shortN">0</span></button>
    </div>
+   <div class="preferences">
    <div id="viewSwitch" role="group" aria-label="Choose view">
     <button data-view="seeker" aria-pressed="false">Employee</button>
     <button data-view="employer" aria-pressed="true">Employer</button>
+   </div>
    </div>
   </nav>
 </header>
@@ -72,7 +74,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .ghost{position:absolute;top:2%;left:50%;transform:translateX(-50%);font-family:Italiana,serif;font-size:clamp(160px,19vw,280px);line-height:1;color:rgba(43,37,35,.055);pointer-events:none;white-space:nowrap}
 .arc{position:absolute;inset:6% 4% 10%;pointer-events:none}
 .hero{position:relative;height:96%;aspect-ratio:3/4;max-width:100%;display:flex;align-items:flex-end;justify-content:center}
-.hero .cut{height:100%;width:100%;object-fit:contain;object-position:50% 100%;-webkit-mask-image:linear-gradient(#000 80%,transparent 99%);mask-image:linear-gradient(#000 80%,transparent 99%);will-change:transform;transform-origin:50% 80%}
+.hero .portrait{width:100%;height:100%;position:relative;will-change:transform;transform-origin:50% 80%}
+.hero .cut{display:block;height:100%;width:100%;object-fit:contain;object-position:50% 100%;-webkit-mask-image:linear-gradient(#000 80%,transparent 99%);mask-image:linear-gradient(#000 80%,transparent 99%)}
 .hero .spr{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background-repeat:no-repeat;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
 .hero .shd{position:absolute;bottom:2%;left:22%;right:22%;height:18px;border-radius:50%;background:radial-gradient(rgba(60,40,30,.18),transparent 70%)}
 .hero .none{height:88%;width:auto}
@@ -173,6 +176,15 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 <!-- ============ CREATE ============ -->
 <!-- The introduction is part of the app, excluded from downloaded portfolios. -->
 <link rel="stylesheet" href="mp/intro.css">
+<link rel="stylesheet" href="mp/christmas.css">
+<script src="mp/christmas.js"></script>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+ <defs>
+  <linearGradient id="santaRed" x2="1" y2=".4"><stop stop-color="#94122a"/><stop offset=".45" stop-color="#f53c42"/><stop offset="1" stop-color="#a30d24"/></linearGradient>
+  <linearGradient id="santaFur" x2=".15" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#fff8ec"/><stop offset="1" stop-color="#d4c1ab"/></linearGradient>
+  <linearGradient id="pineWool" x2=".2" y2="1"><stop stop-color="#0f4835"/><stop offset=".48" stop-color="#23805a"/><stop offset="1" stop-color="#063125"/></linearGradient>
+ </defs>
+</svg>
 <main id="v-intro" aria-label="About Pathfolio" aria-roledescription="slideshow">
   <header class="intro-bar">
     <a class="logo" href="#intro">Pathfolio<img alt="" src="img/star.svg"></a>
@@ -462,11 +474,12 @@ const first=n=>String(n||'').trim().split(/\s+/)[0]||'you';
 
 /* ---------------- avatar heroes: 3D still (tilt), clip sprite (scrub), or empty silhouette ---------------- */
 const HEROES={};
+const dressAvatars=window.initChristmas?.(HEROES);
 const heroOf=p=>{const h=p.hero;if(!h)return null;if(h.kind==='clay')return window.Avatar3D?Avatar3D.clay(h.style):null;if(h.kind)return h;if(h.sprite)return{...h,kind:'sprite'};return null};
 const SIL=`<svg class="none" viewBox="0 0 300 420" aria-hidden="true"><defs><linearGradient id="sil" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E9E0D6"/><stop offset="1" stop-color="#E9E0D6" stop-opacity="0"/></linearGradient></defs><circle cx="150" cy="110" r="62" fill="#E9E0D6"/><path d="M40 420Q40 220 150 205Q260 220 260 420Z" fill="url(#sil)"/></svg>`;
 function heroHTML(p){const h=heroOf(p);if(h)HEROES[p.id]=h;
  if(h&&h.kind==='3d')return `<div class="g3" data-g3="${esc(p.id)}" role="img" aria-label="${esc(p.name)}, 3D avatar"></div><span class="shd"></span>`;
- if(h&&h.kind==='img')return `<img class="cut ${h.ai?'studioImage':''}" data-img="${esc(p.id)}" alt="${esc(p.name)}, 3D avatar"><span class="shd"></span>`;
+ if(h&&h.kind==='img')return `<div class="portrait"><img class="cut ${h.ai?'studioImage':''}" data-img="${esc(p.id)}" alt="${esc(p.name)}, 3D avatar"></div><span class="shd"></span>`;
  if(h&&h.kind==='sprite')return `<div class="spr" data-spr="${esc(p.id)}" role="img" aria-label="${esc(p.name)}, animated 3D avatar"></div><span class="shd"></span>`;
  return `${SIL}<span class="eb" style="position:absolute;bottom:18%;left:0;right:0;text-align:center">3D avatar on its way</span>`;}
 function faceHTML(p){const h=heroOf(p);if(h)HEROES[p.id]=h;return `<span class="face"${h?` data-face="${esc(p.id)}"`:''}></span>`}
@@ -481,7 +494,7 @@ function track(el,h){const t={el,h,yaw:0,pitch:0,lf:-1,blinkAt:performance.now()
 function renderT(t,now){
  const h=t.h;if(!h)return;
  if(h.kind==='3d'){if(t.r&&(Math.abs(t.yaw-(t.ly??9))>.0005||Math.abs(t.pitch-(t.lp??9))>.0005)){t.ly=t.yaw;t.lp=t.pitch;t.r.update(t.yaw,t.pitch)}return}
- if(h.kind==='img'){const im=t.im||(t.im=t.el.querySelector('.cut'));if(!im)return;im.style.transform=`perspective(1100px) translateX(${(t.yaw*10).toFixed(2)}px) rotateY(${(t.yaw*11).toFixed(2)}deg) rotateX(${(-t.pitch*3).toFixed(2)}deg)`;const s=t.sh||(t.sh=t.el.querySelector('.shd'));if(s)s.style.transform=`translateX(${(-t.yaw*8).toFixed(1)}px)`;return}
+ if(h.kind==='img'){const im=t.im||(t.im=t.el.querySelector('.portrait'));if(!im)return;im.style.transform=`perspective(1100px) translateX(${(t.yaw*10).toFixed(2)}px) rotateY(${(t.yaw*11).toFixed(2)}deg) rotateX(${(-t.pitch*3).toFixed(2)}deg)`;const s=t.sh||(t.sh=t.el.querySelector('.shd'));if(s)s.style.transform=`translateX(${(-t.yaw*8).toFixed(1)}px)`;return}
  const s=t.sp||(t.sp=t.el.querySelector('.spr'));if(!s)return;
  let f=t.yaw<0?Math.round(h.L*(-t.yaw)):Math.round(h.C+(h.R-h.C)*t.yaw);
  if(Math.abs(t.yaw)<.04&&!t.bs&&now>t.blinkAt)t.bs=now;
@@ -501,6 +514,7 @@ function renderT(t,now){
 function hydrate(root){
  root.querySelectorAll('[data-img]').forEach(el=>{const h=HEROES[el.dataset.img];if(h){el.draggable=false;el.src=h.src}});
  root.querySelectorAll('[data-spr]').forEach(el=>{const h=HEROES[el.dataset.spr];if(h)sprStyle(el,h)});
+ dressAvatars?.(root);
  root.querySelectorAll('[data-face]').forEach(el=>{const h=HEROES[el.dataset.face];if(h)faceStyle(el,h)});
  root.querySelectorAll('.hero').forEach(el=>{if(el.dataset.t)return;el.dataset.t=1;const id=el.querySelector('[data-img],[data-spr],[data-g3]');track(el,id?HEROES[id.dataset.img||id.dataset.spr||id.dataset.g3]:null)});
 }
@@ -685,7 +699,27 @@ function closeProject(){$('#pm').hidden=true;$('#pm').innerHTML='';$('#journey')
 addEventListener('keydown',e=>{if(e.key!=='Escape'||$('dialog[open]'))return;if(!$('#pm').hidden){e.stopImmediatePropagation();closeProject()}},true);
 
 /* ---------------- discover ---------------- */
-function renderFilters(){$('#filters').innerHTML=FIELDS.map(f=>`<button data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('')}
+let employerJobs=[];
+function renderFilters(){
+ const el=$('#filters'),employer=activeView==='employer';
+ el.classList.toggle('roleFilters',employer);
+ el.setAttribute('aria-label',employer?'Filter by open role':'Filter by field');
+ if(!employer){
+  el.innerHTML=FIELDS.map(f=>`<button data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('');
+  return
+ }
+ const jobs=account?.role==='employer'?employerJobs:previewJobs;
+ const option=(id,title)=>`<option value="${esc(id)}"${review?.job.id===id?' selected':''}>${esc(title)}</option>`;
+ const closed=review?.job.active===false?`<option disabled selected>${esc(review.job.title)} (closed)</option>`:'';
+ el.innerHTML=`<select id="openingFilter" aria-label="Filter by open role">
+  ${option('','All candidates')}${closed}${jobs.filter(j=>j.active!==false).map(j=>option(j.id,j.title)).join('')}
+ </select>`;
+ el.querySelector('select').onchange=e=>{
+  if(flying){renderFilters();return}
+  const id=e.target.value;
+  navTo(id?'review/'+id:'discover')
+ };
+}
 function buildDeck(){deck=review?review.people.filter(p=>review.mode==='all'||p.decision===review.mode):all().filter(p=>filter==='All'||p.field===filter);idx=0;hist=[]}
 const hands=window.HandSwipes?.connect({
  ready:()=>!flying && !J && !!topCard() && !topCard().classList.contains('drag') &&
@@ -1112,9 +1146,10 @@ function renderBuilder(){
  if(step===2){const AP=window.AvatarPrompt,av=d.av,plan=Persona.props(d),holds=plan.map(o=>o.key);
   const grp=(k,title)=>`<div class="row"><span class="eb">${title}</span><div class="opts">${Object.entries(AP.LABELS[k]).map(([v,l])=>`<button data-av="${k}" data-v="${v}" aria-pressed="${av[k]===v}">${l}</button>`).join('')}</div></div>`;
   h=`<span class="eb">Step 02</span><h2>Your avatar</h2>
- ${online?`<p class="sub">Choose a clear portrait. Pathfolio uses your face and expression, the template’s 3D style and props based on Step 1.</p>
+ <p class="sub">${aiEnabled?'Choose a clear portrait. Pathfolio uses your face and expression, the template’s 3D style and props based on Step 1.':'Preview your portrait beside the 3D style template. Your photo stays in this tab. To create the avatar in ChatGPT, attach both images with the prompt below.'}</p>
  <div class="references"><label for="pha">${photoAI?`<img alt="Your portrait" src="${photoAI}">`:'<span>＋</span>'}<b>${photoAI?'Change photo':'Upload photo'}</b></label><a href="img/avatar-template.png" target="_blank" rel="noopener" aria-label="View full-size style template"><img src="img/avatar-template.png" alt="3D avatar style reference"><b>Style template ↗</b></a><div><img src="img/brenda-studio.png" alt="Example avatar with skills"><b>Example result</b></div></div>
- <input type="file" id="pha" accept="image/jpeg,image/png,image/webp" hidden>`:'<p class="sub">Upload an illustration, create a monogram or copy a personalized portrait prompt for ChatGPT.</p>'}
+ <input type="file" id="pha" accept="image/jpeg,image/png,image/webp" hidden>
+ ${photoAI?`<div class="refTools"><a href="${photoAI}" download="Portrait.jpg">Download portrait</a><button type="button" id="clearPortrait">Remove photo</button></div>`:''}
  ${propPreview(d,plan)}
  <details class="q" open><summary>Outfit and expression</summary>${grp('outfit','Outfit')}${grp('tie','Tie')}${grp('hair','Hair')}${grp('expr','Expression')}${grp('glasses','Glasses')}</details>
  ${codeField}
@@ -1122,7 +1157,7 @@ function renderBuilder(){
  ${oldStudio?'<p class="tip" role="status">Restart Pathfolio.command once and reload to use the sharper template and new props. The running server still has the previous version.</p>':''}
  <div class="avButtons"><button class="solid" id="mk" ${online?'':'hidden'} ${busy||!aiEnabled?'disabled':''}>${busy?'Generating…':heroD?.ai?'Generate again':'Generate avatar'} ✦</button><button class="linkBtn" id="sample">Use Brenda’s avatar</button><button class="linkBtn" id="sampleDaniel">Use Daniel’s avatar</button></div>
  <div class="prog" id="prog" hidden><i></i></div><p class="tip" id="progT" hidden></p>
- <details class="q"><summary>Use these settings in ChatGPT</summary><div class="prompt"><header><a class="cp" href="img/avatar-template.png" download="Avatar-Template.png">Download template</a><button class="cp" id="cpf">Copy prompt</button></header><p class="tip" style="padding:0 15px">Attach your portrait first, then the template. Upload the generated result below.</p><textarea id="pf" readonly aria-label="Avatar prompt">${esc(AP.build({...av,holds}))}</textarea></div></details>
+ <details class="q" ${aiEnabled?'':'open'}><summary>Use these settings in ChatGPT</summary><div class="prompt"><header><a class="cp" href="img/avatar-template.png" download="Avatar-Template.png">Download template</a><button class="cp" id="cpf">Copy prompt</button></header><p class="tip" style="padding:0 15px">Attach your portrait first, then the template. Upload the generated result below.</p><textarea id="pf" readonly aria-label="Avatar prompt">${esc(AP.build({...av,holds}))}</textarea></div></details>
   <div class="ups" style="margin-top:22px"><label class="up" for="still"><span class="th"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><b>Already have an avatar?</b><small>Upload it · white background removed</small></span></label><input type="file" id="still" accept="image/*" hidden>
   <label class="up" for="ph1"><span class="th"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span><b>Photo depth effect only</b><small>Keeps the original photo. No illustration or skill props.</small></span></label><input type="file" id="ph1" accept="image/*" hidden></div>
   ${is3d?`<div class="row"><span class="eb">Finish</span>${opts('finish',[['photo','Photo-real render'],['clay','Clay sculpture']],heroD.finish||'photo')}</div><div class="two"><div class="f"><label for="lk">Render smoothness</label><input id="lk" type="range" min="0" max="1" step=".05" value="${heroD.look??.7}" ${heroD.finish==='clay'?'disabled':''} style="accent-color:#2B2523"></div><div class="f"><label for="dp">Depth</label><input id="dp" type="range" min=".4" max="1.6" step=".05" value="${heroD.ds??1}" style="accent-color:#2B2523"></div></div>`:''}
@@ -1171,10 +1206,11 @@ function renderBuilder(){
  b.closest('.cgrid').classList.toggle('wide',step>=4);b.dataset.stepView=step;b.innerHTML=h+(step<5?nextBtn():'');hydrate(b);renderSteps();b.querySelectorAll(".entryRow textarea,.noteRow textarea,.projectEntry textarea").forEach(grow);
  const on=(id,fn)=>{const el=$('#'+id);if(el)el.onchange=fn};
  on('ph1',e=>readImg(e,onPhoto));on('still',e=>readImg(e,onStill));on('clip',onClip);on('keyBg',e=>{keyBg=e.target.checked});
- on('pha',e=>readImg(e,img=>{photoAI=thumb(img,1280);aiState=aiState==='off'?'off':'';renderBuilder()}));
+ on('pha',e=>readImg(e,img=>{photoAI=thumb(img,1280,true);aiState=aiState==='off'?'off':'';renderBuilder()}));
+ const clearPortrait=$('#clearPortrait');if(clearPortrait)clearPortrait.onclick=()=>{photoAI=null;renderBuilder()};
  const sample=$('#sample');if(sample)sample.onclick=()=>{heroD=structuredClone(BRENDA.hero);heroDone(saveHero(),'Example selected. This is Brenda’s avatar.')};
  const sampleDaniel=$('#sampleDaniel');if(sampleDaniel)sampleDaniel.onclick=()=>{heroD=structuredClone(DANIEL.hero);heroDone(saveHero(),'Daniel’s avatar selected.')};
- const mk=$('#mk');if(mk)mk.onclick=makeAvatar;const cpf=$('#cpf');if(cpf)cpf.onclick=()=>{const ta=$('#pf');ta.select();copyText(ta.value,'Copied. Paste it into ChatGPT with your photo.')};
+ const mk=$('#mk');if(mk)mk.onclick=makeAvatar;const cpf=$('#cpf');if(cpf)cpf.onclick=()=>{const ta=$('#pf');ta.select();copyText(ta.value,'Copied. Attach your portrait and the style template in ChatGPT.')};
  on('lk',e=>rebuild({look:+e.target.value}));on('dp',e=>{heroD.ds=+e.target.value;saveHero();renderPrev()});
  b.querySelectorAll('[data-pimg]').forEach(inp=>inp.onchange=e=>{
   const project=draft.projects[+inp.dataset.pimg];
@@ -1251,7 +1287,13 @@ async function generate(){
  busy=false;renderBuilder();renderPrev();
 }
 function readImg(e,cb){const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>cb(img);img.onerror=()=>toast('That image could not be read. Try a JPG or PNG.');img.src=r.result};r.readAsDataURL(f)}
-function thumb(img,max){const c=document.createElement('canvas'),k=Math.min(1,max/Math.max(img.width,img.height));c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
+function thumb(img,max,white=false){
+ const c=document.createElement('canvas'),k=Math.min(1,max/Math.max(img.width,img.height));
+ c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+ const ctx=c.getContext('2d');
+ if(white){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
+ ctx.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)
+}
 function prog(k,t){const p=$('#prog'),tt=$('#progT');if(!p)return;p.hidden=false;tt.hidden=false;p.firstElementChild.style.width=(k*100).toFixed(0)+'%';tt.textContent=t}
 $('#builder').addEventListener('change',e=>{if(['skills','traits','languages'].includes(e.target.dataset.f))setTimeout(()=>{if(step===1&&!busy&&!$('#builder :focus'))renderBuilder()},150)});
 async function heroDone(ok,msg){renderBuilder();renderPrev();toast(await ok?msg:'Your avatar is ready, but too large to keep after a reload in this browser. Publish before closing the tab.')}
@@ -1671,6 +1713,22 @@ addEventListener('keydown',e=>{if(!$('#drawer').hidden||$('.fold[aria-expanded=t
  if(e.key==='ArrowLeft'||e.key==='ArrowRight')swipeJob(e.key==='ArrowLeft');
  if(e.key==='Escape'&&selectedJob)backToJobs()
 });
+function openingCard(j,i,preview){
+ const people=preview?previewApplicants(j):[];
+ const portrait=people[0]?.hero?.src;
+ const active=j.active!==false;
+ return `<article class="openingCard" data-tone="${active?i%3:'closed'}">
+  <div class="openingArt" aria-hidden="true">${portrait?`<img src="${esc(portrait)}" alt="">`:'<img class="openingStar" src="img/star.svg" alt="">'}</div>
+  <div class="openingContent">
+   <div class="openingStatus"><i></i>${active?'Open':'Closed'}${preview?'':` · ${esc(j.company)}`}</div>
+   <h2>${esc(j.title)}</h2>
+   <div class="openingPeople">${people.length?`<span class="openingFaces" aria-hidden="true">${people.map(faceHTML).join('')}</span>`:''}
+    <span>${j.total} ${j.total===1?'applicant':'applicants'} · ${j.liked} shortlisted</span>
+   </div>
+   <div class="openingActions"><button class="solid" data-review="${esc(j.id)}" aria-label="Review applicants for ${esc(j.title)}">Review applicants</button>
+   ${preview?'':`<button class="linkBtn" data-toggle="${esc(j.id)}" data-active="${active}">${active?'Close':'Reopen'}</button>`}</div>
+  </div></article>`
+}
 async function hiring(id){
  const preview=account?.role!=='employer';
  const openings=preview?previewJobs.map(job=>{
@@ -1678,15 +1736,16 @@ async function hiring(id){
   return {...job,total:people.length,liked:people.filter(p=>p.decision==='liked').length}
  }):(await api('mine')).jobs;
  if(id!==routeId)return;
- const heading=preview?'Employer preview':'My openings';
+ const count=openings.filter(j=>j.active!==false).length;
+ const total=openings.reduce((n,j)=>n+j.total,0);
  const action=preview?(account?'Manage account':'Log in to post a job'):'+ Post a job';
- board.innerHTML=`<div class="boardTop"><div><h1>${heading}</h1></div>
+ board.innerHTML=`<div class="openingHead"><div>
+ <h1>My openings<span>.</span></h1>
+ <p>${count} open ${count===1?'role':'roles'} · ${total} ${total===1?'application':'applications'}</p></div>
  <button class="solid" ${online?'':'hidden'} data-do="${preview?'employerLogin':'post'}">${action}</button></div>
- ${preview?`<p class="viewNote">Explore fictional applicants and try shortlisting. Preview decisions reset on reload. ${account?'Use an employer account to manage real openings.':''}</p>`:`<p class="viewNote">${esc(account.name)}</p>`}
- ${openings.length?openings.map(j=>`<div class="listing"><div><small>${preview?'Example opening':(j.active?'Open':'Closed')+' · '+esc(j.company)}</small>
- <b>${esc(j.title)}</b><span>${j.total} ${j.total===1?'applicant':'applicants'} · ${j.liked} shortlisted</span></div>
- <div>${preview?'':`<button class="linkBtn" data-toggle="${j.id}" data-active="${j.active}">${j.active?'Close':'Reopen'}</button>`}
- <button class="solid" data-review="${j.id}">Review applicants →</button></div></div>`).join(''):'<div class="emptyJobs"><h2>Post your first opening</h2><p>Applications will appear here, grouped by job.</p></div>'}`
+ ${openings.length?`<div class="openingGrid">${openings.map((j,i)=>openingCard(j,i,preview)).join('')}</div>`:'<div class="emptyJobs"><h2>Post your first opening</h2><p>Applications will appear here, grouped by job.</p></div>'}
+ ${preview?'<p class="openingNote">Sample openings · Shortlists reset when you reload this preview.</p>':''}`;
+ hydrate(board)
 }
 function postForm(){
  board.innerHTML=`<form id="jobForm"><span class="eb">Employer / New opening</span><h2>Post a job</h2><div class="two"><label>Job title<input name="title" maxlength="100" required></label><label>Company<input name="company" value="${esc(account.name)}" maxlength="100" required></label>
@@ -1714,8 +1773,9 @@ async function loadReview(id,version){
  if(version!==routeId)return;
  const people=data.people.map(p=>({...p,persona:matchSkills(p.persona,data.job)}));
  review={...data,mode:'all',people};
- $('#v-discover').hidden=false;$('#filters').parentNode.hidden=true;
- $('#reviewBar').hidden=false;$('#reviewBar').innerHTML=`<a href="#hiring">← ${demo?'Employer preview':'My openings'}</a><div class="reviewTitle"><b>${esc(data.job.title)}</b>
+ $('#v-discover').hidden=false;renderFilters();
+ $('.drow .menuEntry').hidden=true;
+ $('#reviewBar').hidden=false;$('#reviewBar').innerHTML=`<a href="#hiring">← My openings</a><div class="reviewTitle">${data.job.active===false?`<b>${esc(data.job.title)} · Closed</b>`:""}
  <div class="matchKey">${Persona.matchLabel("direct")}${Persona.matchLabel("transfer")}</div></div><a class="menuEntry" href="#review/${esc(id)}/overview">Applicant overview</a><select aria-label="Review status"><option value="all">All applicants (${data.people.length})</option><option value="new">New</option><option value="liked">Shortlisted</option><option value="passed">Passed</option></select>`;
  $('#reviewBar select').before($('#handToggle'));
  $('#reviewBar select').onchange=e=>{review.mode=e.target.value;reviewDeck()};
@@ -1887,7 +1947,7 @@ async function route(){
  foldMenus();const version=++routeId;
  if(J)closeJourney();if(!$('#pm').hidden)closeProject();$('#drawer').hidden=true;
  if(review){review=null;short=store.get('pf-short',[]);filter='All';renderFilters();buildDeck();renderDeck();updShort()}
- $('#reviewBar').hidden=true;$('#filters').parentNode.hidden=false;
+ $('#reviewBar').hidden=true;$('.drow .menuEntry').hidden=false;
  const [key,id,section]=routeParts();
  if(key!=='jobs')selectedJob=null;
  let v=['intro','discover','create','jobs','login','hiring','review'].includes(key)?key:'discover';
@@ -1898,9 +1958,20 @@ async function route(){
  intro.hidden=v!=='intro';
  $('#v-discover').hidden=v!=='discover';$('#v-create').hidden=v!=='create';board.hidden=['intro','discover','create','review'].includes(v);
  document.body.classList.toggle('jobPage',v==='jobs');board.innerHTML='';menuAccount(v);
- $$('.menu a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $$('.menu a').forEach(a=>{if(a.dataset.v===(v==='review'?'discover':v))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0);
  try{
+  if(v==='discover'||v==='review'){
+   if(activeView==='employer'){
+    filter='All';
+    if(account?.role==='employer'){
+     const result=await api('mine');
+     if(version!==routeId)return;
+     employerJobs=result.jobs
+    }
+   }
+   renderFilters()
+  }
   if(v==='intro')showSlide(id);
   if(v==='discover'&&(id===employeeSample.id||id===BRENDA.id)){
    filter='All';renderFilters();buildDeck();idx=Math.max(0,deck.findIndex(p=>p.id===id));renderDeck()
