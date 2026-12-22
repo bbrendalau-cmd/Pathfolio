@@ -280,10 +280,3 @@ button:disabled{opacity:.46;cursor:default}
 .roleTile:has(.jobMatch){padding-top:70px}
 .roleInfo .coverageInfo{font-size:15px;margin:-6px 0 18px;color:#d4d9d6}
 .jobTags .covered{color:#a3f4cb;border-color:#54876d;background:#193c2b}
-.compareSkills{margin:0 0 16px;font-size:14px;color:#dededa}
-.compareSkills summary{cursor:pointer;width:fit-content}
-.compareSkills strong{color:#a3f4cb;margin-left:3px}
-.compareSkills p{margin:8px 0 12px;overflow-wrap:anywhere}
-.compareSkills label{display:block;max-width:600px}
-#v-board .compareSkills input{display:block;margin:6px 0;background:#303032;color:#fff;border-color:#777}
-#v-board .compareSkills input::placeholder{color:#ccc}

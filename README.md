@@ -41,7 +41,7 @@ The default host is 127.0.0.1 and port is 4173. To change the port use `PORT=418
 
 ## Skill percentages in Find jobs
 
-Cards and job descriptions show the percentage of distinct listed skills that match your published profile or draft. Jobs without a skills list show the percentage of your profile skills mentioned in the description. The comparison counts direct matches and common aliases. Open **Matching against** to see the skills in use or try a temporary list. When no profile skills are available, the site labels the sample comparison. These percentages describe skill overlap only.
+Cards and job descriptions show the percentage of distinct listed skills that match your published profile or draft. Jobs without a skills list show the percentage of your profile skills mentioned in the description. The comparison counts direct matches and common aliases. Percentages appear only when the profile or draft contains skills, languages or traits. These percentages describe skill overlap only.
 
 ## Skill matches in applicant review
 

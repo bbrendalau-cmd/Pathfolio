@@ -1162,45 +1162,31 @@ function chooseRole(role){
  roleChoice=role;board.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(role===b.dataset.role)));
  $('#roleIntro').textContent=role==='seeker'?'Build your portfolio, save roles and apply with your projects.':'Post an opening and explore the school journeys and projects of each applicant.'
 }
-const sampleSkills='Python, Machine learning, Automation, Testing, Chatbots, Research, Project management, Generative AI';
-let comparison=null,customSkills='';
 function jobComparison(){
- const fromText=value=>({items:value.split(/[,;\n]/).map(label=>label.trim()).filter(Boolean).map(label=>({t:'icon',label}))});
  const usable=per=>per?.items?.some(it=>!it.mood&&/[\p{L}\p{N}]/u.test(it.lang||it.label||''));
- const custom=fromText(customSkills);
- if(usable(custom))return {source:'Custom skills',persona:custom};
  if(usable(mine[0]?.persona))return {source:'Published profile',persona:mine[0].persona};
  if(usable(draft.persona))return {source:'Draft profile',persona:draft.persona};
- return {source:'Sample skills',sample:true,persona:fromText(sampleSkills)}
-}
-function updateComparison(){
- comparison=jobComparison();
- for(const job of jobs)job.coverage=matchSkills.coverage(comparison.persona,job);
- $('#compareSource').textContent=comparison.source;
- $('#compareList').textContent=comparison.persona.items.filter(it=>!it.mood).map(it=>it.lang||it.label).filter(Boolean).join(', ');
- renderJobs()
+ return null
 }
 function matchSummary(job){
  const {matched,total,byDescription}=job.coverage;
  return matched.length+' of '+total+(byDescription?' profile skills mentioned in the description':' listed skills matched')
 }
 function jobBadge(job){
+ if(!job.coverage)return '';
  const {percent}=job.coverage;
- return `<span class="jobMatch" title="${esc(matchSummary(job))}"><i aria-hidden="true" style="--coverage:${percent}%"></i>${percent}% ${comparison.sample?'sample ':''}match</span>`
+ return `<span class="jobMatch" title="${esc(matchSummary(job))}"><i aria-hidden="true" style="--coverage:${percent}%"></i>${percent}% match</span>`
 }
 async function loadJobs(id){
  const result=online?await api('jobs'):{jobs:[],states:[],applied:[]};if(id!==routeId)return;
  jobs=[...result.jobs,...linkedRoles,...(result.archived||[])];if(!jobSearchById(selectedJob))selectedJob=null;statusMap=account?Object.fromEntries(result.states.map(v=>[v.job,v.state])):store.get('guestJobs',{});applied=result.applied;
  board.innerHTML=`<div class="boardTop"><div><h1>Find jobs<span>.</span></h1></div><div class="switch"><button data-mode="browse">Explore</button><button data-mode="saved">Saved</button><button data-mode="applied">Applied</button></div></div>
  <div class="jobTools"><input id="query" type="search" aria-label="Search jobs" placeholder="Search job titles, companies or skills" value="${esc(query)}"><div class="typeBox"><button id="contract" title="Employment type" class="fold" aria-controls="typeLinks" aria-expanded="false"><i></i><span>${contract||'All types'}</span></button><div id="typeLinks" class="glassList" hidden><small>Employment type</small>${jobChoices()}</div></div><button class="linkBtn" data-do="undoJob">Undo swipe</button></div>
- <details class="compareSkills"><summary>Matching against <strong id="compareSource"></strong></summary>
- <p id="compareList"></p>
- <p>Percentages show how many listed skills match. If there’s no list, they show how many of your skills appear in the description.</p>
- <label>Try different skills, separated by commas<input id="skillInput" maxlength="500" value="${esc(customSkills)}" placeholder="Python, SQL, communication"></label>
- <button type="button" class="linkBtn" id="resetSkills">Reset comparison</button></details>
  <div id="jobArea"></div>`;
- $('#skillInput').oninput=e=>{customSkills=e.target.value;updateComparison()};
- $('#resetSkills').onclick=()=>{customSkills='';$('#skillInput').value='';updateComparison()};
+ const comparison=jobComparison();
+ for(const job of jobs){
+  job.coverage=comparison?{...matchSkills.coverage(comparison.persona,job),source:comparison.source}:null;
+ }
  $('#query').oninput=e=>{query=e.target.value;selectedJob=null;renderJobs()};
  $('#typeLinks').onclick=e=>{
   const b=e.target.closest('[data-type]');if(!b)return;
@@ -1208,7 +1194,7 @@ async function loadJobs(id){
   $('#contract span').textContent=contract;$('#typeLinks').innerHTML=jobChoices();
   foldMenus();$('#contract').focus();renderJobs()
  };
- updateComparison()
+ renderJobs()
 }
 function jobList(){
  return jobs.filter(j=>(j.active!==false||workMode==='applied')&&(workMode==='saved'?statusMap[j.id]==='saved':workMode==='applied'?applied.includes(j.id):!applied.includes(j.id)&&!['saved','passed'].includes(statusMap[j.id]))&&(!contract||contract==='All types'||contract===j.type)&&[j.title,j.company,j.location,j.skills,j.description].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
@@ -1236,10 +1222,10 @@ function renderJobs(){
  </div></article>
  ${details?`<div class="roleInfo"><div><h3>About the role</h3><p>${esc(j.summary||j.description)}</p>
  ${j.work?`<h3>What you’ll work on</h3><p>${esc(j.work)}</p><h3>Before you apply</h3><p>${esc(j.fit)}</p>`:''}</div>
- <aside><h3>${j.coverage.percent}% ${comparison.sample?'sample ':''}match</h3>
- <p class="coverageInfo">${esc(matchSummary(j))} · ${esc(comparison.source)}</p>
- ${j.coverage.byDescription&&j.coverage.matched.length?`<p class="coverageInfo">${esc(j.coverage.matched.join(', '))}</p>`:''}
- ${skills.length?'<h3>Skills</h3>':''}<div class="jobTags">${skills.map(t=>j.coverage.matched.some(label=>matchSkills.skillKey(label)===matchSkills.skillKey(t))?'<span class="covered">✓ '+esc(t)+'</span>':'<span>'+esc(t)+'</span>').join('')}</div>
+ <aside>${j.coverage?`<h3>${j.coverage.percent}% match</h3>
+ <p class="coverageInfo">${esc(matchSummary(j))} · ${esc(j.coverage.source)}</p>`:''}
+ ${j.coverage?.byDescription&&j.coverage.matched.length?`<p class="coverageInfo">${esc(j.coverage.matched.join(', '))}</p>`:''}
+ ${skills.length?'<h3>Skills</h3>':''}<div class="jobTags">${skills.map(t=>j.coverage?.matched.some(label=>matchSkills.skillKey(label)===matchSkills.skillKey(t))?'<span class="covered">✓ '+esc(t)+'</span>':'<span>'+esc(t)+'</span>').join('')}</div>
  <div class="jobFoot">
  ${j.external?`<a class="readRole" href="${j.external}" target="_blank" rel="noopener noreferrer">View on LinkedIn ↗</a>`:sent?'<strong>Applied ✓'+(j.active===false?' · Closed':'')+'</strong>':'<button class="readRole" data-do="apply">Apply with profile ↗</button>'}
  <button class="linkBtn" data-do="saveToggle">${saved?'Remove from saved':'Save job'}</button></div>
