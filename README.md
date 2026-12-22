@@ -24,15 +24,11 @@ Open [Pathfolio](http://127.0.0.1:4173/). The three slides, sample portfolios, a
 
 On macOS, you can also double-click **Pathfolio.command**. Press Return at the optional key prompt to skip AI. The launcher opens your browser and keeps any key you enter in the server process for that session. Leave Terminal running and press Control-C to stop.
 
-## Head gestures
+## Hand swipes
 
-In [Discover](http://127.0.0.1:4173/#discover) or [applicant review](http://127.0.0.1:4173/#review/demo-software), choose **Head gestures**, allow camera access and look straight ahead until ready.
+In [Discover](http://127.0.0.1:4173/#discover) or [applicant review](http://127.0.0.1:4173/#review/demo-software), choose **Hand swipes** and allow camera access. Hold one hand near the center of the mirrored preview until prompted. Move left to **Like** and open the journey or right to **Pass**. Center your hand again before each swipe. In applicant review, gestures save the same decisions as the buttons.
 
-- Nod down and back to **Like** and open the journey.
-- Shake your head left and right, returning to center, to **Pass**.
-- Trace one small circle with your nose in either direction to **Undo pass**, even on the last card.
-
-Use HTTPS or localhost with an internet connection. After permission, the browser downloads MediaPipe from jsDelivr and the face model from Google Cloud Storage. Video is processed locally. Choose **Stop camera** to turn it off. Leaving the deck or hiding the tab also stops capture.
+Use HTTPS or localhost with an internet connection. After permission, the browser downloads MediaPipe from jsDelivr and the hand model from Google Cloud Storage. Video is processed locally. Choose **Stop camera** to turn it off. Leaving the deck or hiding the tab also stops capture.
 
 ## Hackathon walkthrough
 

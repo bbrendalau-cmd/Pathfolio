@@ -157,12 +157,12 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 }
 </style>
 <main id="v-discover" class="view">
-  <div id="reviewBar" hidden></div><div class="drow"><a class="menuEntry" href="#discover/overview">Candidate overview</a><button hidden id="headToggle" type="button" aria-controls="headPanel" aria-pressed="false">Head gestures</button><div class="filters" id="filters" role="group" aria-label="Filter by field"></div></div>
-  <div id="headPanel" hidden>
+  <div id="reviewBar" hidden></div><div class="drow"><a class="menuEntry" href="#discover/overview">Candidate overview</a><button hidden id="handToggle" type="button" aria-controls="handPanel" aria-pressed="false">Hand swipes</button><div class="filters" id="filters" role="group" aria-label="Filter by field"></div></div>
+  <div id="handPanel" hidden>
     <video muted playsinline aria-hidden="true"></video>
-    <div><strong role="status"></strong><div>Nod to like · Shake to pass<br>Trace a circle with your nose to undo a pass</div><small>Camera video stays on this device.</small></div>
+    <div><strong role="status"></strong><div>← Like · Pass →</div><small>Camera video stays on this device.</small></div>
   </div>
-  <script src="mp/head-gestures.js"></script>
+  <script src="mp/hand-swipes.js"></script>
   <div class="deck" id="deck"></div>
   <div class="actions" id="actions">
     <button class="act like" id="btnLike" aria-label="Like and see journey"><span class="ar">←</span><b>Like</b><small>See journey</small></button>
@@ -721,21 +721,21 @@ function renderFilters(){
  };
 }
 function buildDeck(){deck=review?review.people.filter(p=>review.mode==='all'||p.decision===review.mode):all().filter(p=>filter==='All'||p.field===filter);idx=0;hist=[]}
-const gestures=window.HeadGestures?.connect({
- ready:()=>!flying && !J && !topCard()?.classList.contains('drag') &&
+const hands=window.HandSwipes?.connect({
+ ready:()=>!flying && !J && !!topCard() && !topCard().classList.contains('drag') &&
   !$('#v-discover').hidden && !$('#v-discover').inert && $('#drawer').hidden &&
   !$('dialog[open], .fold[aria-expanded=true]'),
- like,pass,undo:undoPass,toast
+ like,pass,toast
 });
 function renderDeck(){
- gestures?.reset(!!deck[idx],!!hist.length);
+ hands?.reset(!!deck[idx]);
  const el=$('#deck');
  if(review&&!deck.length){
   el.innerHTML='<div class="empty"><div><h2>'+(review.people.length?'No matching applicants.':'No applications yet.')+'</h2><p>'+(review.people.length?'Choose another review status.':'New applications will appear here.')+'</p><a class="tbtn" href="#hiring">← '+(review.preview?'Employer preview':'My openings')+'</a></div></div>';
   $('#actions').style.visibility='hidden';renderProjects(null);return
  }
  if(idx>=deck.length){el.innerHTML=`<div class="empty"><div><h2>${review?'No more applicants here.':"That’s everyone."}</h2><p class="tag" style="margin:0 auto 22px">You’ve shortlisted ${short.length} ${short.length===1?'person':'people'}.</p><button class="tbtn" id="again">Start over</button><button class="tbtn" id="openShort2">Open shortlist</button></div></div>`;
-  $('#again').onclick=()=>{buildDeck();renderDeck()};$('#openShort2').onclick=openDrawer;$('#actions').style.visibility='hidden';if(hist.length){const undo=document.createElement('button');undo.className='tbtn';undo.textContent='Undo pass';undo.onclick=undoPass;el.querySelector('.empty div').append(undo)}renderProjects(null);return}
+  $('#again').onclick=()=>{buildDeck();renderDeck()};$('#openShort2').onclick=openDrawer;$('#actions').style.visibility='hidden';if(hist.length){const undo=document.createElement('button');undo.className='tbtn';undo.textContent='Undo pass';undo.onclick=()=>{idx=hist.pop();if(review)decide(deck[idx],'new');renderDeck()};el.querySelector('.empty div').append(undo)}renderProjects(null);return}
  $('#actions').style.visibility='';
  // Discover highlights two profile items. Applicant review highlights only job matches.
  const featureCount=review?0:2;
@@ -758,17 +758,13 @@ function bindDrag(c){
 }
 function nudge(dir){if(flying)return;const c=topCard();if(!c||c.classList.contains('drag'))return;c.style.transform=dir?`translateX(${dir*18}px) rotate(${dir*.8}deg)`:'';c.querySelectorAll('.stamp').forEach(x=>x.style.opacity=0);const s=c.querySelector(dir<0?'.stamp.like':'.stamp.pass');if(dir&&s)s.style.opacity=.55}
 $('#btnLike').onclick=like;$('#btnPass').onclick=pass;$('#btnLike').onmouseenter=()=>nudge(-1);$('#btnPass').onmouseenter=()=>nudge(1);$('#btnLike').onmouseleave=$('#btnPass').onmouseleave=()=>nudge(0);
-$('#btnUndo').onclick=undoPass;
-function undoPass(){if(!flying&&hist.length){idx=hist.pop();if(review)decide(deck[idx],'new');renderDeck()}};
-$('#filters').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b||flying)return;
- filter=b.dataset.f;renderFilters();buildDeck();renderDeck()
-});
+$('#btnUndo').onclick=()=>{if(!flying&&hist.length){idx=hist.pop();if(review)decide(deck[idx],'new');renderDeck()}};
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||flying)return;filter=b.dataset.f;renderFilters();buildDeck();renderDeck()});
 
 /* ---------------- shortlist ---------------- */
 function updShort(){$('#shortN').textContent=short.length}
 function openDrawer(){
- gestures?.stop();
+ hands?.stop();
  const d=$('#drawer'),items=short.map(byId).filter(Boolean);
  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2>Shortlist</h2><button class="tbtn" id="dClose">Close</button></div>${items.length?`<div class="sl">${items.map(p=>`<button data-j="${esc(p.id)}">${faceHTML(p)}<span><b>${esc(p.name)}</b><small>${esc(p.level||p.course||'')}</small></span></button>`).join('')}</div><button class="tbtn" id="dClear" style="margin-top:16px;padding:0">Clear shortlist</button>`:'<p class="tag" style="margin-top:14px">Nobody yet. Like a student to keep them here.</p>'}`;
  d.hidden=false;hydrate(d);$('#dClose').onclick=()=>d.hidden=true;
@@ -1781,7 +1777,7 @@ async function loadReview(id,version){
  $('.drow .menuEntry').hidden=true;
  $('#reviewBar').hidden=false;$('#reviewBar').innerHTML=`<a href="#hiring">← My openings</a><div class="reviewTitle">${data.job.active===false?`<b>${esc(data.job.title)} · Closed</b>`:""}
  <div class="matchKey">${Persona.matchLabel("direct")}${Persona.matchLabel("transfer")}</div></div><a class="menuEntry" href="#review/${esc(id)}/overview">Applicant overview</a><select aria-label="Review status"><option value="all">All applicants (${data.people.length})</option><option value="new">New</option><option value="liked">Shortlisted</option><option value="passed">Passed</option></select>`;
- $('#reviewBar select').before($('#headToggle'));
+ $('#reviewBar select').before($('#handToggle'));
  $('#reviewBar select').onchange=e=>{review.mode=e.target.value;reviewDeck()};
  reviewDeck();
 }
@@ -1944,8 +1940,8 @@ intro.addEventListener('touchend',e=>{
 });
 
 async function route(){
- gestures?.stop();
- $('#filters').before($('#headToggle'));
+ hands?.stop();
+ $('#filters').before($('#handToggle'));
  Overview.close();
  RoleStreet.close();
  foldMenus();const version=++routeId;
