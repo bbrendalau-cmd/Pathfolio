@@ -38,14 +38,14 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <nav class="menu" aria-label="Main">
    <div id="pageLinks">
     <a href="#discover" data-v="discover">Discover</a>
-    <a href="#jobs" id="findNav" data-v="jobs">Find jobs</a>
-    <a id="makeNav" href="#create" data-v="create">Create your card</a>
+    <a href="#hiring" id="findNav" data-v="hiring">My openings</a>
+    <a hidden id="makeNav" href="#create" data-v="create">Create your card</a>
     <a id="accountNav" href="#login" data-v="login">Log in</a>
    <button id="shortBtn" aria-label="Open shortlist"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21C-7 9 5-2 12 6c7-8 19 3 0 15Z"/></svg><span class="shortLabel">Shortlist</span> <span id="shortN">0</span></button>
    </div>
    <div id="viewSwitch" role="group" aria-label="Choose view">
-    <button data-view="seeker" aria-pressed="true">Employee</button>
-    <button data-view="employer" aria-pressed="false">Employer</button>
+    <button data-view="seeker" aria-pressed="false">Employee</button>
+    <button data-view="employer" aria-pressed="true">Employer</button>
    </div>
   </nav>
 </header>
@@ -1638,7 +1638,7 @@ $('#viewSwitch').onclick=e=>{
  const role=button.dataset.view;
  if(role===activeView&&location.hash&&!location.hash.startsWith('#discover'))return;
  setView(role);
- navTo(role==='employer'?'hiring':'jobs')
+ navTo(role==='employer'?'discover':'jobs')
 };
 function menuAccount(page){
  const employer=activeView==='employer';
@@ -1739,7 +1739,7 @@ async function route(){
  let v=['discover','create','jobs','login','hiring','review'].includes(key)?key:'discover';
  if(!online&&v==='login')v='discover';
  if(account?.role==='employer'&&v==='create')v='hiring';
- if(['hiring','review'].includes(v))setView('employer');
+ if((v==='discover'&&!id)||['hiring','review'].includes(v))setView('employer');
  if(['jobs','create'].includes(v))setView('seeker');
  $('#v-discover').hidden=v!=='discover';$('#v-create').hidden=v!=='create';board.hidden=['discover','create','review'].includes(v);
  document.body.classList.toggle('jobPage',v==='jobs');board.innerHTML='';menuAccount(v);
@@ -1789,7 +1789,6 @@ async function start(){
  normalizePath(draft);
  mine=mine.filter(p=>p&&p.edu);
  renderFilters();buildDeck();renderDeck();updShort();addEventListener('hashchange',route);route();
- if(!online&&!location.hash&&deck[0])openJourney(deck[0]);
 }
 start();
 }
