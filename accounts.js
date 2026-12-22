@@ -1,3 +1,4 @@
+const linkedInProfile=require('./profile-link');
 // Local, single-server persistence. Only the posting owner can retrieve applications.
 const {DatabaseSync}=require('node:sqlite');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
@@ -34,7 +35,7 @@ function cleanProfile(p,uid){
  if(hero.kind==='img'&&asset(hero.src))h={kind:'img',src:hero.src,ai:!!hero.ai};
  if(hero.kind==='3d'&&asset(hero.color))h={kind:'img',src:hero.color};
  if(hero.kind==='sprite'&&asset(hero.sprite))h={kind:'sprite',sprite:hero.sprite,...Object.fromEntries(['fw','fh','n','L','C','R','B'].map(k=>[k,Math.min(16000,Math.max(0,Number(hero[k])||0))]))};
- return {id:uid,...fields(p,'name email level course field'),hero:h,exp:roles,roles,
+ return {id:uid,linkedin:linkedInProfile(p.linkedin),...fields(p,'name email level course field'),hero:h,exp:roles,roles,
  awards:Array.isArray(p.awards)?arr(p.awards).map(v=>str(v,400)):undefined,
  edu,awardCastles:Array.isArray(p.awardCastles)?arr(p.awardCastles).map(placement):undefined,
  persona:{items:arr(p.persona?.items,12).filter(a=>a.t==='say'||/^[a-z]{1,15}$/.test(a.icon)&&!Object.hasOwn(Object.prototype,a.icon)).map(a=>fields(a,'t icon label note lang text')),notes:arr(p.persona?.notes,10).map(a=>fields(a,'k v'))},

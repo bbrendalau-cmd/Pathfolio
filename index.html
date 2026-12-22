@@ -234,12 +234,68 @@ pre.code{background:var(--ink);color:#F6EEE9;border-radius:14px;padding:14px;fon
     <h1 style="margin-top:14px"><span>Show employers</span><em>the real you.</em></h1>
     <p>Choose what your avatar says about you, then add your school journey and projects.</p>
   </div></div>
-  <div class="switches"><button id="fresh">New profile</button><button id="useBrenda">Edit Brenda’s profile</button><button onclick="document.getElementById('restoreFile').click()">Restore download</button><input id="restoreFile" type="file" accept=".html" hidden></div><div class="steps" id="steps"></div>
+  <div class="switches"><button id="openImport">Import résumé or LinkedIn ↗</button><button id="fresh">New profile</button><button id="useBrenda">Edit Brenda’s profile</button><button onclick="document.getElementById('restoreFile').click()">Restore download</button><input id="restoreFile" type="file" accept=".html" hidden></div><div class="steps" id="steps"></div>
   <section class="pane" id="builder"></section>
  </div><aside class="prev" id="prev"></aside></div>
 
 </main>
 
+<dialog id="importDialog" aria-labelledby="importTitle">
+ <button id="cancelImport" aria-label="Close import">×</button>
+ <span class="eb">Create your card</span>
+ <h2 id="importTitle" tabindex="-1">Import your profile</h2>
+ <section id="importSource">
+  <p>Your file stays in this browser. Choose what to save to your draft before you publish.</p>
+  <label for="resume">Résumé or LinkedIn profile PDF</label>
+  <input type="file" id="resume" accept=".pdf,.docx,.txt">
+  <small>PDF, DOCX or TXT · up to 5 MB · selectable text only</small>
+  <label for="sourceText">Or paste your LinkedIn profile or résumé</label>
+  <textarea id="sourceText" rows="6" maxlength="80000" placeholder="Alex Lee&#10;Skills: Figma, Python&#10;Experience&#10;Designer at Studio A | 2023 – Present&#10;Projects&#10;Campus map: An accessible wayfinding app"></textarea>
+  <small>You can edit extracted text here. Use a separate line for each heading and entry.</small>
+  <label for="sourceLink">LinkedIn profile link · optional</label>
+  <input id="sourceLink" type="url" placeholder="https://www.linkedin.com/in/your-name">
+  <small>A link adds a contact button. To fill in your card, include profile text or a file above.</small>
+  <button class="importAction" id="readImport">Review details →</button>
+ </section>
+ <section id="reviewImport" hidden>
+  <p>Check the details before adding them. Existing entries stay in place. Contact details will be visible on your journey if selected.</p>
+  <div id="importRows"></div>
+  <label id="refreshNotes"><input type="checkbox" id="replaceNotes"> Regenerate avatar badges and notes, replacing current edits</label>
+  <div id="starter">
+   <img id="starterPreview" width="72" height="96" alt="Starter avatar preview">
+   <label for="starterStyle">Starter avatar</label>
+   <select id="starterStyle"><option value="short">Short hair</option><option value="curly">Curly hair</option><option value="long">Long hair</option><option value="bun">Bun</option><option value="buzz">Buzz cut</option><option value="hijab">Hijab</option><option value="">Skip avatar</option></select>
+   <small>You can change this in Avatar.</small>
+  </div>
+  <button id="editImport">← Edit source</button>
+  <button class="importAction" id="saveImport">Add to draft</button>
+ </section>
+ <p role="status" id="importError"></p>
+</dialog>
+<style>
+.switches{flex-wrap:wrap}
+.switches #openImport,#importDialog .importAction{background:var(--ink);color:var(--bg);border-radius:24px;padding:11px 18px}
+#openImport:hover,#importDialog .importAction:hover{background:var(--rose)}
+#importDialog{margin:auto;width:min(580px,94vw);max-height:90svh;border:0;border-radius:22px;padding:clamp(20px,4vw,36px);color:var(--ink);background:var(--bg);overscroll-behavior:contain}
+#importDialog::backdrop{background:#23181277;backdrop-filter:blur(5px)}
+#importDialog h2{font:clamp(30px,5vw,44px)/1.15 Italiana,serif;margin:10px 0;outline:none}
+#importDialog p,#importDialog small{display:block;line-height:1.45;color:var(--soft);margin-top:6px}
+#importDialog label{display:block;font-weight:600;margin:20px 0 7px}
+#importDialog [hidden]{display:none}
+#importDialog input:not([type=checkbox]),#importDialog textarea,#starterStyle{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff9;color:inherit;resize:vertical}
+#importDialog button{border:none;background:transparent}
+#importDialog .importAction{margin:22px 0 0}
+#cancelImport{float:right;font-size:28px;width:36px}
+#importDialog #importError:not(:empty){color:#9a3525;margin-top:15px}
+#importRows{margin-top:16px}
+#importRows label{display:grid;grid-template-columns:22px 1fr;gap:3px 8px;border-top:1px solid var(--line);padding:12px 0;margin:0;cursor:pointer}
+#importRows span{grid-column:2;font-weight:400;overflow-wrap:anywhere}
+#importDialog input[type=checkbox]{width:18px;height:18px;accent-color:var(--rose)}
+#starter{border-top:1px solid var(--line);min-height:104px}
+#starterPreview{float:right}
+#starterStyle{width:auto;padding:6px}
+#editImport{margin-right:20px}
+</style>
 <dialog id="notes"></dialog>
 <div id="journey" role="dialog" aria-modal="true" aria-label="Castle journey" hidden>
  <div id="world"></div><div id="markers"></div>
@@ -268,6 +324,7 @@ pre.code{background:var(--ink);color:#F6EEE9;border-radius:14px;padding:14px;fon
 
 <script defer src="portfolio-template.js"></script>
 <script src="mp/three.min.js"></script>
+<script src="profile-link.js"></script>
 <script src="avatar3d.js"></script>
 <script src="avatar-prompt.js"></script>
 <script src="persona-prompt.js"></script>
@@ -591,7 +648,7 @@ function openJourney(p){
  $('.top').inert=$('#v-discover').inert=$('#v-create').inert=true;
  $('#jWho').innerHTML=faceHTML(p)+'<div><b>'+esc(p.name)+'</b><small>Castle journey</small></div>';
  $('#jSteps').innerHTML=st.map((s,i)=>`<button data-i="${i}" class="${s.type==='side'?'branch':''}"><small>${s.type==='side'?'Alongside':yrs(s.from,s.to)||'Stage '+pad(i+1)}</small>${esc(s.label)}</button>`).join('');
- $('#jProjects').hidden=!p.projects.length;$('#jContact').hidden=!p.email;
+ $('#jProjects').hidden=!p.projects.length;$('#jContact').hidden=!p.email&&!linkedInProfile(p.linkedin);
  $('#markers').innerHTML=st.map((s,i)=>`<button data-i="${i}" class="${s.type==='side'?'branch':''}" aria-label="Explore ${esc(s.school)}" title="${esc(s.school)}"><span>${pad(i+1)}</span><b>${esc(s.label)}</b></button>`).join('');
  const pins=$$('#markers button');
  const houses=document.createElement('div');houses.className='houses';$('#markers').append(houses);
@@ -657,7 +714,12 @@ function closeJourney(profile=false){
 }
 $('#jBack').onclick=()=>closeJourney();
 $('#jOver').onclick=()=>goStage(J.cur===-1?0:-1);
-$('#jContact').onclick=()=>showInfo(`<span class="eb">Contact</span><h2>${esc(J.p.name)}</h2><a href="mailto:${esc(encodeURIComponent(J.p.email))}">${esc(J.p.email)}</a>`);
+$('#jContact').onclick=()=>{
+ const p=J.p,link=linkedInProfile(p.linkedin);
+ showInfo(`<span class="eb">Contact</span><h2>${esc(p.name)}</h2>
+ ${p.email?`<a href="mailto:${esc(encodeURIComponent(p.email))}">${esc(p.email)}</a>`:''}
+ ${link?`<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">LinkedIn profile ↗</a></p>`:''}`);
+};
 $('#jProjects').onclick=()=>showInfo(`<span class="eb">${esc(J.p.name)}</span><h2>Projects</h2>${J.p.projects.map((j,i)=>projectLink(J.p,i)).join('')}`);
 $('#zIn').onclick=()=>J.map?.scale(1.23);$('#zOut').onclick=()=>J.map?.scale(1/1.23);$('#centerMap').onclick=()=>goStage(Math.max(0,J.cur));
 $('#journey').onclick=e=>{
@@ -678,7 +740,7 @@ function copyText(t,msg){try{navigator.clipboard.writeText(t).then(()=>toast(msg
 
 
 /* ---------------- create ---------------- */
-const emptyDraft=()=>({id:'',field:'Tech',name:'',course:'',level:'',email:'',skills:'',languages:'',traits:'',expr:'warm',persona:null,av:{...AvatarPrompt.DEF},code:'',roles:[{role:'',org:'',castle:'cover'}],awards:[],edu:[{cid:'first',type:'primary',school:'',course:'',from:'',to:'',awards:''}],projects:[]});
+const emptyDraft=()=>({id:'',field:'Tech',name:'',course:'',level:'',email:'',linkedin:'',skills:'',languages:'',traits:'',expr:'warm',persona:null,av:{...AvatarPrompt.DEF},code:'',roles:[{role:'',org:'',castle:'cover'}],awards:[],edu:[{cid:'first',type:'primary',school:'',course:'',from:'',to:'',awards:''}],projects:[]});
 const brendaDraft=()=>normalizePath({...emptyDraft(),id:'brenda',name:BRENDA.name,course:BRENDA.course,level:BRENDA.level,skills:'Cutting hair\nCrochet',languages:'Chinese, Indonesian, Hokkien',traits:'Creative, Optimistic',persona:structuredClone(BRENDA.persona),roles:structuredClone(BRENDA.roles),awards:[...BRENDA.awards],awardCastles:BRENDA.awardCastles,edu:BRENDA.edu,projects:BRENDA.projects.map(j=>({title:j.title,badge:j.badge||'',where:j.where||'',summary:j.summary||'',img:j.img||'',ref:j.title}))});
 const blankDraft=emptyDraft;
 let draft=blankDraft(),step=1,photo=null,photoAI=null,aiState='',heroD=null,busy=false,keyBg=true;
@@ -769,7 +831,7 @@ function pathData(d){
  const exp=d.roles.filter(r=>r.role.trim()).map(r=>({role:r.role.trim(),org:String(r.org||'').trim(),from:fromYear(r.from),to:toYear(r.to),desc:r.desc||'',castle:r.castle}));
  return {edu,exp,roles:exp,awards:awards.map(a=>a.title.trim()),awardCastles:awards.map(a=>a.castle)}
 }
-const asProfile=d=>({id:'preview',field:d.field,name:d.name.trim()||'Your Name',course:d.course.trim(),level:d.level.trim(),email:d.email.trim(),scene:'cafe',
+const asProfile=d=>({id:'preview',field:d.field,name:d.name.trim()||'Your Name',course:d.course.trim(),level:d.level.trim(),email:d.email.trim(),linkedin:linkedInProfile(d.linkedin),scene:'cafe',
  hero:heroD||{kind:"clay",style:"short"},persona:d.persona,
  ...pathData(d),
  projects:d.projects.filter(j=>String(j.title).trim()).map(j=>{const full=BRENDA.projects.find(x=>x.title===j.ref);return{...(full&&full.title===j.title?full:{}),title:j.title,badge:j.badge,where:j.where,summary:j.summary,img:j.img}})});
@@ -799,6 +861,18 @@ function propPreview(d,plan){
 function fitNotes(){document.querySelectorAll('#builder .entryRow textarea,#builder .noteRow textarea').forEach(grow)}
 addEventListener('resize',fitNotes);
 document.fonts.ready.then(fitNotes);
+$('#openImport').onclick=async()=>{
+ if(busy)return toast('Wait for generation to finish before importing.');
+ try{
+  const {openImport}=await import('./import/dialog.mjs');
+  openImport({draft,hero:heroD,apply:(result,avatar)=>{
+   draft=result;saveDraft();
+   if(avatar){heroD=avatar;saveHero().then(ok=>{if(!ok)toast('Avatar could not be saved on this device.')})}
+   step=1;renderBuilder();renderPrev();$('#steps').scrollIntoView({block:'start'});
+   toast('Draft updated. Review each step before publishing.');
+  }});
+ }catch{toast('Open Pathfolio on the local server to import your profile.')}
+};
 function renderBuilder(){
  const d=draft,b=$('#builder'),is3d=heroD&&heroD.kind==='3d';let h='';
  const codeField=codeRequired||aiState==='code'?`<div class="f"><label for="cd">Access code for AI</label><input type="password" id="cd" data-f="code" value="${esc(d.code)}" autocomplete="off" placeholder="From the site owner"></div>`:'';
@@ -835,6 +909,7 @@ function renderBuilder(){
   <div class="f"><label for="nm">Full name</label><input id="nm" data-f="name" value="${esc(d.name)}" placeholder="Brenda Lau Zhuo Min"></div>
   <div class="two"><div class="f"><label for="cs">Course</label><input id="cs" data-f="course" value="${esc(d.course)}" placeholder="Business Artificial Intelligence System"></div><div class="f"><label for="lv">Year &amp; school</label><input id="lv" data-f="level" value="${esc(d.level)}" placeholder="Sophomore at NUS Computing"></div></div>
   <div class="f"><label for="em">Email · shown on your journey</label><input id="em" type="email" data-f="email" value="${esc(d.email)}" placeholder="you@example.com"></div>
+  <div class="f"><label for="linkedin">LinkedIn profile · shown on your journey</label><input type="url" id="linkedin" data-f="linkedin" value="${esc(d.linkedin)}" placeholder="https://www.linkedin.com/in/your-name"></div>
   ${choices('Field','field',FIELDS.slice(1).map(f=>[f,f]),d.field,'data-f="field"')}
   <span class="eb" style="display:block;margin-top:30px">Journey · schools, oldest first</span>
   ${d.edu.map((e,i)=>`<div class="lr schoolEntry">${choices('School '+pad(i+1),'stage'+i,Object.entries(TYPES).filter(([k])=>k!=='next'&&k!=='work'),e.type,`data-l="edu" data-i="${i}" data-k="type"`)}<div class="g"><input aria-label="School" placeholder="School name" data-l="edu" data-i="${i}" data-k="school" value="${esc(e.school)}"><input aria-label="From year" inputmode="numeric" placeholder="From" data-l="edu" data-i="${i}" data-k="from" value="${esc(e.from??'')}"><input aria-label="To year" placeholder="To / Now" data-l="edu" data-i="${i}" data-k="to" value="${esc(e.to??'')}"></div><input aria-label="Course" placeholder="Course (optional)" data-l="edu" data-i="${i}" data-k="course" value="${esc(e.course)}"><button class="rm" data-rm="edu" data-i="${i}">Remove</button></div>`).join('')}
@@ -883,6 +958,7 @@ function renderBuilder(){
  if(step===5){$('#pvJ').onclick=()=>openJourney(asProfile(draft));$('#pub').onclick=publish;$('#export').onclick=()=>downloadProfile(asProfile(draft))}
 }
 async function downloadProfile(p){
+ if(draft.linkedin.trim()&&!p.linkedin)return toast('Check your LinkedIn profile link in Cover & path.');
  if(!draft.name.trim())return toast('Add your name in Cover & path first.');
  if(!window.portableTemplate)return toast('Open Pathfolio on the local server to download your portfolio.');
  const json=JSON.stringify({...p,id:'portfolio'}).replace(/</g,'\\u003c');
@@ -1014,7 +1090,7 @@ $('#restoreFile').onchange=async e=>{
   const str=v=>typeof v==='string'?v:'';
   const clean=(a,keys)=>Object.fromEntries(keys.split(' ').map(k=>[k,str(a[k])]));
   const dates=a=>({from:Number(a.from)||'',to:Number(a.to)||''});
-  const d={...emptyDraft(),...clean(p,'name course level email field'),persona:Persona.clean(p.persona),
+  const d={...emptyDraft(),...clean(p,'name course level email field'),linkedin:linkedInProfile(p.linkedin),persona:Persona.clean(p.persona),
    awards:(p.awards||[]).map(str),awardCastles:(p.awardCastles||[]).map(str),roles:p.exp.map(a=>({...clean(a,'role org desc castle'),...dates(a)})),
    edu:p.edu.map(a=>({...clean(a,'school course type cid'),...dates(a),awards:a.awards.map(str).join('; ')})),
    projects:p.projects.map(a=>({...clean(a,'title badge where summary'),ref:str(a.title),img:image(a.img)}))};
@@ -1029,6 +1105,7 @@ async function publish(){
  const unnamed=draft.edu.findIndex(e=>!e.school.trim()&&[...draft.roles,...draft.awards].some(a=>['school:'+e.cid,'side:'+e.cid].includes(a.castle)));
  if(unnamed>=0){step=3;renderBuilder();$('#builder [data-k="school"][data-i="'+unnamed+'"]').focus();toast('Name this school or move its entries to another castle.');return}
  if([...draft.edu,...draft.roles].some(e=>(e.school||e.role)&&([e.from,e.to].some(v=>v&&!/^(\d{4}|now|present)$/i.test(v))||(+e.to>0&&+e.from>+e.to)))){step=3;renderBuilder();toast('Check your dates. Use four digits or leave blank.');return}
+ if(draft.linkedin.trim()&&!linkedInProfile(draft.linkedin)){step=3;renderBuilder();$('#linkedin').focus();toast('Check your LinkedIn profile link.');return}
  if(!draft.name.trim()){step=3;renderBuilder();toast('Add your name first');setTimeout(()=>$('#nm')?.focus(),50);return}
  const p=structuredClone({...asProfile(draft),id:draft.id||'me-'+Date.now(),sample:0,own:1});
  if(account?.role==='seeker'){
@@ -1300,7 +1377,7 @@ board.onclick=async e=>{
     const {profile}=await api('profile');
     if(!profile){await remember(selectedJob,'saved');toast('Job saved. Publish your profile before applying.');location.hash='create';return}
     const j=jobSearchById(selectedJob);
-    if(confirm('Submit '+profile.name+'’s published portfolio'+(profile.email?' and '+profile.email:'')+' to '+j.company+' for '+j.title+'?')){
+    if(confirm('Submit '+profile.name+'’s published portfolio'+(profile.email?' and '+profile.email:'')+(profile.linkedin?' and LinkedIn link':'')+' to '+j.company+' for '+j.title+'?')){
      await api('apply',{id:j.id});applied.push(j.id);toast('Application submitted.');renderJobs()
     }break
    }

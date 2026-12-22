@@ -30,6 +30,16 @@ The default host is 127.0.0.1 and port is 4173. To change the port use `PORT=418
 - **Job seeker** — Use a different email to create a Job seeker account. Open Create your card, fill out the steps below and publish. Find jobs searches titles, companies, locations, descriptions and skills. Use the employment type filter, swipe left to save and see details, or swipe right to pass. The buttons and arrow keys also work. Use Undo swipe for the last choice. Open a job posted directly on Pathfolio, select Apply with profile and confirm the employer and role. The employer receives the portfolio as it was when you applied, including the contact email if you added one. Updating your portfolio leaves earlier applications unchanged.
 - **Guest** — Use the links at the top to browse Discover and Find jobs. Ten curated LinkedIn listings open on LinkedIn for applications. The summaries are snapshots and availability can change. Six fictional student cards accompany Brenda’s profile. Guest drafts, saves and shortlists stay in that browser. Sign in first to build a portfolio for applications. To switch roles, select Account → Log out.
 
+## Import a résumé or LinkedIn profile
+
+In **Create your card**, choose **Import résumé or LinkedIn**. Upload a text-based PDF, DOCX or TXT file up to 5 MB, or paste profile text. For LinkedIn, use a saved profile PDF or copy the profile sections. A LinkedIn URL alone adds a contact link. Pathfolio does not fetch the page or sign in to LinkedIn.
+
+Check the extracted text, then choose **Review details**. The local parser looks for English headings such as Skills, Languages, Personality, Education, Experience, Projects and Awards. Use one entry per line, for example `Designer at Studio A | 2023 – Present` or `Campus map: An accessible wayfinding app`. Scans need pasted text. Complex layouts may need corrections. The limits are 20 PDF pages and 80,000 characters.
+
+Select the details to keep and choose **Add to draft**. Email and LinkedIn are unchecked by default because they appear on the published journey and in downloads. Existing entries are kept, and exact duplicates are skipped. New drafts can use a starter avatar with local skill badges. Change the illustration in Avatar, check the dates and castle assignments in Cover & path, then add project images and review before publishing.
+
+Import runs in the browser without an API key. Only the selected draft details and avatar are saved. The source file and pasted text are not uploaded. Publishing, applying, and using AI later share the relevant fields as described below.
+
 ## Create a profile
 
 1. Add skills, languages and personality traits. Generate creates editable notes. A local vocabulary handles previews and provides a fallback if the text model is unavailable. With AI enabled, Generate sends those fields to OpenAI. Check what the notes say about you before publishing.
