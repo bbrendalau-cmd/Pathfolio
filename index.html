@@ -1200,9 +1200,7 @@ function matchSummary(job){
 function jobBadge(job){
  if(!job.coverage)return '';
  const {percent}=job.coverage;
- return `<span class="jobMatch" title="${esc(matchSummary(job))}"><i aria-hidden="true" style="--coverage:${percent}%">
- <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 0C11 7 13 9 20 10C13 11 11 13 10 20C9 13 7 11 0 10C7 9 9 7 10 0Z"/></svg></i>
- <strong>${percent}% <small>${job.coverage.sample?'sample ':''}match</small></strong></span>`
+ return `<span class="jobMatch" title="${esc(matchSummary(job))}"><i aria-hidden="true" style="--coverage:${percent}%"></i>${percent}% ${job.coverage.sample?'sample ':''}match</span>`
 }
 async function loadJobs(id){
  const result=online?await api('jobs'):{jobs:[],states:[],applied:[]};if(id!==routeId)return;
