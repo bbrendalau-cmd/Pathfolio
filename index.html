@@ -166,6 +166,79 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 <div class="pm" id="pm" hidden role="dialog" aria-modal="true" aria-label="Project"></div>
 
 <!-- ============ CREATE ============ -->
+<!-- The introduction is part of the app, excluded from downloaded portfolios. -->
+<link rel="stylesheet" href="mp/intro.css">
+<main id="v-intro" aria-label="About Pathfolio" aria-roledescription="slideshow">
+  <header class="intro-bar">
+    <a class="logo" href="#intro">Pathfolio<img alt="" src="img/star.svg"></a>
+    <nav aria-label="Explore Pathfolio">
+      <a href="#jobs">Find jobs</a>
+      <a href="#discover">Skip to Discover <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <div class="intro-stage" aria-live="polite">
+    <section data-slide="problem" aria-label="1 of 3" aria-roledescription="slide">
+      <div class="intro-copy">
+        <p class="intro-label">The problem</p>
+        <h1>Would you<br>hire <em>Brenda?</em></h1>
+        <p>Two candidates list “Generative AI” on their résumés. You have one interview slot. Who gets the call?</p>
+        <a href="#intro/solution">See what she built <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="intro-art intro-portrait" aria-hidden="true">
+        <img src="img/brenda-studio.png" alt="">
+        <span class="intro-tag">
+          <svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 3l-4 18"/></svg>
+          Generative AI
+        </span>
+        <span class="intro-tag">
+          <svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7"/></svg>
+          NUS Computing
+        </span>
+      </div>
+    </section>
+    <section data-slide="solution" aria-label="2 of 3" aria-roledescription="slide" hidden>
+      <div class="intro-copy">
+        <p class="intro-label">The solution</p>
+        <h1>See the work<br>behind <em>the skill.</em></h1>
+        <p>Pathfolio turns a résumé into an interactive portfolio. Brenda’s final-year project shows how her AI tool turned a butterfly image into a bank card chip design.</p>
+        <a href="#intro/impact">See the impact <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="intro-art intro-cards" role="img" aria-label="Brenda’s bank card designs with suitcase, heart and butterfly-shaped chips">
+        <i></i><i></i><i></i>
+        <span class="intro-tag">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m8 15-1 7 5-3 5 3-1-7"/></svg>
+          Silver Award
+        </span>
+      </div>
+    </section>
+    <section data-slide="impact" aria-label="3 of 3" aria-roledescription="slide" hidden>
+      <div class="intro-copy">
+        <p class="intro-label">The impact</p>
+        <h1>A better first<br><em>question.</em></h1>
+        <p>Employers can ask about a specific design choice. Students like Brenda can show how they tested it.</p>
+        <a href="#discover/brenda">Explore Brenda’s portfolio <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="intro-art intro-dialogue" role="group" aria-label="Example interview">
+        <p><strong>Interviewer</strong>How did you check that a butterfly-shaped chip would work?</p>
+        <p><strong>Brenda</strong>I compared it with the standard layout. It covered all six required contact areas.</p>
+      </div>
+    </section>
+  </div>
+
+  <nav class="intro-controls" aria-label="Slide navigation">
+    <div class="intro-steps">
+      <a href="#intro" aria-current="step"><span>01</span> Problem</a>
+      <a href="#intro/solution"><span>02</span> Solution</a>
+      <a href="#intro/impact"><span>03</span> Impact</a>
+    </div>
+    <div class="intro-arrows">
+      <button type="button" aria-label="Previous slide" disabled>←</button>
+      <button type="button" aria-label="Next slide">→</button>
+    </div>
+  </nav>
+</main>
+
 <link rel="stylesheet" href="mp/street.css">
 <link rel="stylesheet" href="mp/overview.css">
 <dialog id="overview" aria-labelledby="overview-title"></dialog>
@@ -1723,6 +1796,46 @@ function showOverview(page,id){
   }
  })
 }
+const routeParts=()=>(location.hash.slice(1)||'intro').split('/');
+const intro=$('#v-intro'),slides=$$('[data-slide]'),steps=$$('.intro-steps a');
+const [previousSlide,nextSlide]=$$('.intro-arrows button');
+// Offline exports keep the standalone header.
+$('.top .logo').href='#intro';
+function showSlide(name){
+ const current=Math.max(0,slides.findIndex(slide=>slide.dataset.slide===name));
+ const focus=document.activeElement;
+ slides.forEach((slide,i)=>{
+  slide.hidden=i!==current;
+  if(i===current)steps[i].setAttribute('aria-current','step');
+  else steps[i].removeAttribute('aria-current')
+ });
+ previousSlide.disabled=current===0;
+ nextSlide.disabled=current===slides.length-1;
+ if(focus.closest('.intro-copy')&&!slides[current].contains(focus))slides[current].querySelector('a').focus({preventScroll:true});
+ if(focus.matches('.intro-arrows button:disabled'))steps[current].focus({preventScroll:true})
+}
+function moveSlide(offset){
+ const current=slides.findIndex(slide=>!slide.hidden);
+ const target=steps[current+offset];
+ if(target)location.hash=target.hash
+}
+previousSlide.onclick=()=>moveSlide(-1);
+nextSlide.onclick=()=>moveSlide(1);
+addEventListener('keydown',e=>{
+ if(intro.hidden||e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault();moveSlide(e.key==='ArrowLeft'?-1:1)
+ }
+});
+let touchStart;
+intro.addEventListener('touchstart',e=>{touchStart=e.touches.length===1?e.touches[0]:null},{passive:true});
+intro.addEventListener('touchend',e=>{
+ if(!touchStart)return;
+ const dx=e.changedTouches[0].clientX-touchStart.clientX,dy=e.changedTouches[0].clientY-touchStart.clientY;
+ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)moveSlide(dx<0?1:-1);
+ touchStart=null
+});
+
 async function route(){
  Overview.close();
  RoleStreet.close();
@@ -1730,20 +1843,22 @@ async function route(){
  if(J)closeJourney();if(!$('#pm').hidden)closeProject();$('#drawer').hidden=true;
  if(review){review=null;short=store.get('pf-short',[]);filter='All';renderFilters();buildDeck();renderDeck();updShort()}
  $('#reviewBar').hidden=true;$('#filters').parentNode.hidden=false;
- const [key,id,section]=location.hash.slice(1).split('/');
+ const [key,id,section]=routeParts();
  if(key!=='jobs')selectedJob=null;
- let v=['discover','create','jobs','login','hiring','review'].includes(key)?key:'discover';
+ let v=['intro','discover','create','jobs','login','hiring','review'].includes(key)?key:'discover';
  if(!online&&v==='login')v='discover';
  if(account?.role==='employer'&&v==='create')v='hiring';
- if((v==='discover'&&!id)||['hiring','review'].includes(v))setView('employer');
+ if((v==='discover'&&(!id||id===BRENDA.id))||['hiring','review'].includes(v))setView('employer');
  if(['jobs','create'].includes(v))setView('seeker');
- $('#v-discover').hidden=v!=='discover';$('#v-create').hidden=v!=='create';board.hidden=['discover','create','review'].includes(v);
+ intro.hidden=v!=='intro';
+ $('#v-discover').hidden=v!=='discover';$('#v-create').hidden=v!=='create';board.hidden=['intro','discover','create','review'].includes(v);
  document.body.classList.toggle('jobPage',v==='jobs');board.innerHTML='';menuAccount(v);
  $$('.menu a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0);
  try{
-  if(v==='discover'&&id===employeeSample.id){
-   filter='All';renderFilters();buildDeck();idx=deck.indexOf(employeeSample);renderDeck()
+  if(v==='intro')showSlide(id);
+  if(v==='discover'&&(id===employeeSample.id||id===BRENDA.id)){
+   filter='All';renderFilters();buildDeck();idx=Math.max(0,deck.findIndex(p=>p.id===id));renderDeck()
   }
   if(v==='create'){renderBuilder();renderPrev()}
   if(v==='login')rolePage();
@@ -1762,6 +1877,11 @@ async function route(){
  }catch(e){if(routeId===version){board.hidden=false;board.innerHTML='<p class="emptyJobs">'+esc(e.message)+' <a href="#login">Account →</a></p>'}}
 }
 async function start(){
+ // Keep slide navigation separate from candidate decisions while restoring the session.
+ $('#v-discover').hidden=true;
+ const [page,slide]=routeParts();
+ intro.hidden=page!=='intro';
+ if(!intro.hidden)showSlide(slide);
  if(!staticSite)try{account=(await api('session')).user;online=true}catch{}
  setView(account?.role||(store.get('preferredView','seeker')==='employer'?'employer':'seeker'));
  if(account){scope='u-'+account.id+'-';mine=[];short=store.get('pf-short',[]);heroD=null;
