@@ -190,7 +190,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
         <p>By résumé 87, you’re skimming. The same templates, buzzwords and lists of skills blur together.
           <strong>What if that “Generative AI” bullet you skipped was Brenda’s award-winning project?</strong>
         </p>
-        <a href="#intro/solution">See what Brenda built <span aria-hidden="true">→</span></a>
+        <a href="#intro/solution">Meet Brenda <span aria-hidden="true">→</span></a>
       </div>
       <div class="intro-art intro-stack" role="img" aria-label="Three example résumés in the same format. Each lists creativity and generative AI. Brenda’s is number 87 of 200.">
         <div class="intro-sheet">
@@ -215,29 +215,38 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     </section>
     <section data-slide="solution" aria-label="2 of 3" aria-roledescription="slide" hidden>
       <div class="intro-copy">
-        <p class="intro-label">The solution</p>
-        <h1>See the work<br>behind <em>the skill.</em></h1>
-        <p>Pathfolio turns résumés into interactive portfolios. Open Brenda’s project and you can see how her AI tool turned a butterfly image into a bank card chip design.</p>
-        <a href="#intro/impact">See the impact <span aria-hidden="true">→</span></a>
+        <p class="intro-label">For employers</p>
+        <h1>Like or pass?<br><em>Try a swipe.</em></h1>
+        <p>Open Brenda’s card. Swipe right to pass, or left to like her and zoom into her journey. Explore the project that won her a silver award.</p>
+        <a href="#intro/impact">See the candidate view <span aria-hidden="true">→</span></a>
       </div>
-      <div class="intro-art intro-cards" role="img" aria-label="Brenda’s bank card designs with suitcase, heart and butterfly-shaped chips">
-        <i></i><i></i><i></i>
-        <span class="intro-tag">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m8 15-1 7 5-3 5 3-1-7"/></svg>
-          Silver Award
-        </span>
+      <div class="intro-screens">
+        <a href="#discover/brenda" aria-label="Open Brenda’s candidate card in Discover">
+          <img src="img/intro/brenda.webp" alt="Brenda’s Discover card with Like and Pass controls">
+          <img src="img/intro/journey.webp" alt="Brenda’s Temasek Polytechnic island with her internship, smart card project and silver award" hidden>
+        </a>
+        <div role="group" aria-label="Employer screenshots">
+          <button aria-pressed="true">Candidate card</button>
+          <button aria-pressed="false">Journey map</button>
+        </div>
       </div>
     </section>
     <section data-slide="impact" aria-label="3 of 3" aria-roledescription="slide" hidden>
       <div class="intro-copy">
-        <p class="intro-label">The impact</p>
-        <h1>A better first<br><em>question.</em></h1>
-        <p>Employers can ask about a specific design choice. Students like Brenda can show how they tested it.</p>
-        <a href="#discover/brenda">Explore Brenda’s portfolio <span aria-hidden="true">↗</span></a>
+        <p class="intro-label">For candidates</p>
+        <h1>Your virtual<br><em>career fair.</em></h1>
+        <p>Choose a role, visit a booth and try a short test before you apply. As an AI Trainer, how would you teach a team to answer customer emails?</p>
+        <a href="#jobs">Explore all roles <span aria-hidden="true">→</span></a>
       </div>
-      <div class="intro-art intro-dialogue" role="group" aria-label="Example interview">
-        <p><strong>Interviewer</strong>How did you check that a butterfly-shaped chip would work?</p>
-        <p><strong>Brenda</strong>I compared it with the standard layout. It covered all six required contact areas.</p>
+      <div class="intro-screens">
+        <a href="#jobs/linkedin-4399894425" aria-label="Try the AI Trainer role demo">
+          <img src="img/intro/town.webp" alt="AI Trainer town with nine practice stations to visit">
+          <img src="img/intro/quiz.webp" alt="The Retail studio challenge asks which AI lesson would help a team handle delayed deliveries" hidden>
+        </a>
+        <div role="group" aria-label="Candidate screenshots">
+          <button aria-pressed="true">Role booths</button>
+          <button aria-pressed="false">Sample challenge</button>
+        </div>
       </div>
     </section>
   </div>
@@ -245,8 +254,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <nav class="intro-controls" aria-label="Slide navigation">
     <div class="intro-steps">
       <a href="#intro" aria-current="step"><span>01</span> Problem</a>
-      <a href="#intro/solution"><span>02</span> Solution</a>
-      <a href="#intro/impact"><span>03</span> Impact</a>
+      <a href="#intro/solution"><span>02</span> Employers</a>
+      <a href="#intro/impact"><span>03</span> Candidates</a>
     </div>
     <div class="intro-arrows">
       <button type="button" aria-label="Previous slide" disabled>←</button>
@@ -1826,6 +1835,15 @@ const intro=$('#v-intro'),slides=$$('[data-slide]'),steps=$$('.intro-steps a');
 const [previousSlide,nextSlide]=$$('.intro-arrows button');
 // Offline exports keep the standalone header.
 $('.top .logo').href='#intro';
+for(const gallery of $$('.intro-screens')){
+ const images=gallery.querySelectorAll('img'),buttons=gallery.querySelectorAll('button');
+ buttons.forEach((button,index)=>button.onclick=()=>{
+  buttons.forEach((option,i)=>{
+   option.setAttribute('aria-pressed',String(i===index));
+   images[i].hidden=i!==index
+  })
+ })
+}
 function showSlide(name){
  const current=Math.max(0,slides.findIndex(slide=>slide.dataset.slide===name));
  const focus=document.activeElement;

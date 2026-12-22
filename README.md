@@ -8,7 +8,7 @@ Imagine hiring one intern. You open the first résumé and read every line. By t
 
 Brenda built an AI tool that turned a butterfly image into a bank card chip design. She checked it against the standard layout to make sure it covered all six required contact areas. A recruiter scanning a skills list could miss the most interesting part of her work.
 
-Pathfolio turns a résumé into an interactive portfolio. Employers can open the project, see the design and ask Brenda how she tested it. Students can show the decisions behind their work and try tasks from a job before applying.
+Pathfolio lets employers swipe through candidate cards and explore the journeys behind them. Candidates get a virtual career fair where they can visit a booth, try a task and see how the work feels before applying.
 
 ![The opening slide shows three nearly identical résumés. Brenda’s is number 87 of 200.](docs/intro.png)
 
@@ -37,15 +37,12 @@ The 200 applications are an illustrative hiring scenario. Advance at your own pa
 | Slide | What to say |
 | --- | --- |
 | [01 · Problem](http://127.0.0.1:4173/#intro) | “Imagine 200 applications for one internship. How many times can you read the same list of skills before you start skimming? You just passed résumé 87. Let me show you what you missed.” |
-| [02 · Solution](http://127.0.0.1:4173/#intro/solution) | “Pathfolio lets us open the project behind that line. Brenda’s tool turned a butterfly into a chip design. The hard part was keeping all six contact areas intact.” |
-| [03 · Impact](http://127.0.0.1:4173/#intro/impact) | “Now I can ask Brenda how she tested that design. She gets to explain her engineering decisions, and I can hear how she thinks.” |
+| [02 · Employers](http://127.0.0.1:4173/#intro/solution) | “Here’s Brenda again. Swipe left to like her and zoom into her journey. At Temasek Polytechnic, that ‘Generative AI’ bullet becomes a butterfly-shaped chip. Swipe right to pass and meet the next candidate.” |
+| [03 · Candidates](http://127.0.0.1:4173/#intro/impact) | “Now imagine you’re the candidate. Walk into a virtual career fair, pick a booth and try the job. Could you teach an AI lesson, check a floor plan or plan a project?” |
 
-**Go straight from the pitch to the product.** Select **Explore Brenda’s portfolio → View projects → Gen-AI Smart Cards**. Open **Explore project** and scroll through the gallery from the butterfly design to the contact layout. Press Escape to return to the profile. Opening the portfolio leaves the shortlist unchanged.
+**Demo the employer view.** Select **Meet Brenda**. Switch between **Candidate card** and **Journey map** to present the screenshots. Click the screenshot to open Brenda’s live profile. Choose **Like → Temasek Polytechnic** to zoom into her journey. Like adds Brenda to the shortlist. Pass shows the next candidate.
 
-Choose a perspective for the rest of the demo.
-
-- **Employer** — Open the [candidate gallery](http://127.0.0.1:4173/#discover/overview) and choose **Journey** on Brenda’s card. Select **Temasek Polytechnic** in her highlights to see the project, award and suggested interview question. Then open the [software internship preview](http://127.0.0.1:4173/#review/demo-software) to see skill matches for a specific job.
-- **Employee** — Open the [AI Trainer town](http://127.0.0.1:4173/#jobs/linkedin-4399894425). Choose **Stations → Module lab** to arrange the steps of an AI lesson, or **Start shift** to try the nine activities in order. **Role details** opens the job description. Practice progress stays in the browser and is separate from applications.
+**Demo the candidate view.** Select **See the candidate view**. Switch between **Role booths** and **Sample challenge** for screenshots from the AI Trainer demo. Click the screenshot, then **Stations → Retail studio** to try the question. Practice stays separate from applications. Choose **Explore all roles** on slide 3 to try another job.
 
 ## Explore hiring and job search
 
