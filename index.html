@@ -944,6 +944,7 @@ function renderBuilder(){
    </div></article>`).join('')}</div>
   <button class="add" data-add="projects">+ Add a project</button>`;
  if(step===5)h=`<span class="eb">Publish</span><h2>What employers see</h2><p class="sub">Your cover, then your projects underneath. Walk your journey once, then add yourself to the deck.</p>
+  <button class="add" id="reviewDuplicates" hidden>Review duplicate imports</button>
   <div class="pvcard">${cardHTML(asProfile(draft),false,1)}</div>
   <div class="nav2"><button class="act like" id="pvJ"><span class="ar">←</span><b>Journey</b><small>Preview it</small></button><button class="act pass" id="pub"><small>Add to Discover</small><b>Publish</b><span class="ar">→</span></button></div>
   <p class="tip">${account?.role==='seeker'?'Publishing saves your latest portfolio to your account. Employers receive a copy when you apply.':'Publish saves your profile on this browser. Sign in before creating an account portfolio. Guest drafts stay on this browser.'} Download a separate copy to share your profile, email and projects with employers.</p><button id="export">Download portfolio ↓</button>`;
@@ -983,6 +984,20 @@ function renderBuilder(){
  const ch=$('#clearHero');if(ch)ch.onclick=()=>{heroD=null;saveHero();renderBuilder();renderPrev()};
  const g=$('#gen');if(g)g.onclick=generate;
  if(step===3)$('#previewPath').onclick=()=>openJourney(asProfile(draft));
+ if(step===5 && (d.roles.length>1 || d.projects.length>1)){
+  const review=$('#reviewDuplicates');
+  import('./import/profile.mjs').then(({reviewDuplicates})=>{
+   if(!review.isConnected || d!==draft)return;
+   const {changes}=reviewDuplicates(d);
+   if(!changes.length)return;
+   review.hidden=false;
+   review.onclick=()=>{
+    const {changes,result}=reviewDuplicates(draft);
+    if(!confirm('Apply these changes to your local draft? Published cards stay unchanged.\n\n'+changes.join('\n\n')))return;
+    draft=result;saveDraft();renderBuilder();renderPrev();toast('Draft updated.');
+   };
+  }).catch(()=>{});
+ }
  if(step===5){$('#pvJ').onclick=()=>openJourney(asProfile(draft));$('#pub').onclick=publish;$('#export').onclick=()=>downloadProfile(asProfile(draft))}
 }
 async function downloadProfile(p){

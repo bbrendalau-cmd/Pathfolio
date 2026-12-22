@@ -76,10 +76,12 @@ function timeline(lines, education, linkedIn) {
     return {role, org, desc:parts.join(' '), castle:'work', ...range};
   }).filter(item => item.school || item.role);
 }
+const continuation = line => /^(?:help|enable|allow|provide|support)\b.*[.!?]$/i.test(line) && !line.includes(':');
+
 function projects(lines) {
   const out = [];
   for (const line of lines) {
-    if (out.length && /^(built|designed|created|developed|led|implemented|a |an |using |managed|launched|worked )/i.test(line)) {
+    if (out.length && (continuation(line) || /^(built|designed|created|developed|led|implemented|a |an |using |managed|launched|worked )/i.test(line))) {
       out.at(-1).summary = (out.at(-1).summary + ' ' + line).trim();
       continue;
     }
@@ -132,22 +134,63 @@ const labels = {name:'Full name',course:'Course',level:'School',field:'Suggested
   roles:'Experience',projects:'Project',awards:'Award',email:'Public email',linkedin:'Public LinkedIn link'};
 const identity = {
   edu: e => [e.school,e.course,e.from],
-  roles: r => [r.role,r.org,r.from],
+  roles: r => [r.role.replace(/\s+[-–—]\s+|\s*[,/]\s*/g,' '),r.org,r.from],
   projects: j => [j.title],
   awards: a => [a.title]
 };
+function signatures(id,item) {
+  const keys=[key(identity[id](item).join('|'))];
+  const summary=id==='projects' && key(item.summary||'');
+  if (summary && summary.length>=45) keys.push('summary:'+summary);
+  return keys;
+}
+
+// Preview repairs separately so opening an existing draft never changes it.
+export function reviewDuplicates(draft) {
+  const changes=[];
+  const result=structuredClone(draft);
+  for (const id of ['roles','projects']) {
+    const keep=[], seen=new Map();
+    for (const item of result[id]) {
+      const keys=signatures(id,item);
+      const same=keys.map(k=>seen.get(k)).find(Boolean);
+      if (id==='roles' && same && item.role && item.org && item.from &&
+          item.to===same.to && item.desc===same.desc && item.castle===same.castle) {
+        changes.push('Remove repeated role: '+item.role+' ('+item.org+')');
+        continue;
+      }
+      if (id==='projects' && item.autoPath && !item.badge && !item.where) {
+        if (same && same.summary && same.summary===item.summary) {
+          changes.push('Keep “'+same.title+'” instead of “'+item.title+'” and its cover');
+          continue;
+        }
+        const previous=keep.at(-1);
+        if (previous?.autoPath && !item.summary && continuation(item.title)) {
+          changes.push('Move “'+item.title+'” into “'+previous.title+'” and remove its separate cover');
+          previous.summary=(previous.summary+' '+item.title).trim();
+          continue;
+        }
+      }
+      for (const k of keys) seen.set(k,item);
+      keep.push(item);
+    }
+    result[id]=keep;
+  }
+  return {changes,result};
+}
+
 export function suggestions(draft, data) {
   const rows = [];
   for (const [id,label] of Object.entries(labels)) {
     const value = data[id];
     if (!value) continue;
     if (identity[id]) {
-      const signature = item => key(identity[id](item).join('|'));
-      const seen = new Set(draft[id].map(signature));
+      const seen = new Set(draft[id].flatMap(item=>signatures(id,item)));
       const limit = id==='edu' ? 14 : 30;
       for (const item of value) {
-        if (seen.has(signature(item))) continue;
-        seen.add(signature(item));
+        const keys=signatures(id,item);
+        if (keys.some(k=>seen.has(k))) continue;
+        for (const k of keys) seen.add(k);
         const display = [item.school,item.course,item.role,item.org,item.title,
           [item.from,item.to].filter(Boolean).join(' – '),item.desc,item.summary].filter(Boolean).join(' · ');
         rows.push({id,label,value:item,display,checked:true,limit});

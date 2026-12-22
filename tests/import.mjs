@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {merge, parse, suggestions} from '../import/profile.mjs';
+import {merge, parse, suggestions, reviewDuplicates} from '../import/profile.mjs';
 import {readFile} from '../import/reader.mjs';
 import linkedInProfile from '../profile-link.js';
 
@@ -89,3 +89,24 @@ assert.equal(built.roles[0].castle,'work');
 assert.equal(built.roles[1].castle,'school:'+built.edu[0].cid);
 assert.equal(imported.roles[1].castle,'work');
 console.log('LinkedIn grouped roles and journey placement passed.');
+
+const role={role:'Lead / Platform / Tools',org:'Studio',from:'2021',to:'2023',castle:'work',desc:''};
+const project={title:'Travel app',summary:'Created a trip planner that compares train and bus departures.',autoPath:true,img:'original'};
+const duplicate={...project,title:'Trip planning',img:'other'};
+const legacy={...draft,roles:[role,{...role,role:'Lead, Platform - Tools'}],
+  projects:[project,duplicate,{title:'Help travellers compare tickets.',summary:'',autoPath:true},
+    {title:'Enable travellers to book seats.',summary:'',autoPath:true}]};
+const repair=reviewDuplicates(legacy);
+assert.equal(repair.changes.length,4);
+assert.equal(repair.result.roles.length,1);
+assert.equal(repair.result.projects.length,1);
+assert.equal(repair.result.projects[0].img,'original');
+assert.match(repair.result.projects[0].summary,/tickets\. Enable travellers/);
+assert.equal(legacy.projects.length,4);
+assert.deepEqual(reviewDuplicates(repair.result).changes,[]);
+assert.deepEqual(suggestions(legacy,{roles:[{...role,role:'Lead - Platform, Tools'}],projects:[{...project,title:'Other title'}]}),[]);
+assert.equal(suggestions(legacy,{roles:[{...role,from:'2024'}]}).length,1);
+const multi=parse('Projects\nTravel app\nLaunched an app.\nHelp travellers compare tickets.\nEnable travellers to book seats.\nLibrary app');
+assert.equal(multi.projects.length,2);
+assert.match(multi.projects[0].summary,/book seats/);
+console.log('Repeated imports and draft repair preview passed.');
