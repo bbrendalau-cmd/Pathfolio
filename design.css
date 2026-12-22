@@ -155,3 +155,9 @@
  #deck .spaced .matchLabel{font-size:12px}
  #deck .spaced .pi .bub{font-size:13px;padding-inline:5px}
 }
+
+#handToggle{border:1px solid var(--line);border-radius:24px;padding:8px 14px;font-size:15px;font-weight:600;color:var(--ink)}
+#handToggle:hover,#handToggle[aria-pressed=true]{color:white;background:var(--rose)}
+#handPanel{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px;color:var(--ink);line-height:1.35}
+#handPanel video{width:min(30vw,128px);aspect-ratio:4/3;object-fit:contain;transform:scaleX(-1);border-radius:12px;background:var(--ink)}
+#handPanel small{color:var(--mute)}

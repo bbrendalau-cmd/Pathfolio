@@ -154,7 +154,12 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 }
 </style>
 <main id="v-discover" class="view">
-  <div id="reviewBar" hidden></div><div class="drow"><a class="menuEntry" href="#discover/overview">Candidate overview</a><span class="eb"><span class="swipe-icon">↔</span> Swipe or click to explore</span><div class="filters" id="filters" role="group" aria-label="Filter by field"></div></div>
+  <div id="reviewBar" hidden></div><div class="drow"><a class="menuEntry" href="#discover/overview">Candidate overview</a><button hidden id="handToggle" type="button" aria-controls="handPanel" aria-pressed="false">Camera swipes</button><div class="filters" id="filters" role="group" aria-label="Filter by field"></div></div>
+  <div id="handPanel" hidden>
+    <video muted playsinline aria-hidden="true"></video>
+    <div><strong role="status"></strong><div>← Like · Pass →</div><small>Camera video stays on this device.</small></div>
+  </div>
+  <script src="mp/hand-swipes.js"></script>
   <div class="deck" id="deck"></div>
   <div class="actions" id="actions">
     <button class="act like" id="btnLike" aria-label="Like and see journey"><span class="ar">←</span><b>Like</b><small>See journey</small></button>
@@ -673,7 +678,14 @@ addEventListener('keydown',e=>{if(e.key!=='Escape'||$('dialog[open]'))return;if(
 /* ---------------- discover ---------------- */
 function renderFilters(){$('#filters').innerHTML=FIELDS.map(f=>`<button data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('')}
 function buildDeck(){deck=review?review.people.filter(p=>review.mode==='all'||p.decision===review.mode):all().filter(p=>filter==='All'||p.field===filter);idx=0;hist=[]}
+const hands=window.HandSwipes?.connect({
+ ready:()=>!flying && !J && !!topCard() && !topCard().classList.contains('drag') &&
+  !$('#v-discover').hidden && !$('#v-discover').inert && $('#drawer').hidden &&
+  !$('dialog[open], .fold[aria-expanded=true]'),
+ like,pass,toast
+});
 function renderDeck(){
+ hands?.reset(!!deck[idx]);
  const el=$('#deck');
  if(review&&!deck.length){
   el.innerHTML='<div class="empty"><div><h2>'+(review.people.length?'No matching applicants.':'No applications yet.')+'</h2><p>'+(review.people.length?'Choose another review status.':'New applications will appear here.')+'</p><a class="tbtn" href="#hiring">← '+(review.preview?'Employer preview':'My openings')+'</a></div></div>';
@@ -709,6 +721,7 @@ $('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');
 /* ---------------- shortlist ---------------- */
 function updShort(){$('#shortN').textContent=short.length}
 function openDrawer(){
+ hands?.stop();
  const d=$('#drawer'),items=short.map(byId).filter(Boolean);
  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2>Shortlist</h2><button class="tbtn" id="dClose">Close</button></div>${items.length?`<div class="sl">${items.map(p=>`<button data-j="${esc(p.id)}">${faceHTML(p)}<span><b>${esc(p.name)}</b><small>${esc(p.level||p.course||'')}</small></span></button>`).join('')}</div><button class="tbtn" id="dClear" style="margin-top:16px;padding:0">Clear shortlist</button>`:'<p class="tag" style="margin-top:14px">Nobody yet. Like a student to keep them here.</p>'}`;
  d.hidden=false;hydrate(d);$('#dClose').onclick=()=>d.hidden=true;
@@ -1695,6 +1708,7 @@ async function loadReview(id,version){
  $('#v-discover').hidden=false;$('#filters').parentNode.hidden=true;
  $('#reviewBar').hidden=false;$('#reviewBar').innerHTML=`<a href="#hiring">← ${demo?'Employer preview':'My openings'}</a><div class="reviewTitle"><b>${esc(data.job.title)}</b>
  <div class="matchKey">${Persona.matchLabel("direct")}${Persona.matchLabel("transfer")}</div></div><a class="menuEntry" href="#review/${esc(id)}/overview">Applicant overview</a><select aria-label="Review status"><option value="all">All applicants (${data.people.length})</option><option value="new">New</option><option value="liked">Shortlisted</option><option value="passed">Passed</option></select>`;
+ $('#reviewBar select').before($('#handToggle'));
  $('#reviewBar select').onchange=e=>{review.mode=e.target.value;reviewDeck()};
  reviewDeck();
 }
@@ -1848,6 +1862,8 @@ intro.addEventListener('touchend',e=>{
 });
 
 async function route(){
+ hands?.stop();
+ $('#filters').before($('#handToggle'));
  Overview.close();
  RoleStreet.close();
  foldMenus();const version=++routeId;
