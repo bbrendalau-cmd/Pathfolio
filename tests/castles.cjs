@@ -12,6 +12,21 @@ const {BRENDA,brendaDraft,stagesOf,pathData,normalizePath,reconcilePath,journeyL
  section('const toYear=', 'const asProfile='),section('function journeyLayout','window.makeWorld',read('castle.js')),
  'return {BRENDA,brendaDraft,stagesOf,pathData,normalizePath,reconcilePath,journeyLayout}'
 ].join('\n'))({DEF:{}});
+const {highlightRows,storyHTML,interviewQuestion}=new Function(
+ section('const esc=', '\n')+section('const storyFields=', 'function openJourney')+
+ 'return {highlightRows,storyHTML,interviewQuestion}')();
+const story=brendaDraft();
+story.roles[0].outcome='  <example>  ';
+story.roles[1].castle='cover';
+story.roles[1].lesson='Cover only';
+const stages=stagesOf({...story,...pathData(story)});
+const highlights=highlightRows(stages,story);
+assert.doesNotMatch(highlights,/Cover only|<example>/);
+assert.match(storyHTML(stages[2].jobs[0]),/&lt;example&gt;/);
+assert.match(highlights,/data-go="2"/);
+assert.match(interviewQuestion(stages[2],story),/Smart Card/);
+assert.equal(storyHTML({}),'');
+assert.equal(interviewQuestion(stages[0],story),'');
 const draft=brendaDraft();
 const preview=d=>stagesOf({...d,...pathData(d)});
 function checkBrenda(st){

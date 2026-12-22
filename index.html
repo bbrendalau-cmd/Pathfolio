@@ -245,7 +245,7 @@ pre.code{background:var(--ink);color:#F6EEE9;border-radius:14px;padding:14px;fon
  <div id="world"></div><div id="markers"></div>
  <div class="float who" id="jWho"></div>
  <nav class="float jNav" aria-label="Journey">
-  <button id="jOver">Map</button><button id="jProjects">Projects</button><button id="jContact">Contact</button><button id="jBack">Exit ×</button>
+  <button id="jOver">Map</button><button id="jHighlights">Highlights</button><button id="jProjects">Projects</button><button id="jContact">Contact</button><button id="jBack">Exit ×</button>
  </nav>
  <div class="tools"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="centerMap" aria-label="Centre on current castle">◎</button></div>
  <aside class="float" id="jPanel" aria-live="polite"></aside>
@@ -347,7 +347,7 @@ const BRENDA={id:'brenda',sample:0,own:1,field:'Tech',name:'Brenda Lau Zhuo Min'
  roles:[{role:'Business Analyst Intern',org:'GovTech Singapore',castle:'school:tp'},{role:'Private Tutor for Chinese Language',castle:'school:tp'}],
  awards:['Silver Award | Gen-AI Smart Card Chip Design | TP Infotech Day 2025','Finalist | Youth Impact Hack Social Impact Hackathon 2026'],
  awardCastles:['school:tp','school:nus'],
- edu:[{cid:'rivervale',type:'primary',school:'Rivervale Primary School',course:'',from:null,to:null,awards:[]},{cid:'chij',type:'secondary',school:'CHIJ St. Joseph Convent Secondary School',course:'',from:null,to:null,awards:[]},{cid:'tp',type:'poly',school:'Temasek Polytechnic',course:'Final Year Project with Smartflex Technology',from:null,to:2025,awards:[]},{cid:'nus',type:'uni',school:'NUS Computing',course:'Business Artificial Intelligence System',from:2025,to:null,awards:[]}],
+ edu:[{cid:'rivervale',type:'primary',school:'Rivervale Primary School',course:'',from:null,to:null,awards:[]},{cid:'chij',type:'secondary',school:'CHIJ St. Joseph Convent Secondary School',course:'',from:null,to:null,awards:[]},{cid:'tp',decision:'I built separate workflows for designers starting with a text prompt and those bringing an image. Both had to preserve the same six contact areas.',outcome:'I checked the generated chips against the ISO layout. All six areas were covered, with a 3.5 mm gap to the card number.',type:'poly',school:'Temasek Polytechnic',course:'Final Year Project with Smartflex Technology',from:null,to:2025,awards:[]},{cid:'nus',decision:'For Hock Hua, I proposed two ways to check in. Customers could opt into face recognition or keep using a QR card without sharing a biometric template.',type:'uni',school:'NUS Computing',course:'Business Artificial Intelligence System',from:2025,to:null,awards:[]}],
  exp:[{castle:'school:tp',role:'Business Analyst Intern',org:'GovTech Singapore',from:null,to:null,desc:''},{castle:'school:tp',role:'Private Tutor for Chinese Language',org:'',from:null,to:null,desc:''}],
  projects:[
   {title:'Youth Impact Hack: youth mental health',badge:'Finalist',where:'Youth Impact Hack Social Impact Hackathon 2026',img:'img/youth-pod.webp',cap:'Concept visual: a calm, nature-lit space with a check-in screen that says "Hey, glad you\'re here".',summary:'Our green pod concept was a finalist in the youth mental health track at the 2026 Youth Impact Hack Social Impact Hackathon.',meta:[['Event','Youth Impact Hack 2026'],['Track','Youth mental health'],['Result','Finalist']],body:['The concept pairs a private seat with a digital check-in. Greenery softens the space, and the screen greets visitors with a short welcome.'],tags:['Social impact','Mental health']},
@@ -370,7 +370,7 @@ const BRENDA={id:'brenda',sample:0,own:1,field:'Tech',name:'Brenda Lau Zhuo Min'
 const SEED=[
  {id:'s1',sample:1,field:'Design',name:'Chloe Tan',course:'Diploma in Design (Interaction)',level:'Final year at Nanyang Polytechnic',email:'chloe.tan@example.com',hero:{kind:'clay',style:'long'},scene:'studio',personaIn:{skills:'Illustration, Painting',languages:'Chinese, Malay',traits:'Creative, Playful',expr:'laugh'},
   edu:[{type:'primary',school:'CHIJ Our Lady of Good Counsel',course:'',from:2012,to:2017,awards:['Art Club captain']},{type:'secondary',school:'CHIJ Secondary (Toa Payoh)',course:'O-Levels',from:2018,to:2021,awards:['Edusave Certificate of Academic Achievement']},{type:'poly',school:'Nanyang Polytechnic',course:'Diploma in Design (Interaction)',from:2022,to:2025,awards:["Director's List, AY2023/24",'1st place, Design for Good hackathon']}],
-  exp:[{role:'UX design intern',org:'Kopi Labs',from:2024,to:2024,desc:'Redesigned a food-ordering app’s onboarding; tested with 12 users.'},{role:'Freelance illustrator',org:'Self-employed',from:2022,to:null,desc:'3 picture-book covers, 40+ event posters.'}],
+  exp:[{role:'UX design intern',lesson:'Watching people place their first order taught me to test the wording of each step before refining the illustrations.',org:'Kopi Labs',from:2024,to:2024,desc:'Redesigned a food-ordering app’s onboarding; tested with 12 users.'},{role:'Freelance illustrator',org:'Self-employed',from:2022,to:null,desc:'3 picture-book covers, 40+ event posters.'}],
   projects:[{title:'Kopi Labs onboarding redesign',badge:'Internship',where:'Kopi Labs · 2024',summary:'A clearer first-time ordering flow, tested with 12 users.'},{title:'Picture-book covers',badge:'Freelance',where:'Self-employed',summary:'Three illustrated covers for independent authors.'}]},
  {id:'s2',sample:1,field:'Tech',name:'Arjun Nair',course:'Diploma in Information Technology',level:'Graduate of Temasek Polytechnic',email:'arjun.nair@example.com',hero:{kind:'clay',style:'short'},scene:'forest',personaIn:{skills:'Python, Reading',languages:'Tamil, Malay',traits:'Thoughtful',expr:'calm'},
   edu:[{type:'primary',school:'Anchor Green Primary School',course:'',from:2011,to:2016,awards:[]},{type:'secondary',school:'Bukit Panjang Government High School',course:'O-Levels',from:2017,to:2020,awards:['National Robotics Competition finalist']},{type:'poly',school:'Temasek Polytechnic',course:'Diploma in Information Technology',from:2021,to:2024,awards:["Director's List (2 years)",'Gold, campus data hackathon']}],
@@ -584,6 +584,35 @@ function stagesOf(p){
  });
  return st
 }
+const storyFields=[
+ ['decision','My decision','What choice did you make, and why?'],
+ ['outcome','What changed','Describe a result or how you checked your work.'],
+ ['lesson','What I learned','What would you do differently next time?']
+];
+function storyHTML(item){
+ const rows=storyFields.filter(([key])=>item[key]).map(([key,title])=>
+  `<span><b>${title}</b>${esc(item[key])}</span>`).join('');
+ return rows?`<span class="jStory">${rows}</span>`:''
+}
+function highlightRows(st,p){
+ return st.map((s,i)=>{
+  const entries=[s,...s.jobs];
+  const item=entries.find(a=>a.outcome)||entries.find(a=>a.decision||a.lesson||a.desc);
+  const detail=item?.outcome||item?.decision||item?.lesson||item?.desc||
+   s.awards[0]?.replace(/\s*\|\s*/g,' · ')||p.projects[s.projects[0]]?.title||s.jobs[0]?.role;
+  if(!detail)return '';
+  return `<button class="jHighlight" data-go="${i}"><span><b>${esc(item?.role||s.school)}</b>${esc(detail)}</span><span aria-hidden="true">→</span></button>`
+ }).reverse().join('')
+}
+function interviewQuestion(s,p){
+ const project=p.projects[s.projects[0]];
+ if(project)return `What trade-off did you make on “${project.title}”, and how did you know it worked?`;
+ const job=s.jobs[0];
+ if(job)return `In your role as ${job.role}, what feedback shaped your work?`;
+ if(s.awards.length)return `What work led to “${s.awards[0].split('|')[0].trim()}”?`;
+ if(s.decision||s.outcome||s.lesson)return `How have you applied what you learned at ${s.school} since then?`;
+ return ''
+}
 function openJourney(p){
  if(!p||J)return;
  const st=stagesOf(p),jr=$('#journey');J={p,st,cur:0,focus:document.activeElement};
@@ -591,6 +620,7 @@ function openJourney(p){
  $('.top').inert=$('#v-discover').inert=$('#v-create').inert=true;
  $('#jWho').innerHTML=faceHTML(p)+'<div><b>'+esc(p.name)+'</b><small>Castle journey</small></div>';
  $('#jSteps').innerHTML=st.map((s,i)=>`<button data-i="${i}" class="${s.type==='side'?'branch':''}"><small>${s.type==='side'?'Alongside':yrs(s.from,s.to)||'Stage '+pad(i+1)}</small>${esc(s.label)}</button>`).join('');
+ J.highlights=highlightRows(st,p);$('#jHighlights').hidden=!J.highlights;
  $('#jProjects').hidden=!p.projects.length;$('#jContact').hidden=!p.email;
  $('#markers').innerHTML=st.map((s,i)=>`<button data-i="${i}" class="${s.type==='side'?'branch':''}" aria-label="Explore ${esc(s.school)}" title="${esc(s.school)}"><span>${pad(i+1)}</span><b>${esc(s.label)}</b></button>`).join('');
  const pins=$$('#markers button');
@@ -632,14 +662,19 @@ function goStage(i,firstOpen=false){
  J.houses.innerHTML=s.jobs.slice(0,homes).map((r,n)=>`<button data-house="${n}" aria-pressed="false" title="${esc(r.role)}"><em>${esc(houseName(r))}</em></button>`).join('');
  const end=st.findLast(x=>x.type!=='side');
  const intro= i===0&&s!==end?`<p class="welcome">Follow ${esc(first(p.name))}’s path from ${esc(s.school)} to ${esc(end.type==='work'?(end.jobs[0]?.org||'work'):end.school)}.</p>`:'';
+ const question=interviewQuestion(s,p);
+ const overview=i===0&&st.length>1&&!question&&J.highlights;
  const info=`<span class="eb">${s.type==='side'?'Alongside school':esc(s.label)}${yrs(s.from,s.to)?' · '+yrs(s.from,s.to):''}</span>
  <h2>${esc(s.school)}</h2>${s.course?`<p>${esc(s.course)}</p>`:''}${intro}
+ ${storyHTML(s)}
+ ${overview?'<h3 class="jSub">Journey highlights</h3>'+overview:''}
  ${s.awards.map(a=>`<p class="prize"><span>✦</span>${esc(a.replace(/\s*\|\s*/g,' · '))}</p>`).join('')}
  ${s.jobs.map((r,n)=>{
-  const body=`<b>${esc(r.role)}</b>${esc([r.org,yrs(r.from,r.to)].filter(Boolean).join(' · '))}${r.desc?'<br>'+esc(r.desc):''}`;
+  const body=`<b>${esc(r.role)}</b>${esc([r.org,yrs(r.from,r.to)].filter(Boolean).join(' · '))}${r.desc?'<br>'+esc(r.desc):''}${storyHTML(r)}`;
   return n<homes?`<button class="job houseRow" data-house="${n}" aria-pressed="false"><span aria-hidden="true">⌂</span><span>${body}</span></button>`:`<p class="job">${body}</p>`
  }).join('')}
  ${s.projects.map(n=>projectLink(p,n)).join('')}
+ ${question?`<p class="jAsk"><b>Interview question</b>${esc(question)}</p>`:''}
  <div class="navig"><button data-go="${i-1}">${i===0?'View map':'← Back'}</button>
  <button data-go="${last?'profile':i+1}">${last?'View profile':esc(st[i+1].label)+' →'}</button></div>`;
  showInfo(info)
@@ -658,6 +693,7 @@ function closeJourney(profile=false){
 $('#jBack').onclick=()=>closeJourney();
 $('#jOver').onclick=()=>goStage(J.cur===-1?0:-1);
 $('#jContact').onclick=()=>showInfo(`<span class="eb">Contact</span><h2>${esc(J.p.name)}</h2><a href="mailto:${esc(encodeURIComponent(J.p.email))}">${esc(J.p.email)}</a>`);
+$('#jHighlights').onclick=()=>showInfo(`<span class="eb">${esc(J.p.name)}</span><h2>Journey highlights</h2>${J.highlights}`);
 $('#jProjects').onclick=()=>showInfo(`<span class="eb">${esc(J.p.name)}</span><h2>Projects</h2>${J.p.projects.map((j,i)=>projectLink(J.p,i)).join('')}`);
 $('#zIn').onclick=()=>J.map?.scale(1.23);$('#zOut').onclick=()=>J.map?.scale(1/1.23);$('#centerMap').onclick=()=>goStage(Math.max(0,J.cur));
 $('#journey').onclick=e=>{
@@ -763,10 +799,13 @@ function castleField(d,list,i){
 function refreshCastles(){
  for(const t of $$('.castleField'))t.outerHTML=castleField(draft,t.dataset.list,+t.dataset.index)
 }
+function storyData(item){
+ return Object.fromEntries(storyFields.map(([key])=>[key,String(item[key]||'').trim().slice(0,800)]))
+}
 function pathData(d){
- const edu=d.edu.filter(e=>e.school.trim()).map(e=>({cid:e.cid,type:e.type,school:e.school.trim(),course:e.course,from:fromYear(e.from),to:toYear(e.to),awards:[]}));
+ const edu=d.edu.filter(e=>e.school.trim()).map(e=>({...storyData(e),cid:e.cid,type:e.type,school:e.school.trim(),course:e.course,from:fromYear(e.from),to:toYear(e.to),awards:[]}));
  const awards=d.awards.filter(a=>a.title.trim());
- const exp=d.roles.filter(r=>r.role.trim()).map(r=>({role:r.role.trim(),org:String(r.org||'').trim(),from:fromYear(r.from),to:toYear(r.to),desc:r.desc||'',castle:r.castle}));
+ const exp=d.roles.filter(r=>r.role.trim()).map(r=>({...storyData(r),role:r.role.trim(),org:String(r.org||'').trim(),from:fromYear(r.from),to:toYear(r.to),desc:r.desc||'',castle:r.castle}));
  return {edu,exp,roles:exp,awards:awards.map(a=>a.title.trim()),awardCastles:awards.map(a=>a.castle)}
 }
 const asProfile=d=>({id:'preview',field:d.field,name:d.name.trim()||'Your Name',course:d.course.trim(),level:d.level.trim(),email:d.email.trim(),scene:'cafe',
@@ -799,6 +838,11 @@ function propPreview(d,plan){
 function fitNotes(){document.querySelectorAll('#builder .entryRow textarea,#builder .noteRow textarea').forEach(grow)}
 addEventListener('resize',fitNotes);
 document.fonts.ready.then(fitNotes);
+function storyEditor(item,list,i){
+ return `<details class="storyEditor"><summary>Journey highlights · optional</summary>
+ <small>Shown in the journey when this ${list==='edu'?'school':'role'} is on the map. Include only details you can share publicly.</small>
+ ${storyFields.map(([key,title,hint])=>`<label>${title}<textarea rows="2" maxlength="800" data-l="${list}" data-i="${i}" data-k="${key}" placeholder="${hint}">${esc(item[key])}</textarea></label>`).join('')}</details>`
+}
 function renderBuilder(){
  const d=draft,b=$('#builder'),is3d=heroD&&heroD.kind==='3d';let h='';
  const codeField=codeRequired||aiState==='code'?`<div class="f"><label for="cd">Access code for AI</label><input type="password" id="cd" data-f="code" value="${esc(d.code)}" autocomplete="off" placeholder="From the site owner"></div>`:'';
@@ -837,11 +881,11 @@ function renderBuilder(){
   <div class="f"><label for="em">Email · shown on your journey</label><input id="em" type="email" data-f="email" value="${esc(d.email)}" placeholder="you@example.com"></div>
   ${choices('Field','field',FIELDS.slice(1).map(f=>[f,f]),d.field,'data-f="field"')}
   <span class="eb" style="display:block;margin-top:30px">Journey · schools, oldest first</span>
-  ${d.edu.map((e,i)=>`<div class="lr schoolEntry">${choices('School '+pad(i+1),'stage'+i,Object.entries(TYPES).filter(([k])=>k!=='next'&&k!=='work'),e.type,`data-l="edu" data-i="${i}" data-k="type"`)}<div class="g"><input aria-label="School" placeholder="School name" data-l="edu" data-i="${i}" data-k="school" value="${esc(e.school)}"><input aria-label="From year" inputmode="numeric" placeholder="From" data-l="edu" data-i="${i}" data-k="from" value="${esc(e.from??'')}"><input aria-label="To year" placeholder="To / Now" data-l="edu" data-i="${i}" data-k="to" value="${esc(e.to??'')}"></div><input aria-label="Course" placeholder="Course (optional)" data-l="edu" data-i="${i}" data-k="course" value="${esc(e.course)}"><button class="rm" data-rm="edu" data-i="${i}">Remove</button></div>`).join('')}
+  ${d.edu.map((e,i)=>`<div class="lr schoolEntry">${choices('School '+pad(i+1),'stage'+i,Object.entries(TYPES).filter(([k])=>k!=='next'&&k!=='work'),e.type,`data-l="edu" data-i="${i}" data-k="type"`)}<div class="g"><input aria-label="School" placeholder="School name" data-l="edu" data-i="${i}" data-k="school" value="${esc(e.school)}"><input aria-label="From year" inputmode="numeric" placeholder="From" data-l="edu" data-i="${i}" data-k="from" value="${esc(e.from??'')}"><input aria-label="To year" placeholder="To / Now" data-l="edu" data-i="${i}" data-k="to" value="${esc(e.to??'')}"></div><input aria-label="Course" placeholder="Course (optional)" data-l="edu" data-i="${i}" data-k="course" value="${esc(e.course)}">${storyEditor(e,'edu',i)}<button class="rm" data-rm="edu" data-i="${i}">Remove</button></div>`).join('')}
   <button class="add" data-add="edu">+ Add a school</button>
   <div class="castleGuide"><b>Place your experiences and awards</b><p>Tap a school to add an experience to its grounds or display an award in its castle. Choose Work for a separate career stage, or Cover only to leave it off the map.</p></div>
   <span class="eb" style="display:block;margin-top:30px">Experience</span>
-  ${d.roles.map((r,i)=>`<div class="lr"><div class="g2" style="grid-template-columns:1fr 1fr auto"><input aria-label="Role" placeholder="Business Analyst" data-l="roles" data-i="${i}" data-k="role" value="${esc(r.role)}"><input aria-label="Organisation" placeholder="GovTech Singapore" data-l="roles" data-i="${i}" data-k="org" value="${esc(r.org)}"><button class="rm" data-rm="roles" data-i="${i}">Remove</button></div><div class="two"><input aria-label="Work start" placeholder="Start year" data-l="roles" data-i="${i}" data-k="from" value="${esc(r.from)}"><input aria-label="Work end" placeholder="End year or Now" data-l="roles" data-i="${i}" data-k="to" value="${esc(r.to)}"></div><input aria-label="Work highlight" placeholder="What you did (optional)" data-l="roles" data-i="${i}" data-k="desc" value="${esc(r.desc)}">${castleField(d,'roles',i)}</div>`).join('')}
+  ${d.roles.map((r,i)=>`<div class="lr"><div class="g2" style="grid-template-columns:1fr 1fr auto"><input aria-label="Role" placeholder="Business Analyst" data-l="roles" data-i="${i}" data-k="role" value="${esc(r.role)}"><input aria-label="Organisation" placeholder="GovTech Singapore" data-l="roles" data-i="${i}" data-k="org" value="${esc(r.org)}"><button class="rm" data-rm="roles" data-i="${i}">Remove</button></div><div class="two"><input aria-label="Work start" placeholder="Start year" data-l="roles" data-i="${i}" data-k="from" value="${esc(r.from)}"><input aria-label="Work end" placeholder="End year or Now" data-l="roles" data-i="${i}" data-k="to" value="${esc(r.to)}"></div><input aria-label="Work highlight" placeholder="What you did (optional)" data-l="roles" data-i="${i}" data-k="desc" value="${esc(r.desc)}">${castleField(d,'roles',i)}${storyEditor(r,'roles',i)}</div>`).join('')}
   <button class="add" data-add="roles">+ Add experience</button>
   <span class="eb" style="display:block;margin-top:26px">Awards · separate parts with |</span>
   ${d.awards.map((a,i)=>`<div class="lr"><div class="g2" style="grid-template-columns:1fr auto"><input aria-label="Award" placeholder="Silver Award | Project | Event" data-l="awards" data-i="${i}" data-k="title" value="${esc(a.title)}"><button class="rm" data-rm="awards" data-i="${i}">Remove</button></div>${castleField(d,'awards',i)}</div>`).join('')}
@@ -1015,8 +1059,8 @@ $('#restoreFile').onchange=async e=>{
   const clean=(a,keys)=>Object.fromEntries(keys.split(' ').map(k=>[k,str(a[k])]));
   const dates=a=>({from:Number(a.from)||'',to:Number(a.to)||''});
   const d={...emptyDraft(),...clean(p,'name course level email field'),persona:Persona.clean(p.persona),
-   awards:(p.awards||[]).map(str),awardCastles:(p.awardCastles||[]).map(str),roles:p.exp.map(a=>({...clean(a,'role org desc castle'),...dates(a)})),
-   edu:p.edu.map(a=>({...clean(a,'school course type cid'),...dates(a),awards:a.awards.map(str).join('; ')})),
+   awards:(p.awards||[]).map(str),awardCastles:(p.awardCastles||[]).map(str),roles:p.exp.map(a=>({...clean(a,'role org desc castle decision outcome lesson'),...dates(a)})),
+   edu:p.edu.map(a=>({...clean(a,'school course type cid decision outcome lesson'),...dates(a),awards:a.awards.map(str).join('; ')})),
    projects:p.projects.map(a=>({...clean(a,'title badge where summary'),ref:str(a.title),img:image(a.img)}))};
   const h=p.hero;
   if(h?.kind!=='img'||!image(h.src))throw Error();
