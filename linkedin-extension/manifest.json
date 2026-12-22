@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Send to Pathfolio",
+  "description": "Review your visible LinkedIn profile in the local Pathfolio card builder.",
+  "version": "1.0.0",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "action": {"default_title": "Import my LinkedIn profile into Pathfolio"},
+  "background": {"service_worker": "worker.js"}
+}

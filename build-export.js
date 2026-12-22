@@ -33,6 +33,7 @@ document.querySelector('.card').style.cursor='default';
 .replace("if(profile&&p.id!=='preview')","if(false)").replace("if(!$('#v-discover').hidden){if(e.key==='ArrowLeft')like();else if(e.key==='ArrowRight')pass()}","if(e.key==='ArrowLeft')openJourney(BRENDA)")
 .replace("const brenda=p.hero?.src==='img/brenda-studio.png';","const brenda=p.hero?.isBrenda;")
 .replace("nm===BRENDA.name","nm==='Brenda Lau Zhuo Min'").replace("p.id==='brenda'||p.name===BRENDA.name","p.name==='Brenda Lau Zhuo Min'")
+.replace('<script src="skill-match.js"></script>','')
 .replace(/<script defer src="portfolio-template.js"><\/script>/,'')
 .replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>'<script>'+read(file).replace(/<\/script/gi,'<\\/script')+'</script>')
 .replace(/<link [^>]*href="([^"]+\.css)"[^>]*>/g,(_,file)=>'<style>'+read(file).replace(/url\(([a-z0-9]+.ttf)\)/g,(_,f)=>'url('+url('fonts/'+f,'font/ttf')+')')+'</style>')

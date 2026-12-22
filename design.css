@@ -68,3 +68,90 @@
 }
 .nav2{display:flex;justify-content:space-between;gap:12px;margin-top:30px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
 .nav2 .act b{font-size:clamp(35px,3.6vw,52px)}
+
+/* Cover highlights and opening-specific skill matches. */
+:root{--match:#116441}
+.reviewTitle{text-align:center;overflow-wrap:anywhere}
+.matchKey,.matchLabel,#notes .explain .matchLabel{display:inline-flex;align-items:center;gap:6px}
+.matchKey{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 16px;margin-top:5px}
+.matchLabel{font-size:13px;font-weight:500;color:var(--match)}
+.matchMark,#notes .explain .matchMark{background:var(--match);color:white;border-radius:50%;width:17px;height:17px;flex:none}
+/* Layer the light over the original illustration. Keep the tooltip and match mark crisp. */
+.pi.shine .ico{border-radius:50%;filter:none}
+.pi.shine :is(.ico,.bub,.plus){
+ position:relative;isolation:isolate;
+ box-shadow:0 0 0 2px #fff,0 0 12px 5px #ffffffed,0 0 26px 11px #ffffff8a;
+}
+#deck .pi.shine .ico{width:clamp(52px,4.88vw,78px)}
+.pi.hot.shine .plus{width:34px;height:34px;font-size:26px;line-height:34px}
+.pi.shine .bub{scale:1.06}
+.pi.shine :is(.ico,.bub,.plus)::before{
+ content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(ellipse at 32% 20%,#fff 0%,#ffffffab 22%,#ffffff24 52%,#ffffff36 68%,#fff 100%);
+ mix-blend-mode:screen;opacity:.64;
+ box-shadow:inset 0 0 7px 2px white,0 0 18px 8px white;
+}
+@media(prefers-reduced-motion:no-preference){
+ .pi.shine :is(.ico,.bub,.plus)::before{animation:matchBreathe 3.4s ease-in-out infinite}
+}
+@keyframes matchBreathe{
+ 0%,100%{opacity:.12}
+ 50%{opacity:1}
+}
+@media(max-width:960px){
+ #deck .pi.shine .ico{width:49px}
+}
+.pi.shine:is(:hover,:focus-visible,.pinned) :is(.ico,.bub,.plus){box-shadow:0 0 0 3px white,0 0 24px 11px white}
+.pi.matched>.matchMark{position:absolute;right:-10px;bottom:-8px;width:21px;height:21px;border:2px solid var(--bg);pointer-events:none}
+.pi.hot.matched>.matchMark{right:0;bottom:0}
+.pi.matched:is(:hover,:focus-visible,.pinned){animation-play-state:paused;z-index:12}
+.pi.matched:focus-visible{outline-color:var(--match);outline-offset:8px;border-radius:30px}
+.pi.matched .tip{width:min(216px,70cqw);padding:13px 15px 15px;background:#103e30;color:#f4fff9;box-shadow:0 10px 28px #173d2a33;overflow-wrap:anywhere}
+.pi.matched .tip b{color:white;font-size:17px;line-height:1.2}
+.pi.matched .matchLabel{color:#a6f3c7;margin-top:4px}
+.pi.matched .matchLabel .matchMark{background:#a6f3c7;color:#103e30;width:15px;height:15px}
+.matchWhy{display:block;margin-top:6px;line-height:1.4}
+#notes .explain .matchNote{color:var(--match);margin-top:7px}
+#notes .explain .matchNote .matchLabel{display:flex;margin-bottom:3px;font-weight:600}
+@media(max-width:809px){
+ #reviewBar .reviewTitle{order:3;width:100%}
+ #reviewBar select{max-width:50%;padding:9px}
+}
+/* Keep the tip inside the avatar column, even at the edges of a narrow card. */
+.persona{container-type:inline-size}
+.pi.dismissed .tip{opacity:0}
+
+/* Fit the enlarged matches around the avatar without covering their artwork. */
+#deck:has(.card:not(.behind) .spaced){min-height:470px}
+#deck:has(.card:not(.behind) .dense){min-height:640px}
+#deck .stage:has(.spaced){min-height:430px}
+#deck .stage:has(.dense){min-height:590px}
+#deck .spaced .pi.matched .ico{width:clamp(60px,min(20cqw,10.6vh),94px)}
+#deck .spaced .pi.matched:hover .ico,#deck .spaced .pi.matched:focus-visible .ico{transform:scale(1.04)}
+#deck .spaced .pi.hot.matched .plus{width:42px;height:42px;font-size:31px;line-height:42px}
+#deck .spaced{container-type:size}
+.spaced .pi.matched>.matchMark{left:calc(100% - 1px);top:50%;translate:0 -50%;right:auto;bottom:auto}
+.spaced .pi.east.matched>.matchMark{left:auto;right:calc(100% - 1px)}
+.spaced .pi.matched:has(.ico)>.matchMark{left:auto;top:-14px;right:-5px;translate:none}
+.spaced .pi.east.matched:has(.ico)>.matchMark{left:-5px;right:auto}
+.spaced .pi .bub{max-width:36cqw;padding-inline:8px;overflow:hidden;text-overflow:ellipsis}
+.spaced .pi.shine .bub{scale:1;font-size:clamp(15px,4.5cqw,21px)}
+#deck .spaced .pi{animation-delay:0s!important}
+#deck .spaced .pi.high{animation:none}
+#deck .spaced .pi:has(.bub)>.matchMark{top:-10px;translate:none;left:auto;right:-9px}
+#deck .spaced .pi.east:has(.bub)>.matchMark{left:-9px;right:auto}
+#deck .spaced .pi:has(.bub){animation:none}
+#deck .spaced .pi.hot>.matchMark{top:-9px;right:-9px;left:auto;translate:none}
+#deck .spaced .pi.east.hot>.matchMark{left:-9px;right:auto}
+#deck .spaced.dense .pi.matched .ico{max-width:82px}
+#deck .stage:has(.spaced) .glint{display:none}
+#deck .spaced .pi .tip{
+ width:min(216px,calc(58cqw - 18px));left:50%;top:50%;bottom:auto;right:auto;
+ transform:translate(-50%,-50%);translate:calc(50cqw - var(--anchor)) calc(73cqh - var(--level));
+}
+
+@container (max-width:380px){
+ #deck .spaced .pi .tip{padding:10px;font-size:13px}
+ #deck .spaced .matchLabel{font-size:12px}
+ #deck .spaced .pi .bub{font-size:13px;padding-inline:5px}
+}

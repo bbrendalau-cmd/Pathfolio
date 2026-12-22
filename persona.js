@@ -24,6 +24,7 @@ P.ICONS={
  pen:{label:'Writing',bg:'#ECE6DF',svg:`<path d="M30 11l7 7-17 17-8 1 1-8z" fill="#F2C14E" ${S}/><path d="M27 14l7 7" ${S}/>`},
  whisk:{label:'Cooking',bg:'#FBE6D6',svg:`<path d="M24 26v12" ${S}/><path d="M24 26c-6-4-6-14 0-16 6 2 6 12 0 16zM24 26c-2-5-2-12 0-16M24 26c2-5 2-12 0-16" fill="#fff" ${S}/>`},
  ball:{label:'Sport',bg:'#E1EFE6',svg:`<circle cx="24" cy="24" r="12" fill="#fff" ${S}/><path d="M24 18l5 3.5-2 6h-6l-2-6z" fill="#2B2523"/><path d="M24 12v6M29 21.5l6-2M27 27.5l3 5M21 27.5l-3 5M19 21.5l-6-2" stroke="#2B2523" stroke-width="1.6"/>`},
+ shoe:{label:'Running',bg:'#DDF1EA',svg:`<g ${S}><path d="M9 26l3-11c4 0 5 6 10 3l2-4 8 9c2 2 8 1 8 7v2H14c-5 0-6-2-5-6Z" fill="#75D2AD"/><path d="M9 26h8c4 0 6 3 12 3l11-1v3c0 2-2 3-5 3H13c-4 0-5-3-4-8Z" fill="#fff"/><path d="m25 18-4 3m7 0-4 3" fill="none" stroke-width="1.8"/></g>`},
  dumbbell:{label:'Fitness',bg:'#E3ECF1',svg:`<path d="M17 24h14" ${S}/><rect x="11" y="17" width="6" height="14" rx="2" fill="#C8D3DA" ${S}/><rect x="31" y="17" width="6" height="14" rx="2" fill="#C8D3DA" ${S}/>`},
  plant:{label:'Growth',bg:'#E1EFE6',svg:`<path d="M17 30h14l-2 8H19z" fill="#E8B48A" ${S}/><path d="M24 30V19M24 22c-6 0-9-4-9-8 5 0 9 3 9 8zM24 19c0-5 4-8 9-8 0 4-3 8-9 8" fill="#9FD0B0" ${S}/>`},
  game:{label:'Gaming',bg:'#E7DFF3',svg:`<rect x="9" y="17" width="30" height="16" rx="8" fill="#fff" ${S}/><path d="M16 22v6M13 25h6" ${S}/><circle cx="30" cy="23" r="1.6" fill="#2B2523"/><circle cx="33" cy="27" r="1.6" fill="#2B2523"/>`},
@@ -57,14 +58,16 @@ P.propIcon=function(key){
 };
 
 /* ---- offline fallback ---- */
-const KW=[[/\bhair|barber|salon|stylist/i,'scissors'],[/crochet|knit|yarn|sew|embroider|craft/i,'yarn'],[/creativ|imaginat|design think/i,'brain'],[/idea|innovat|invent/i,'bulb'],[/optimis|cheer|positive|happy/i,'smile'],[/energ|sunny|outgoing/i,'sun'],[/care|empath|kind|volunteer/i,'heart'],[/code|program|python|java|software|develop/i,'code'],[/data|analy|excel|sql|business analyst|chart/i,'chart'],[/\bai\b|machine learn|tech|computer/i,'laptop'],[/paint|draw|\bart\b|illustrat|design/i,'palette'],[/photo/i,'camera'],[/speak|present|pitch|host|debate|mc\b/i,'mic'],[/music|\bsing\b|piano|guitar|violin|band/i,'music'],[/read|book|literat/i,'book'],[/writ|journal|blog|poem/i,'pen'],[/cook|bak|chef|food/i,'whisk'],[/football|soccer|basketball|sport|badminton|netball/i,'ball'],[/gym|fitness|run|lift/i,'dumbbell'],[/garden|plant|grow/i,'plant'],[/game|gaming/i,'game'],[/fix|repair|mechan|build/i,'wrench'],[/\blab|science|chemis|biolog/i,'flask'],[/team|lead|collab/i,'people'],[/teach|tutor|coach|mentor/i,'teach'],[/video|film|edit/i,'film'],[/travel|global|culture/i,'globe']];
+const KW=[[/\bhair|barber|salon|stylist/i,'scissors'],[/crochet|knit|yarn|sew|embroider|craft/i,'yarn'],[/creativ|imaginat|design think/i,'brain'],[/idea|innovat|invent/i,'bulb'],[/optimis|cheer|positive|happy/i,'smile'],[/energ|sunny|outgoing/i,'sun'],[/care|empath|kind|volunteer/i,'heart'],[/code|program|python|java|software|develop/i,'code'],[/data|analy|excel|sql|business analyst|chart/i,'chart'],[/\bai\b|machine learn|tech|computer/i,'laptop'],[/paint|draw|\bart\b|illustrat|design/i,'palette'],[/photo/i,'camera'],[/speak|present|pitch|host|debate|mc\b/i,'mic'],[/music|\bsing\b|piano|guitar|violin|band/i,'music'],[/read|book|literat/i,'book'],[/writ|journal|blog|poem/i,'pen'],[/cook|bak|chef|food/i,'whisk'],[/football|soccer|basketball|sport|badminton|netball/i,'ball'],[/gym|fitness|lift/i,'dumbbell'],[/garden|plant|grow/i,'plant'],[/game|gaming/i,'game'],[/fix|repair|mechan|build/i,'wrench'],[/\blab|science|chemis|biolog/i,'flask'],[/team|lead|collab/i,'people'],[/teach|tutor|coach|mentor/i,'teach'],[/video|film|edit/i,'film'],[/travel|global|culture/i,'globe']];
 const HELLO={chinese:['你好！','Chinese'],mandarin:['你好！','Mandarin'],indonesian:['Selamat datang!','Indonesian'],malay:['Selamat datang!','Malay'],hokkien:['Lí hó!','Hokkien'],cantonese:['你好！','Cantonese'],teochew:['Lṳ̄ hó!','Teochew'],tamil:['வணக்கம்!','Tamil'],hindi:['नमस्ते!','Hindi'],japanese:['こんにちは！','Japanese'],korean:['안녕하세요!','Korean'],french:['Bonjour !','French'],spanish:['¡Hola!','Spanish'],german:['Hallo!','German'],thai:['สวัสดี!','Thai'],vietnamese:['Xin chào!','Vietnamese'],tagalog:['Kumusta!','Tagalog'],filipino:['Kumusta!','Filipino'],english:['Hello!','English'],arabic:['مرحبا!','Arabic'],burmese:['မင်္ဂလာပါ!','Burmese']};
 const HANDS=new Set(['scissors','yarn','palette','whisk','wrench','camera','pen']);
 const MOOD={warm:['smile','Optimistic','I stay positive when things get hard.'],laugh:['sun','Upbeat','I bring energy and laughter to a team.'],calm:['plant','Calm','I stay steady under pressure.'],confident:['mic','Confident','I speak up and take the lead.'],focused:['bulb','Focused','I go deep on problems until they are solved.']};
 const split=s=>String(s||'').split(/[\n,;、，]+|\s+(?:and|&)\s+/i).map(x=>x.trim()).filter(Boolean);
 // Connect each proposed object to a typed skill or trait, never to the default
 // facial expression or a greeting. Language bubbles remain on the profile.
+const running=/\b(running(?!\s+(?:a|an|the|tests?|campaigns?|operations|events?|meetings?)\b)|runner|jogging|jogs|marathons?|trail runs?|distance runs?)\b/i;
 const specific=[
+ [running,'shoe','shoe'],
  [/pottery|ceramic|sculpt|clay/i,'bowl','palette'],
  [/origami|paper fold/i,'crane','palette'],
  [/basketball/i,'basketball','ball'],[/badminton|tennis/i,'racket','ball'],
@@ -112,11 +115,17 @@ P.props=function(d){
  return out
 };
 P.local=function(inp){
- const items=[],used=new Set();
- split(inp.skills).forEach(sk=>{const k=identify(sk)?.icon||'bulb';if(used.has(k))return;used.add(k);items.push({t:'icon',icon:k,label:sk[0].toUpperCase()+sk.slice(1),note:k==='scissors'?'I use steady hands and check small details as I cut.':k==='yarn'?'I can follow a pattern, spot a missed stitch and fix it.':HANDS.has(k)?"This skill takes patience and precise hand movements." :`${sk[0].toUpperCase()+sk.slice(1)} is one of my strengths.`})});
- split(inp.traits).forEach(tr=>{const k=identify(tr)?.icon||'heart';if(used.has(k))return;used.add(k);items.push({t:'icon',icon:k,label:tr[0].toUpperCase()+tr.slice(1),note:k==='brain'?'I enjoy finding new ways to solve problems.':`People describe me as ${tr.toLowerCase()}.`})});
+ // Distinct skills can share an icon (e.g. Python and JavaScript).
+ const items=[],labels=new Set();
+ function unique(label){
+  const key=label.toLowerCase();
+  if(labels.has(key))return false;
+  labels.add(key);return true
+ }
+ split(inp.skills).filter(unique).forEach(sk=>{const k=identify(sk)?.icon||'bulb';items.push({t:'icon',icon:k,label:sk[0].toUpperCase()+sk.slice(1),note:k==='scissors'?'I use steady hands and check small details as I cut.':k==='yarn'?'I can follow a pattern, spot a missed stitch and fix it.':HANDS.has(k)?"This skill takes patience and precise hand movements." :`${sk[0].toUpperCase()+sk.slice(1)} is one of my strengths.`})});
+ split(inp.traits).filter(unique).forEach(tr=>{const k=identify(tr)?.icon||'heart';items.push({t:'icon',icon:k,label:tr[0].toUpperCase()+tr.slice(1),note:k==='brain'?'I enjoy finding new ways to solve problems.':`People describe me as ${tr.toLowerCase()}.`})});
  const langs=[];split(inp.languages).forEach(l=>{const h=HELLO[l.toLowerCase()];if(h&&l.toLowerCase()!=='english'){items.push({t:'say',text:h[0],lang:h[1],note:`I speak ${h[1]}.`});langs.push(h[1])}});
- const md=MOOD[inp.expr||'warm']||MOOD.warm;if(!used.has(md[0]))items.push({t:'icon',icon:md[0],label:md[1],note:md[2],mood:1});
+ const md=MOOD[inp.expr||'warm']||MOOD.warm;if(!items.some(i=>i.icon===md[0]))items.push({t:'icon',icon:md[0],label:md[1],note:md[2],mood:1});
  const hands=items.filter(i=>i.t==='icon'&&HANDS.has(i.icon)).map(i=>i.label.toLowerCase());
  const notes=[];
  if(hands.length)notes.push({k:hands.map(h=>h[0].toUpperCase()+h.slice(1)).join(' & '),v:`I’ve developed patience and fine motor control through ${hands.length>1?'these skills':'this skill'}.`});
@@ -140,19 +149,60 @@ P.clean=function(v){
 };
 /* ---- layout around the avatar ---- */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-P.html=function(per,brenda){
+// Older applications represented running with a dumbbell.
+P.itemIcon=it=>running.test(it.label)?'shoe':it.icon;
+const labels={direct:'Direct match',transfer:'Transferable skill'};
+function mark(type){
+ const path=type==='direct'?'<path d="m4.5 10 3.6 3.6L15.7 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':
+  '<path d="M10 1C11.4 7.2 12.8 8.6 19 10C12.8 11.4 11.4 12.8 10 19C8.6 12.8 7.2 11.4 1 10C7.2 8.6 8.6 7.2 10 1Z" fill="currentColor"/>';
+ return `<svg class="matchMark" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">${path}</svg>`
+}
+P.matchLabel=type=>`<span class="matchLabel">${mark(type)}${labels[type]}</span>`;
+P.html=function(per,brenda,featureCount=0){
  if(!per?.items?.length)return '';
  let s=0,k=0;
- const say=[[20,15,-8],[80,16,7],[10,37,-6],[88,36,6]];
+ const matched=per.items.some(it=>it.match);
+ const greetings=per.items.filter(it=>it.t==='say').length;
+ const rows=per.items.length-greetings-Number(per.items.some(it=>it.icon==='brain'))>6?4:3;
+ const start=greetings>2?47:36;
+ const say=matched?[[19,16,-8],[81,16,7],[19,29,-6],[81,29,6]]:[[20,15,-8],[80,16,7],[10,37,-6],[88,36,6]];
  const icons=[[92,46],[6,57],[91,68],[12,81],[85,84],[28,90],[69,91],[50,94]];
- const hits={smile:[41,44],scissors:[12,62],yarn:[90,68]};
- return '<div class="persona">'+[...per.items].sort((a,b)=>(a.t==='say'?0:1)-(b.t==='say'?0:1)).map((it,n)=>{
- const hot=brenda&&hits[it.icon],speech=it.t==='say';
- const pos=hot||(it.icon==='brain'?[49,7]:speech&&s<say.length?say[s++]:icons[k++]);
+ // Use separate lanes for larger matches. Keep space for the language bubbles above.
+ if(matched){
+  icons.length=0;
+  for(let row=0;row<rows;row++){
+   const y=start+(88-start)*row/(rows-1);
+   icons.push([89,y],[11,y]);
+  }
+ }
+ const hits=brenda?{smile:[41,44],scissors:[12,62],yarn:[90,68]}:{};
+ hits.brain=[matched?50:49,matched?10:7];
+ if(matched&&brenda){
+  // Leave the two physical prop hotspots free of floating badges.
+  for(const key of ['scissors','yarn']){
+   if(!per.items.some(it=>it.icon===key))continue;
+   const [x,y]=hits[key];
+   const closest=icons.reduce((best,pos)=>Math.hypot(pos[0]-x,pos[1]-y)<Math.hypot(best[0]-x,best[1]-y)?pos:best);
+   icons.splice(icons.indexOf(closest),1);
+  }
+ }
+ // Reserve each physical hotspot once. If the card is crowded, show
+ // matching icons first. Flip me keeps the complete list in profile order.
+ const crowded=per.items.filter(it=>it.t!=='say').length>icons.length;
+ const order=it=>(it.t==='say'?0:2)+(crowded&&!it.match?1:0);
+ return '<div class="persona'+(matched?' spaced'+(rows===4?' dense':''):'')+'">'+[...per.items].sort((a,b)=>order(a)-order(b)).map((it,n)=>{
+ const speech=it.t==='say',icon=speech?null:P.itemIcon(it),fixed=hits[icon];
+ const hot=fixed&&icon!=='brain';
+ if(fixed)delete hits[icon];
+ const pos=fixed||(speech&&s<say.length?say[s++]:icons[k++]);
  if(!pos)return '';
- const [x,y,r]=pos,title=esc(it.lang||it.label);
- const visual=hot?'<span class="plus">+</span>':speech?'<span class="bub">'+esc(it.text)+'</span>':'<span class="ico">'+P.icon(it.icon)+'</span>';
- return `<button class="pi ${hot?'hot '+(it.icon==='smile'?'mouth':''):''} ${x>65?'east':x<35?'west':''} ${y<25?'high':''}" style="left:${x}%;top:${y}%;--r:${r||0}deg;animation-delay:${-n*.65}s" aria-label="${title} — ${esc(it.note)}">${visual}<span class="tip"><b>${title}</b>${esc(it.note)}</span></button>`
+ const [x,y,r]=pos,title=esc(it.lang||it.label),match=it.match;
+ const featured=!speech&&!it.mood&&featureCount>0;
+ if(featured)featureCount--;
+ const visual=hot?'<span class="plus">+</span>':speech?'<span class="bub">'+esc(it.text)+'</span>':'<span class="ico">'+P.icon(icon)+'</span>';
+ const label=match?labels[match.type]+' · '+esc(match.why):esc(it.note);
+ const tip=match?`<b>${title}</b>${P.matchLabel(match.type)}<span class="matchWhy">${esc(match.why)}</span>`:`<b>${title}</b>${esc(it.note)}`;
+ return `<button class="pi ${hot?'hot '+(icon==='smile'?'mouth':''):''} ${x>65?'east':x<35?'west':''} ${y<25?'high':''} ${match?'matched':''} ${match||featured?'shine':''}" style="left:${x}%;top:${y}%;--anchor:${x}cqw;--level:${y}cqh;--r:${r||0}deg;animation-delay:${-n*.65}s" aria-label="${title} — ${label}">${visual}${match?mark(match.type):''}<span class="tip">${tip}</span></button>`
  }).join('')+'</div>';
 };
 P.notes=function(per){if(!per||!per.notes||!per.notes.length)return'';return `<ul class="pnotes">${per.notes.map(n=>`<li><b>${esc(n.k)}</b> ${esc(n.v)}</li>`).join('')}</ul>`};

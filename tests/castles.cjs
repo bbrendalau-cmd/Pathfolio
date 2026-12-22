@@ -12,6 +12,21 @@ const {BRENDA,brendaDraft,stagesOf,pathData,normalizePath,reconcilePath,journeyL
  section('const toYear=', 'const asProfile='),section('function journeyLayout','window.makeWorld',read('castle.js')),
  'return {BRENDA,brendaDraft,stagesOf,pathData,normalizePath,reconcilePath,journeyLayout}'
 ].join('\n'))({DEF:{}});
+const {highlightRows,storyHTML,interviewQuestion}=new Function(
+ section('const esc=', '\n')+section('const storyFields=', 'function openJourney')+
+ 'return {highlightRows,storyHTML,interviewQuestion}')();
+const story=brendaDraft();
+story.roles[0].outcome='  <example>  ';
+story.roles[1].castle='cover';
+story.roles[1].lesson='Cover only';
+const stages=stagesOf({...story,...pathData(story)});
+const highlights=highlightRows(stages,story);
+assert.doesNotMatch(highlights,/Cover only|<example>/);
+assert.match(storyHTML(stages[2].jobs[0]),/&lt;example&gt;/);
+assert.match(highlights,/data-go="2"/);
+assert.match(interviewQuestion(stages[2],story),/Smart Card/);
+assert.equal(storyHTML({}),'');
+assert.equal(interviewQuestion(stages[0],story),'');
 const draft=brendaDraft();
 const preview=d=>stagesOf({...d,...pathData(d)});
 function checkBrenda(st){
@@ -80,3 +95,22 @@ for(const a of cells.keys())for(const b of cells.keys()){
  assert.equal(last,b)
 }
 console.log('Castle placement, legacy drafts, awards, projects and bridge routes passed.');
+assert.doesNotMatch(html,/Edit Brenda.s profile|useBrenda/);
+const auto=stagesOf({edu:[],exp:[{role:'Developer',castle:'work'}],projects:[{title:'Map',autoPath:true}]});
+assert.deepEqual(auto[0].projects,[0]);
+
+// A saved copy of the featured card supersedes the gallery copy.
+const gallery=new Function('BRENDA','store',[
+ section('const SEED=', 'const nowLine='),
+ 'return {all,DANIEL,setMine:items=>{mine=items}}'
+].join('\n'))(BRENDA,{get:()=>[]});
+const featured=gallery.DANIEL;
+assert.equal(gallery.all().length,8);
+assert.equal(gallery.all()[0].hero.src,'img/daniel-navy.webp');
+for(const asset of [featured.hero.src,...featured.projects.map(p=>p.img)]){
+ assert.ok(fs.existsSync(path.join(__dirname,'..',asset)),asset);
+}
+gallery.setMine([{...featured,id:'me-1'}]);
+assert.equal(gallery.all().length,8);
+assert.equal(gallery.all()[0].id,'me-1');
+assert.equal(gallery.all()[1].id,'brenda');

@@ -33,3 +33,21 @@
 #journey #jPanel .houseRow[aria-pressed=true]{background:#f4e2d3;border-color:#bc6854}
 #journey #markers .houses button>em{font-style:normal;display:block;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:800px){#journey #markers .houses button{font-size:11px;padding:7px 8px;max-width:28vw}}
+#jPanel .jSub{font-size:16px;margin:20px 0 4px}
+#journey .jHighlight{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-top:1px solid var(--line);padding:12px 0;color:#64544b;line-height:1.4}
+#journey .jHighlight span:last-child{margin-left:auto;font-size:20px;color:#ae4d39}
+#jPanel .jHighlight b,#jPanel .jStory b{display:block;font-weight:600;color:var(--ink);margin-bottom:3px}
+.jStory{display:grid;gap:12px;border-left:3px solid #c26a50;padding-left:12px;margin-top:14px;line-height:1.42;font-size:15px;color:#64544b;white-space:pre-line}
+#jPanel .jAsk{background:#e4eee7;border-radius:12px;padding:13px 15px;color:#305748;font-size:15px;margin-top:16px}
+#jPanel .jAsk b{color:#305748;margin-bottom:4px}
+@media(max-width:800px){
+ #journey .jNav button{padding-inline:7px}
+ #jPanel .jStory,#jPanel .jAsk,#journey .jHighlight{font-size:14px}
+}
+@media(max-width:360px){
+ #journey .who{display:none}
+ #journey .jNav{max-width:calc(100% - 16px);right:8px;overflow:auto}
+ #journey .jNav button{white-space:nowrap;padding-inline:5px;font-size:12px}
+}
+#jCnt{flex:none}
+#jPanel{overscroll-behavior:contain}
