@@ -43,9 +43,11 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <a id="accountNav" href="#login" data-v="login">Log in</a>
    <button id="shortBtn" aria-label="Open shortlist"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21C-7 9 5-2 12 6c7-8 19 3 0 15Z"/></svg><span class="shortLabel">Shortlist</span> <span id="shortN">0</span></button>
    </div>
+   <div class="preferences">
    <div id="viewSwitch" role="group" aria-label="Choose view">
     <button data-view="seeker" aria-pressed="false">Employee</button>
     <button data-view="employer" aria-pressed="true">Employer</button>
+   </div>
    </div>
   </nav>
 </header>
@@ -72,7 +74,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .ghost{position:absolute;top:2%;left:50%;transform:translateX(-50%);font-family:Italiana,serif;font-size:clamp(160px,19vw,280px);line-height:1;color:rgba(43,37,35,.055);pointer-events:none;white-space:nowrap}
 .arc{position:absolute;inset:6% 4% 10%;pointer-events:none}
 .hero{position:relative;height:96%;aspect-ratio:3/4;max-width:100%;display:flex;align-items:flex-end;justify-content:center}
-.hero .cut{height:100%;width:100%;object-fit:contain;object-position:50% 100%;-webkit-mask-image:linear-gradient(#000 80%,transparent 99%);mask-image:linear-gradient(#000 80%,transparent 99%);will-change:transform;transform-origin:50% 80%}
+.hero .portrait{width:100%;height:100%;position:relative;will-change:transform;transform-origin:50% 80%}
+.hero .cut{display:block;height:100%;width:100%;object-fit:contain;object-position:50% 100%;-webkit-mask-image:linear-gradient(#000 80%,transparent 99%);mask-image:linear-gradient(#000 80%,transparent 99%)}
 .hero .spr{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background-repeat:no-repeat;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
 .hero .shd{position:absolute;bottom:2%;left:22%;right:22%;height:18px;border-radius:50%;background:radial-gradient(rgba(60,40,30,.18),transparent 70%)}
 .hero .none{height:88%;width:auto}
@@ -173,6 +176,15 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 <!-- ============ CREATE ============ -->
 <!-- The introduction is part of the app, excluded from downloaded portfolios. -->
 <link rel="stylesheet" href="mp/intro.css">
+<link rel="stylesheet" href="mp/christmas.css">
+<script src="mp/christmas.js"></script>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+ <defs>
+  <linearGradient id="santaRed" x2="1" y2=".4"><stop stop-color="#94122a"/><stop offset=".45" stop-color="#f53c42"/><stop offset="1" stop-color="#a30d24"/></linearGradient>
+  <linearGradient id="santaFur" x2=".15" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#fff8ec"/><stop offset="1" stop-color="#d4c1ab"/></linearGradient>
+  <linearGradient id="pineWool" x2=".2" y2="1"><stop stop-color="#0f4835"/><stop offset=".48" stop-color="#23805a"/><stop offset="1" stop-color="#063125"/></linearGradient>
+ </defs>
+</svg>
 <main id="v-intro" aria-label="About Pathfolio" aria-roledescription="slideshow">
   <header class="intro-bar">
     <a class="logo" href="#intro">Pathfolio<img alt="" src="img/star.svg"></a>
@@ -462,11 +474,12 @@ const first=n=>String(n||'').trim().split(/\s+/)[0]||'you';
 
 /* ---------------- avatar heroes: 3D still (tilt), clip sprite (scrub), or empty silhouette ---------------- */
 const HEROES={};
+const dressAvatars=window.initChristmas?.(HEROES);
 const heroOf=p=>{const h=p.hero;if(!h)return null;if(h.kind==='clay')return window.Avatar3D?Avatar3D.clay(h.style):null;if(h.kind)return h;if(h.sprite)return{...h,kind:'sprite'};return null};
 const SIL=`<svg class="none" viewBox="0 0 300 420" aria-hidden="true"><defs><linearGradient id="sil" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E9E0D6"/><stop offset="1" stop-color="#E9E0D6" stop-opacity="0"/></linearGradient></defs><circle cx="150" cy="110" r="62" fill="#E9E0D6"/><path d="M40 420Q40 220 150 205Q260 220 260 420Z" fill="url(#sil)"/></svg>`;
 function heroHTML(p){const h=heroOf(p);if(h)HEROES[p.id]=h;
  if(h&&h.kind==='3d')return `<div class="g3" data-g3="${esc(p.id)}" role="img" aria-label="${esc(p.name)}, 3D avatar"></div><span class="shd"></span>`;
- if(h&&h.kind==='img')return `<img class="cut ${h.ai?'studioImage':''}" data-img="${esc(p.id)}" alt="${esc(p.name)}, 3D avatar"><span class="shd"></span>`;
+ if(h&&h.kind==='img')return `<div class="portrait"><img class="cut ${h.ai?'studioImage':''}" data-img="${esc(p.id)}" alt="${esc(p.name)}, 3D avatar"></div><span class="shd"></span>`;
  if(h&&h.kind==='sprite')return `<div class="spr" data-spr="${esc(p.id)}" role="img" aria-label="${esc(p.name)}, animated 3D avatar"></div><span class="shd"></span>`;
  return `${SIL}<span class="eb" style="position:absolute;bottom:18%;left:0;right:0;text-align:center">3D avatar on its way</span>`;}
 function faceHTML(p){const h=heroOf(p);if(h)HEROES[p.id]=h;return `<span class="face"${h?` data-face="${esc(p.id)}"`:''}></span>`}
@@ -481,7 +494,7 @@ function track(el,h){const t={el,h,yaw:0,pitch:0,lf:-1,blinkAt:performance.now()
 function renderT(t,now){
  const h=t.h;if(!h)return;
  if(h.kind==='3d'){if(t.r&&(Math.abs(t.yaw-(t.ly??9))>.0005||Math.abs(t.pitch-(t.lp??9))>.0005)){t.ly=t.yaw;t.lp=t.pitch;t.r.update(t.yaw,t.pitch)}return}
- if(h.kind==='img'){const im=t.im||(t.im=t.el.querySelector('.cut'));if(!im)return;im.style.transform=`perspective(1100px) translateX(${(t.yaw*10).toFixed(2)}px) rotateY(${(t.yaw*11).toFixed(2)}deg) rotateX(${(-t.pitch*3).toFixed(2)}deg)`;const s=t.sh||(t.sh=t.el.querySelector('.shd'));if(s)s.style.transform=`translateX(${(-t.yaw*8).toFixed(1)}px)`;return}
+ if(h.kind==='img'){const im=t.im||(t.im=t.el.querySelector('.portrait'));if(!im)return;im.style.transform=`perspective(1100px) translateX(${(t.yaw*10).toFixed(2)}px) rotateY(${(t.yaw*11).toFixed(2)}deg) rotateX(${(-t.pitch*3).toFixed(2)}deg)`;const s=t.sh||(t.sh=t.el.querySelector('.shd'));if(s)s.style.transform=`translateX(${(-t.yaw*8).toFixed(1)}px)`;return}
  const s=t.sp||(t.sp=t.el.querySelector('.spr'));if(!s)return;
  let f=t.yaw<0?Math.round(h.L*(-t.yaw)):Math.round(h.C+(h.R-h.C)*t.yaw);
  if(Math.abs(t.yaw)<.04&&!t.bs&&now>t.blinkAt)t.bs=now;
@@ -501,6 +514,7 @@ function renderT(t,now){
 function hydrate(root){
  root.querySelectorAll('[data-img]').forEach(el=>{const h=HEROES[el.dataset.img];if(h){el.draggable=false;el.src=h.src}});
  root.querySelectorAll('[data-spr]').forEach(el=>{const h=HEROES[el.dataset.spr];if(h)sprStyle(el,h)});
+ dressAvatars?.(root);
  root.querySelectorAll('[data-face]').forEach(el=>{const h=HEROES[el.dataset.face];if(h)faceStyle(el,h)});
  root.querySelectorAll('.hero').forEach(el=>{if(el.dataset.t)return;el.dataset.t=1;const id=el.querySelector('[data-img],[data-spr],[data-g3]');track(el,id?HEROES[id.dataset.img||id.dataset.spr||id.dataset.g3]:null)});
 }
