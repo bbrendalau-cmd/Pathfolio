@@ -695,8 +695,16 @@ function renderFilters(){
   return
  }
  const jobs=account?.role==='employer'?employerJobs:previewJobs;
- const role=(id,title)=>`<button data-opening="${esc(id)}" aria-pressed="${(review?.job.id||'')===id}">${esc(title)}</button>`;
- el.innerHTML=role('','All')+jobs.filter(j=>j.active!==false).map(j=>role(j.id,j.title)).join('');
+ const option=(id,title)=>`<option value="${esc(id)}"${review?.job.id===id?' selected':''}>${esc(title)}</option>`;
+ const closed=review?.job.active===false?`<option disabled selected>${esc(review.job.title)} (closed)</option>`:'';
+ el.innerHTML=`<select id="openingFilter" aria-label="Filter by open role">
+  ${option('','All candidates')}${closed}${jobs.filter(j=>j.active!==false).map(j=>option(j.id,j.title)).join('')}
+ </select>`;
+ el.querySelector('select').onchange=e=>{
+  if(flying){renderFilters();return}
+  const id=e.target.value;
+  navTo(id?'review/'+id:'discover')
+ };
 }
 function buildDeck(){deck=review?review.people.filter(p=>review.mode==='all'||p.decision===review.mode):all().filter(p=>filter==='All'||p.field===filter);idx=0;hist=[]}
 const gestures=window.HeadGestures?.connect({
@@ -740,11 +748,6 @@ $('#btnUndo').onclick=undoPass;
 function undoPass(){if(!flying&&hist.length){idx=hist.pop();if(review)decide(deck[idx],'new');renderDeck()}};
 $('#filters').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||flying)return;
- if(b.hasAttribute('data-opening')){
-  if(!review&&!b.dataset.opening){filter='All';buildDeck();renderDeck();return}
-  const id=b.dataset.opening;
-  navTo(id?'review/'+id:'discover');return
- }
  filter=b.dataset.f;renderFilters();buildDeck();renderDeck()
 });
 
