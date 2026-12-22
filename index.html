@@ -685,7 +685,19 @@ function closeProject(){$('#pm').hidden=true;$('#pm').innerHTML='';$('#journey')
 addEventListener('keydown',e=>{if(e.key!=='Escape'||$('dialog[open]'))return;if(!$('#pm').hidden){e.stopImmediatePropagation();closeProject()}},true);
 
 /* ---------------- discover ---------------- */
-function renderFilters(){$('#filters').innerHTML=FIELDS.map(f=>`<button data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('')}
+let employerJobs=[];
+function renderFilters(){
+ const el=$('#filters'),employer=activeView==='employer';
+ el.classList.toggle('roleFilters',employer);
+ el.setAttribute('aria-label',employer?'Filter by open role':'Filter by field');
+ if(!employer){
+  el.innerHTML=FIELDS.map(f=>`<button data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('');
+  return
+ }
+ const jobs=account?.role==='employer'?employerJobs:previewJobs;
+ const role=(id,title)=>`<button data-opening="${esc(id)}" aria-pressed="${(review?.job.id||'')===id}">${esc(title)}</button>`;
+ el.innerHTML=role('','All')+jobs.filter(j=>j.active!==false).map(j=>role(j.id,j.title)).join('');
+}
 function buildDeck(){deck=review?review.people.filter(p=>review.mode==='all'||p.decision===review.mode):all().filter(p=>filter==='All'||p.field===filter);idx=0;hist=[]}
 const gestures=window.HeadGestures?.connect({
  ready:()=>!flying && !J && !topCard()?.classList.contains('drag') &&
@@ -726,7 +738,15 @@ function nudge(dir){if(flying)return;const c=topCard();if(!c||c.classList.contai
 $('#btnLike').onclick=like;$('#btnPass').onclick=pass;$('#btnLike').onmouseenter=()=>nudge(-1);$('#btnPass').onmouseenter=()=>nudge(1);$('#btnLike').onmouseleave=$('#btnPass').onmouseleave=()=>nudge(0);
 $('#btnUndo').onclick=undoPass;
 function undoPass(){if(!flying&&hist.length){idx=hist.pop();if(review)decide(deck[idx],'new');renderDeck()}};
-$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||flying)return;filter=b.dataset.f;renderFilters();buildDeck();renderDeck()});
+$('#filters').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||flying)return;
+ if(b.hasAttribute('data-opening')){
+  if(!review&&!b.dataset.opening){filter='All';buildDeck();renderDeck();return}
+  const id=b.dataset.opening;
+  navTo(id?'review/'+id:'discover');return
+ }
+ filter=b.dataset.f;renderFilters();buildDeck();renderDeck()
+});
 
 /* ---------------- shortlist ---------------- */
 function updShort(){$('#shortN').textContent=short.length}
@@ -1672,6 +1692,22 @@ addEventListener('keydown',e=>{if(!$('#drawer').hidden||$('.fold[aria-expanded=t
  if(e.key==='ArrowLeft'||e.key==='ArrowRight')swipeJob(e.key==='ArrowLeft');
  if(e.key==='Escape'&&selectedJob)backToJobs()
 });
+function openingCard(j,i,preview){
+ const people=preview?previewApplicants(j):[];
+ const portrait=people[0]?.hero?.src;
+ const active=j.active!==false;
+ return `<article class="openingCard" data-tone="${active?i%3:'closed'}">
+  <div class="openingArt" aria-hidden="true">${portrait?`<img src="${esc(portrait)}" alt="">`:'<img class="openingStar" src="img/star.svg" alt="">'}</div>
+  <div class="openingContent">
+   <div class="openingStatus"><i></i>${active?'Open':'Closed'}${preview?'':` · ${esc(j.company)}`}</div>
+   <h2>${esc(j.title)}</h2>
+   <div class="openingPeople">${people.length?`<span class="openingFaces" aria-hidden="true">${people.map(faceHTML).join('')}</span>`:''}
+    <span>${j.total} ${j.total===1?'applicant':'applicants'} · ${j.liked} shortlisted</span>
+   </div>
+   <div class="openingActions"><button class="solid" data-review="${esc(j.id)}" aria-label="Review applicants for ${esc(j.title)}">Review applicants</button>
+   ${preview?'':`<button class="linkBtn" data-toggle="${esc(j.id)}" data-active="${active}">${active?'Close':'Reopen'}</button>`}</div>
+  </div></article>`
+}
 async function hiring(id){
  const preview=account?.role!=='employer';
  const openings=preview?previewJobs.map(job=>{
@@ -1679,15 +1715,16 @@ async function hiring(id){
   return {...job,total:people.length,liked:people.filter(p=>p.decision==='liked').length}
  }):(await api('mine')).jobs;
  if(id!==routeId)return;
- const heading=preview?'Employer preview':'My openings';
+ const count=openings.filter(j=>j.active!==false).length;
+ const total=openings.reduce((n,j)=>n+j.total,0);
  const action=preview?(account?'Manage account':'Log in to post a job'):'+ Post a job';
- board.innerHTML=`<div class="boardTop"><div><h1>${heading}</h1></div>
+ board.innerHTML=`<div class="openingHead"><div>
+ <h1>My openings<span>.</span></h1>
+ <p>${count} open ${count===1?'role':'roles'} · ${total} ${total===1?'application':'applications'}</p></div>
  <button class="solid" ${online?'':'hidden'} data-do="${preview?'employerLogin':'post'}">${action}</button></div>
- ${preview?`<p class="viewNote">Explore fictional applicants and try shortlisting. Preview decisions reset on reload. ${account?'Use an employer account to manage real openings.':''}</p>`:`<p class="viewNote">${esc(account.name)}</p>`}
- ${openings.length?openings.map(j=>`<div class="listing"><div><small>${preview?'Example opening':(j.active?'Open':'Closed')+' · '+esc(j.company)}</small>
- <b>${esc(j.title)}</b><span>${j.total} ${j.total===1?'applicant':'applicants'} · ${j.liked} shortlisted</span></div>
- <div>${preview?'':`<button class="linkBtn" data-toggle="${j.id}" data-active="${j.active}">${j.active?'Close':'Reopen'}</button>`}
- <button class="solid" data-review="${j.id}">Review applicants →</button></div></div>`).join(''):'<div class="emptyJobs"><h2>Post your first opening</h2><p>Applications will appear here, grouped by job.</p></div>'}`
+ ${openings.length?`<div class="openingGrid">${openings.map((j,i)=>openingCard(j,i,preview)).join('')}</div>`:'<div class="emptyJobs"><h2>Post your first opening</h2><p>Applications will appear here, grouped by job.</p></div>'}
+ ${preview?'<p class="openingNote">Sample openings · Shortlists reset when you reload this preview.</p>':''}`;
+ hydrate(board)
 }
 function postForm(){
  board.innerHTML=`<form id="jobForm"><span class="eb">Employer / New opening</span><h2>Post a job</h2><div class="two"><label>Job title<input name="title" maxlength="100" required></label><label>Company<input name="company" value="${esc(account.name)}" maxlength="100" required></label>
@@ -1715,8 +1752,9 @@ async function loadReview(id,version){
  if(version!==routeId)return;
  const people=data.people.map(p=>({...p,persona:matchSkills(p.persona,data.job)}));
  review={...data,mode:'all',people};
- $('#v-discover').hidden=false;$('#filters').parentNode.hidden=true;
- $('#reviewBar').hidden=false;$('#reviewBar').innerHTML=`<a href="#hiring">← ${demo?'Employer preview':'My openings'}</a><div class="reviewTitle"><b>${esc(data.job.title)}</b>
+ $('#v-discover').hidden=false;renderFilters();
+ $('.drow .menuEntry').hidden=true;
+ $('#reviewBar').hidden=false;$('#reviewBar').innerHTML=`<a href="#hiring">← My openings</a><div class="reviewTitle">${data.job.active===false?`<b>${esc(data.job.title)} · Closed</b>`:""}
  <div class="matchKey">${Persona.matchLabel("direct")}${Persona.matchLabel("transfer")}</div></div><a class="menuEntry" href="#review/${esc(id)}/overview">Applicant overview</a><select aria-label="Review status"><option value="all">All applicants (${data.people.length})</option><option value="new">New</option><option value="liked">Shortlisted</option><option value="passed">Passed</option></select>`;
  $('#reviewBar select').before($('#headToggle'));
  $('#reviewBar select').onchange=e=>{review.mode=e.target.value;reviewDeck()};
@@ -1888,7 +1926,7 @@ async function route(){
  foldMenus();const version=++routeId;
  if(J)closeJourney();if(!$('#pm').hidden)closeProject();$('#drawer').hidden=true;
  if(review){review=null;short=store.get('pf-short',[]);filter='All';renderFilters();buildDeck();renderDeck();updShort()}
- $('#reviewBar').hidden=true;$('#filters').parentNode.hidden=false;
+ $('#reviewBar').hidden=true;$('.drow .menuEntry').hidden=false;
  const [key,id,section]=routeParts();
  if(key!=='jobs')selectedJob=null;
  let v=['intro','discover','create','jobs','login','hiring','review'].includes(key)?key:'discover';
@@ -1899,9 +1937,20 @@ async function route(){
  intro.hidden=v!=='intro';
  $('#v-discover').hidden=v!=='discover';$('#v-create').hidden=v!=='create';board.hidden=['intro','discover','create','review'].includes(v);
  document.body.classList.toggle('jobPage',v==='jobs');board.innerHTML='';menuAccount(v);
- $$('.menu a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $$('.menu a').forEach(a=>{if(a.dataset.v===(v==='review'?'discover':v))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0);
  try{
+  if(v==='discover'||v==='review'){
+   if(activeView==='employer'){
+    filter='All';
+    if(account?.role==='employer'){
+     const result=await api('mine');
+     if(version!==routeId)return;
+     employerJobs=result.jobs
+    }
+   }
+   renderFilters()
+  }
   if(v==='intro')showSlide(id);
   if(v==='discover'&&(id===employeeSample.id||id===BRENDA.id)){
    filter='All';renderFilters();buildDeck();idx=Math.max(0,deck.findIndex(p=>p.id===id));renderDeck()
