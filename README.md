@@ -1,14 +1,16 @@
 # Pathfolio
 
-**Would you hire Brenda?**
+**200 résumés. One opening.**
 
-Two candidates list “Generative AI” on their résumés. You have one interview slot. What would make Brenda stand out?
+Imagine hiring one intern. You open the first résumé and read every line. By the 87th, the same templates, buzzwords and lists of skills blur together. You see “Generative AI” again and move on.
 
-Open her portfolio and you’ll see a butterfly-shaped bank card chip. Brenda built a tool that turns pictures into chip designs, then checked whether the new shapes covered all six required contact areas. Now you have a question worth asking her. **How did you test the butterfly?**
+**You just skipped Brenda’s award-winning project.**
 
-Pathfolio helps students show the work behind their skills and gives employers a starting point for an interview. Students can also try tasks from a job before they apply.
+Brenda built an AI tool that turned a butterfly image into a bank card chip design. She checked it against the standard layout to make sure it covered all six required contact areas. A recruiter scanning a skills list could miss the most interesting part of her work.
 
-![Pathfolio’s opening slide with Brenda’s illustrated avatar and the question “Would you hire Brenda?”](docs/intro.png)
+Pathfolio turns a résumé into an interactive portfolio. Employers can open the project, see the design and ask Brenda how she tested it. Students can show the decisions behind their work and try tasks from a job before applying.
+
+![The opening slide shows three nearly identical résumés. Brenda’s is number 87 of 200.](docs/intro.png)
 
 ## Run the demo
 
@@ -24,11 +26,11 @@ On macOS, you can also double-click **Pathfolio.command**. Press Return at the o
 
 ## Hackathon walkthrough
 
-Advance at your own pace with the arrow keys, on-screen controls or a horizontal swipe. Select the Pathfolio logo to replay the opening. The links below use the default local server.
+The 200 applications are an illustrative hiring scenario. Advance at your own pace with the arrow keys, on-screen controls or a horizontal swipe. Select the Pathfolio logo to replay the opening. The links below use the default local server.
 
 | Slide | What to say |
 | --- | --- |
-| [01 · Problem](http://127.0.0.1:4173/#intro) | “You have one interview slot. Both résumés say ‘Generative AI.’ What would you need to see before you called Brenda?” |
+| [01 · Problem](http://127.0.0.1:4173/#intro) | “Imagine 200 applications for one internship. How many times can you read the same list of skills before you start skimming? You just passed résumé 87. Let me show you what you missed.” |
 | [02 · Solution](http://127.0.0.1:4173/#intro/solution) | “Pathfolio lets us open the project behind that line. Brenda’s tool turned a butterfly into a chip design. The hard part was keeping all six contact areas intact.” |
 | [03 · Impact](http://127.0.0.1:4173/#intro/impact) | “Now I can ask Brenda how she tested that design. She gets to explain her engineering decisions, and I can hear how she thinks.” |
 
